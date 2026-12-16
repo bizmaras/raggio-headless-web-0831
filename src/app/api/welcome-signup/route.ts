@@ -1,35 +1,13 @@
 import { NextResponse } from 'next/server';
-import { isValidOrigin } from '@/lib/security';
+import { createIpRateLimiter, getClientIp, isValidOrigin } from '@/lib/security';
 
 export const runtime = 'nodejs';
 
 const DEFAULT_SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycbwe23dYVGbmlt56kJhIw7RV_8VO2EnqhdXRzqau3e65mYpDItW6ggp8YX-4rzxtdHIv/exec';
 
-const RATE_LIMIT_WINDOW_MS = 600_000; // 10 minutes
-const RATE_LIMIT_MAX_REQUESTS = 5; // Max 5 signup attempts per 10 mins per IP
-const rateLimitMap = new Map<string, { count: number; windowStart: number }>();
-
+const isRateLimited = createIpRateLimiter(600_000, 5);
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-
-function isRateLimited(identifier: string): boolean {
-  const now = Date.now();
-  if (rateLimitMap.size > 500) {
-    for (const [key, val] of rateLimitMap.entries()) {
-      if (now - val.windowStart > RATE_LIMIT_WINDOW_MS) {
-        rateLimitMap.delete(key);
-      }
-    }
-  }
-
-  const entry = rateLimitMap.get(identifier);
-  if (!entry || now - entry.windowStart > RATE_LIMIT_WINDOW_MS) {
-    rateLimitMap.set(identifier, { count: 1, windowStart: now });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > RATE_LIMIT_MAX_REQUESTS;
-}
 
 export async function POST(req: Request) {
   try {
@@ -40,12 +18,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const ip =
-      req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-      req.headers.get('x-real-ip') ||
-      'unknown';
-
-    if (isRateLimited(ip)) {
+    if (isRateLimited(getClientIp(req))) {
       return NextResponse.json(
         { success: false, error: 'Too many signup attempts. Please try again in 10 minutes.' },
         { status: 429 }
