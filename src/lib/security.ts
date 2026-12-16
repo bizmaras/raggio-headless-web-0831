@@ -3,6 +3,8 @@
  */
 
 const ALLOWED_HOSTS = new Set([
+  'sovranokitchen.com',
+  'www.sovranokitchen.com',
   'raggiogourmetpizza.com',
   'www.raggiogourmetpizza.com',
   'localhost',
@@ -29,6 +31,7 @@ export function isValidOrigin(req: Request): boolean {
 
       const isAllowed =
         ALLOWED_HOSTS.has(host) ||
+        host.endsWith('.sovranokitchen.com') ||
         host.endsWith('.raggiogourmetpizza.com') ||
         host.endsWith('.vercel.app');
 
