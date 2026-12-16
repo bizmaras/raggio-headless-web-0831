@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:api-security": "node --experimental-strip-types scripts/test-api-security.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.124.0",
@@ -17,7 +18,7 @@
     "animejs": "^4.5.0",
     "contentful": "^11.12.9",
     "lucide-react": "^1.37.0",
-    "next": "16.3.3",
+    "next": "16.5.2",
     "next-intl": "^4.14.2",
     "papaparse": "^5.7.0",
     "react": "19.2.8",
@@ -35,7 +36,7 @@
     "contentful-management": "^12.16.0",
     "csv-parse": "^7.0.2",
     "eslint": "^9",
-    "eslint-config-next": "16.3.3",
+    "eslint-config-next": "16.5.2",
     "tailwindcss": "^4",
     "typescript": "^5"
   },

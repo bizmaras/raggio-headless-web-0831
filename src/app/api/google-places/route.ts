@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server';
-import { isValidOrigin } from '@/lib/security';
+import { createIpRateLimiter, getClientIp, isValidOrigin } from '@/lib/security';
 
 export const runtime = 'nodejs';
 // Cache for 1 hour so Google API quota is protected and requests are instantaneous
 export const revalidate = 3600;
+
+const isRateLimited = createIpRateLimiter(60_000, 30);
 
 const PLACE_ID = 'ChIJ37Ox2q8Ax4kRXAKgVjHqfNY';
 
@@ -52,6 +54,10 @@ const FALLBACK_PLACE_DATA = {
 export async function GET(req: Request) {
   if (!isValidOrigin(req)) {
     return NextResponse.json({ error: 'Forbidden origin' }, { status: 403 });
+  }
+
+  if (isRateLimited(getClientIp(req))) {
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
   }
 
   const apiKey = process.env.GOOGLE_PLACES_API_KEY;

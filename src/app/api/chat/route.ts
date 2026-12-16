@@ -1,6 +1,6 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { NextResponse } from 'next/server';
-import { isValidOrigin } from '@/lib/security';
+import { getClientIp, isValidOrigin } from '@/lib/security';
 
 export const runtime = 'nodejs';
 
@@ -150,8 +150,7 @@ export async function POST(req: Request) {
             return NextResponse.json({ reply: 'Forbidden origin.' }, { status: 403 });
         }
 
-        const identifier = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown';
-        if (isRateLimited(identifier)) {
+        if (isRateLimited(getClientIp(req))) {
             return NextResponse.json({ reply: "You're sending messages too fast! Please wait a moment." }, { status: 429 });
         }
 

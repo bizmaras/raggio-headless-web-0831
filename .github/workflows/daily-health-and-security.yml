@@ -18,8 +18,11 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Run NPM Security Audit
         run: npm audit --audit-level=high
@@ -28,39 +31,32 @@ jobs:
     name: Live Website & Uptime Check
     runs-on: ubuntu-latest
     steps:
-      - name: Check Health Endpoint
+      # Brand domain is now sovranokitchen.com (soft-opening landing).
+      # Full menu routes (/en, /es, /api/health) are not live on this domain yet.
+      - name: Check Sovrano apex homepage
         run: |
-          echo "Checking /api/health endpoint..."
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://raggiogourmetpizza.com/api/health)
+          echo "Checking https://sovranokitchen.com/ ..."
+          STATUS=$(curl -s -o /tmp/sovrano-apex.html -w "%{http_code}" --max-time 10 https://sovranokitchen.com/)
           echo "HTTP Status: $STATUS"
           if [ "$STATUS" -ne 200 ]; then
-            echo "::error::Health endpoint failed with status $STATUS"
+            echo "::error::Sovrano apex homepage failed with status $STATUS"
+            exit 1
+          fi
+          if ! grep -qi "Sovrano" /tmp/sovrano-apex.html; then
+            echo "::error::Sovrano apex homepage did not contain expected brand text"
             exit 1
           fi
 
-      - name: Check English Homepage
+      - name: Check Sovrano www homepage
         run: |
-          echo "Checking English homepage..."
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://raggiogourmetpizza.com/en)
+          echo "Checking https://www.sovranokitchen.com/ ..."
+          STATUS=$(curl -s -o /tmp/sovrano-www.html -w "%{http_code}" --max-time 10 https://www.sovranokitchen.com/)
           echo "HTTP Status: $STATUS"
           if [ "$STATUS" -ne 200 ]; then
-            echo "::error::English homepage failed with status $STATUS"
+            echo "::error::Sovrano www homepage failed with status $STATUS"
             exit 1
           fi
-
-      - name: Check Spanish Homepage
-        run: |
-          echo "Checking Spanish homepage..."
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://raggiogourmetpizza.com/es)
-          echo "HTTP Status: $STATUS"
-          if [ "$STATUS" -ne 200 ]; then
-            echo "::error::Spanish homepage failed with status $STATUS"
+          if ! grep -qi "Sovrano" /tmp/sovrano-www.html; then
+            echo "::error::Sovrano www homepage did not contain expected brand text"
             exit 1
           fi
-
-      - name: Check Robots & Sitemap
-        run: |
-          echo "Checking robots.txt & sitemap..."
-          curl -f -s --max-time 5 https://raggiogourmetpizza.com/robots.txt > /dev/null
-          curl -f -s --max-time 5 https://raggiogourmetpizza.com/sitemap.xml > /dev/null
-          echo "Robots and Sitemap are reachable (OK)."
