@@ -26,7 +26,8 @@ import StickyMobileBar from "../../components/StickyMobileBar";
 import CateringSection from "../../components/CateringSection";
 import AnnouncementBar from "../../components/AnnouncementBar";
 import DeferredWidgets from "../../components/DeferredWidgets";
-import { ORDER_LINKS, SOCIAL, STORE } from "../../config/ordering";
+import { SOCIAL, STORE } from "../../config/ordering";
+import { TOAST_ORDER_URL } from "../../config/toast";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -65,22 +66,26 @@ const jsonLd = {
   menu: "https://www.raggiogourmetpizza.com/#menu",
   hasMenu: "https://www.raggiogourmetpizza.com/#menu",
   sameAs: Object.values(SOCIAL),
-  potentialAction: {
-    "@type": "OrderAction",
-    target: {
-      "@type": "EntryPoint",
-      urlTemplate: ORDER_LINKS.pizza,
-      inLanguage: "en-US",
-      actionPlatform: [
-        "http://schema.org/DesktopWebPlatform",
-        "http://schema.org/MobileWebPlatform",
-      ],
-    },
-    deliveryMethod: [
-      "http://purl.org/goodrelations/v1#DeliveryModePickUp",
-      "http://purl.org/goodrelations/v1#DeliveryModeOwnFleet",
-    ],
-  },
+  ...(TOAST_ORDER_URL
+    ? {
+        potentialAction: {
+          "@type": "OrderAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: TOAST_ORDER_URL,
+            inLanguage: "en-US",
+            actionPlatform: [
+              "http://schema.org/DesktopWebPlatform",
+              "http://schema.org/MobileWebPlatform",
+            ],
+          },
+          deliveryMethod: [
+            "http://purl.org/goodrelations/v1#DeliveryModePickUp",
+            "http://purl.org/goodrelations/v1#DeliveryModeOwnFleet",
+          ],
+        },
+      }
+    : {}),
 };
 
 export default async function HomePage({

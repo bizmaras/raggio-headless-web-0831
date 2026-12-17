@@ -226,7 +226,7 @@ export default function SignatureDishShowcase({ dict, lang = 'en' }: { dict?: an
             </a>
           </div>
           <p className="mt-2 text-[11px] text-stone">
-            {L === 'es' ? 'Al pagar' : 'On checkout'}: <span className="text-cream/85">{dish.foodtecItem}</span>
+            {L === 'es' ? 'Pedir Online' : 'Order Online'}: <span className="text-cream/85">{dish.foodtecItem}</span>
           </p>
         </div>
       </div>

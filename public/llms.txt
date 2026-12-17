@@ -4,7 +4,6 @@
 
 ## Core Resources
 
-- [Online Ordering Portal](https://phillystyleexpress.foodtecsolutions.com/): Official FoodTec online ordering portal for instant delivery and pickup orders.
 - [Official Website](https://raggiogourmetpizza.com/): Main web portal for Sovrano Kitchen.
 - [Sitemap](https://raggiogourmetpizza.com/sitemap.xml): Complete XML sitemap listing taranabilir site yapısı.
 - [Robots Directives](https://raggiogourmetpizza.com/robots.txt): Crawler rules and accessibility policy.
@@ -21,6 +20,5 @@
 - **Address**: Newark, Delaware
 - **Phone**: (302) 775-7777
 - **Hours**: Open 24 Hours, 7 Days a Week
-- **Order URL**: https://phillystyleexpress.foodtecsolutions.com/
 - **Instagram**: https://www.instagram.com/sovranokitchen
 - **Facebook**: https://www.facebook.com/sovranokitchen

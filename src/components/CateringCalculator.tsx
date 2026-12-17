@@ -370,7 +370,7 @@ export default function CateringCalculator({ lang = 'en' }: { lang?: string; dic
                         <span className="ml-2 text-[11px] uppercase tracking-wider text-stone">{l.size}</span>
                       </p>
                       <p className="mt-0.5 text-[11px] text-stone">
-                        FoodTec › {l.foodtecMenu}
+                        Order Online › {l.foodtecMenu}
                         {l.diet !== 'standard' && (
                           <span className="ml-2 rounded-full border border-gold px-2 py-[1px] text-gold">{t.diets[l.diet]}</span>
                         )}

@@ -377,7 +377,7 @@ export function planToChecklist(plan: Plan, meta: { eventLabel: string; tierLabe
   plan.lines.forEach((l) => { (byMenu[l.foodtecMenu] ||= []).push(l); });
   (['Catering', 'Pizza', 'Pasta', 'Latin'] as const).forEach((m) => {
     if (!byMenu[m]) return;
-    L.push(`FoodTec › ${m}`);
+    L.push(`Order Online › ${m}`);
     byMenu[m].forEach((l) => {
       const tag = l.diet === 'standard' ? '' : ` [${l.diet.toUpperCase()} — label & separate]`;
       L.push(`  ${l.qty} × ${l.foodtec} — ${l.size} @ ${usd(l.unit)} = ${usd(l.subtotal)}${tag}`);

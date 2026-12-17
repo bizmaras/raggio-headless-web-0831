@@ -73,7 +73,7 @@ const T = {
   en: {
     order: 'Order',
     details: 'Details',
-    onCheckout: 'On checkout',
+    onCheckout: 'Order Online',
     dishPage: 'Full dish page',
     close: 'Close',
     sizeFor: (n: string) => `Size for ${n}`,
@@ -85,7 +85,7 @@ const T = {
   es: {
     order: 'Ordenar',
     details: 'Detalles',
-    onCheckout: 'Al pagar',
+    onCheckout: 'Pedir Online',
     dishPage: 'Página del plato',
     close: 'Cerrar',
     sizeFor: (n: string) => `Tamaño de ${n}`,

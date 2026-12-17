@@ -80,7 +80,7 @@ export const MENU_TRANSLATIONS_ES: Record<string, MenuTranslation> = {
     "desc": "Salchicha italiana, jamón magro, pepperoni de res y tocino ahumado sobre masa gruesa."
   },
   "Sicilian Special": {
-    "name": "Siciliana Especial Raggio",
+    "name": "Siciliana Especial Sovrano",
     "desc": "Pepperoni, salchicha italiana, pimientos verdes y champiñones sobre masa siciliana."
   },
   "Shrimp Alfredo Sicilian": {

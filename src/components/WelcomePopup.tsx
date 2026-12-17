@@ -242,7 +242,7 @@ export default function WelcomePopup() {
                                 onClick={handleClose}
                                 className="inline-block w-full py-4 bg-[#c9a15c] text-[#14181d] font-bold text-lg rounded-xl hover:bg-[#b58e4e] hover:shadow-[0_0_20px_rgba(201,161,92,0.4)] transition-all mb-4 text-center cursor-pointer"
                             >
-                                {HAS_ORDER_URL ? (isEs ? 'Continuar al Portal de Pedidos' : 'Continue to Order Portal') : 'Call to order'}
+                                {HAS_ORDER_URL ? (isEs ? 'Pedir Online' : 'Order Online') : 'Call to order'}
                             </a>
 
                             <button
@@ -279,7 +279,7 @@ export default function WelcomePopup() {
                                 onClick={handleClose}
                                 className="inline-block w-full py-4 bg-[#c9a15c] text-[#14181d] font-bold text-lg rounded-xl hover:bg-[#b58e4e] hover:shadow-[0_0_20px_rgba(201,161,92,0.4)] transition-all text-center cursor-pointer"
                             >
-                                {HAS_ORDER_URL ? (isEs ? 'Continuar al Portal de Pedidos' : 'Continue to Order Portal') : 'Call to order'}
+                                {HAS_ORDER_URL ? (isEs ? 'Pedir Online' : 'Order Online') : 'Call to order'}
                             </a>
                         </div>
                     )}

@@ -1,12 +1,13 @@
 /**
  * SINGLE SOURCE OF TRUTH — ordering links and store hours.
  *
- * Reads NEXT_PUBLIC_ORDER_URL at build/runtime; when unset, all order CTAs
+ * Reads TOAST_ORDER_URL from ./toast; when unset, all order CTAs
  * fall back to "Call to order" with the store's tel: link.
  */
 
-const RAW_ORDER_URL = process.env.NEXT_PUBLIC_ORDER_URL?.trim() || '';
-export const HAS_ORDER_URL = RAW_ORDER_URL.length > 0;
+import { TOAST_ORDER_URL } from './toast';
+
+export const HAS_ORDER_URL = TOAST_ORDER_URL.length > 0;
 
 export const STORE = {
   phoneDisplay: '(302) 775-7777',
@@ -36,7 +37,7 @@ export const SOCIAL = {
   facebook: 'https://www.facebook.com/sovranokitchen',
 } as const;
 
-export const ORDER_URL = HAS_ORDER_URL ? RAW_ORDER_URL : STORE.phoneHref;
+export const ORDER_URL = HAS_ORDER_URL ? TOAST_ORDER_URL : STORE.phoneHref;
 
 export const ORDER_LINKS = {
   root: ORDER_URL,
