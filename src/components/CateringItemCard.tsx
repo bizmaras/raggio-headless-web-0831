@@ -107,7 +107,7 @@ export default function CateringItemCard({
       target={orderUrl ? '_blank' : undefined}
       rel={orderUrl ? 'noopener noreferrer' : undefined}
       data-dd-action-name={`catering_order:${name}:${chosen?.id ?? 'na'}`}
-      className="inline-flex w-full items-center justify-center gap-2 h-11 rounded-xl bg-ember hover:bg-block-gold text-on-orange hover:text-on-gold text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-deep"
+      className="inline-flex w-full items-center justify-center gap-2 h-11 rounded-xl bg-tomato hover:bg-tomato-dark text-on-tomato hover:text-on-tomato text-sm font-bold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-block-gold"
     >
       {orderUrl
         ? `${t.order}${chosen ? ` · ${chosen.label} $${chosen.price.toFixed(2)}` : ''}`

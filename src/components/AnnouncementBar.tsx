@@ -59,7 +59,7 @@ export default function AnnouncementBar({ lang = 'en' }: { lang?: string }) {
       <div
         role="region"
         aria-label={t.label}
-        className="offer-bar relative z-[60] w-full surface-gold border-b border-ink-deep/15"
+        className="offer-bar relative z-[60] w-full bg-parchment text-ink-deep border-b border-hairline"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-10 py-2 pl-3 pr-11 sm:px-12 flex items-center justify-center gap-3 text-[13px] sm:text-sm leading-snug">
           <p className="text-center font-medium">

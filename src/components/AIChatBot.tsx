@@ -236,7 +236,7 @@ export default function AIChatBot() {
                                     href={ORDER_URL}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="flex items-center gap-1.5 rounded-lg border border-gold px-3 py-1.5 text-xs font-semibold text-gold hover:bg-block-orange hover:text-on-orange hover:border-block-orange transition-colors"
+                                    className="flex items-center gap-1.5 rounded-lg border border-gold px-3 py-1.5 text-xs font-semibold text-gold hover:bg-tomato hover:text-on-tomato hover:border-tomato transition-colors"
                                 >
                                     {isEs ? 'Ordenar' : 'Order Now'} <ExternalLink className="h-3 w-3" />
                                 </a>
@@ -302,7 +302,7 @@ export default function AIChatBot() {
                                 placeholder={isEs ? 'Pregunta sobre el menú, ofertas...' : 'Ask about menu, specials...'}
                                 className="flex-1 rounded-xl border border-hairline bg-panel px-4 py-3 text-base sm:text-[15px] text-ink-deep placeholder:text-stone focus:border-ember focus:outline-none transition-colors"
                             />
-                            <button type="submit" disabled={loading || !input.trim()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-block-orange text-on-orange hover:bg-block-gold hover:text-on-gold transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100 cursor-pointer">
+                            <button type="submit" disabled={loading || !input.trim()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-tomato text-on-tomato hover:bg-tomato-dark hover:text-on-tomato transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100 cursor-pointer">
                                 <Send className="h-5 w-5" />
                             </button>
                         </form>

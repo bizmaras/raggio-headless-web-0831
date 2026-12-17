@@ -5,9 +5,11 @@ const SWATCHES = [
   { name: 'Beige-Cream', varName: '--color-parchment', hex: '#F1E9D6', cls: 'bg-parchment text-cocoa border border-hairline' },
   { name: 'Card Cream', varName: '--color-panel', hex: '#FDFBF4', cls: 'bg-panel text-cocoa border border-hairline' },
   { name: 'Beige Border', varName: '--color-sand', hex: '#DCC3A4', cls: 'bg-sand text-ink-deep border border-hairline' },
-  { name: 'Vibrant Orange', varName: '--color-block-orange', hex: '#F26622', cls: 'surface-orange' },
-  { name: 'Vibrant Gold', varName: '--color-block-gold', hex: '#FCB815', cls: 'surface-gold' },
-  { name: 'Dark Olive', varName: '--color-block-olive', hex: '#3A3B1C', cls: 'surface-olive' },
+  { name: 'Tomato CTA', varName: '--color-tomato', hex: '#B8321F', cls: 'bg-tomato text-on-tomato' },
+  { name: 'Tomato Hover', varName: '--color-tomato-dark', hex: '#9A2817', cls: 'bg-tomato-dark text-on-tomato' },
+  { name: 'Orange (badge/stripe)', varName: '--color-block-orange', hex: '#F26622', cls: 'surface-orange' },
+  { name: 'Gold (badge/stripe)', varName: '--color-block-gold', hex: '#FCB815', cls: 'surface-gold' },
+  { name: 'Very Dark Block', varName: '--color-block-olive', hex: '#16170B', cls: 'surface-olive' },
   { name: 'Deepest Olive-Black', varName: '--color-ink-deep', hex: '#16170B', cls: 'bg-ink-deep text-milk' },
 ];
 
@@ -87,7 +89,7 @@ export default function StyleGuide({ lang = 'en' }: { lang?: string }) {
                 {comingSoonText}
               </button>
             )}
-            <button type="button" className="btn-primary">Primary Orange CTA</button>
+            <button type="button" className="btn-primary">Primary Tomato CTA</button>
             <button type="button" className="btn-secondary">Secondary Pill</button>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -99,19 +101,19 @@ export default function StyleGuide({ lang = 'en' }: { lang?: string }) {
 
         {/* Color Blocks */}
         <section className="space-y-4">
-          <h2 className="type-h2 text-cocoa">Color Section Blocks</h2>
+          <h2 className="type-h2 text-cocoa">Color Usage: Tomato CTA, Dark Block, Promo Cards</h2>
           <div className="grid md:grid-cols-3 gap-5">
-            <div className="surface-orange rounded-2xl p-6 space-y-2 shadow-sm">
-              <h3 className="type-h3">Orange Block</h3>
-              <p className="type-body">High-energy pizzeria callout with #16170B text (5.77:1 AA).</p>
+            <div className="bg-tomato text-on-tomato rounded-2xl p-6 space-y-2 shadow-sm">
+              <h3 className="type-h3">Tomato CTA</h3>
+              <p className="type-body">Primary action color with white text (5.98:1 AA, hover 7.81:1 AAA).</p>
             </div>
-            <div className="surface-gold rounded-2xl p-6 space-y-2 shadow-sm">
-              <h3 className="type-h3">Gold Block</h3>
-              <p className="type-body">Warm inviting highlight with #16170B text (10.02:1 AAA).</p>
+            <div className="bg-gold-wash text-ink-deep border-t-4 border-t-block-gold border border-hairline rounded-2xl p-6 space-y-2 shadow-sm">
+              <h3 className="type-h3">Promo Card</h3>
+              <p className="type-body">Orange/gold only as thin stripes, badges and promo cards (#16170B on #FFF0C2 = 15.92:1).</p>
             </div>
             <div className="surface-olive rounded-2xl p-6 space-y-2 shadow-sm">
-              <h3 className="type-h3">Olive Secondary Block</h3>
-              <p className="type-body">Grounded #3A3B1C block with #F9F6EA cream text (10.65:1 AAA).</p>
+              <h3 className="type-h3">Very Dark Block</h3>
+              <p className="type-body">#16170B block with #F9F6EA cream text (16.70:1 AAA).</p>
             </div>
           </div>
         </section>

@@ -162,7 +162,7 @@ export default function WelcomePopup() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={handleClose}
-              className="w-full min-h-[44px] py-3.5 px-6 rounded-full bg-ember hover:bg-block-gold text-on-orange hover:text-on-gold font-bold text-base text-center transition-colors shadow-[0_6px_20px_rgba(242,102,34,0.3)] flex items-center justify-center"
+              className="w-full min-h-[44px] py-3.5 px-6 rounded-full bg-tomato hover:bg-tomato-dark text-on-tomato hover:text-on-tomato font-bold text-base text-center transition-colors shadow-[0_6px_20px_rgba(184,50,31,0.3)] flex items-center justify-center"
             >
               {isEs ? 'Unirme' : 'Join now'}
             </a>

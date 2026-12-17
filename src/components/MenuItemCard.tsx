@@ -186,8 +186,8 @@ export default function MenuItemCard(props: MenuItemCardProps) {
 
   const orderButton = (compact: boolean) => {
     const cls = compact
-      ? 'shrink-0 inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-3 rounded-lg bg-ember hover:bg-block-gold text-on-orange hover:text-on-gold text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-deep'
-      : 'inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-ember hover:bg-block-gold text-on-orange hover:text-on-gold text-sm font-bold tracking-wide transition-colors shadow-[0_6px_18px_-6px_rgba(242,102,34,.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-deep';
+      ? 'shrink-0 inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-3 rounded-lg bg-tomato hover:bg-tomato-dark text-on-tomato hover:text-on-tomato text-xs font-bold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-block-gold'
+      : 'inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-tomato hover:bg-tomato-dark text-on-tomato hover:text-on-tomato text-sm font-bold tracking-wide transition-colors shadow-[0_6px_18px_-6px_rgba(184,50,31,.45)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-block-gold';
 
     return (
       <a

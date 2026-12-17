@@ -36,9 +36,14 @@
   /* Large energetic color block tokens */
   --color-block-orange: #f26622;
   --color-block-gold: #fcb815;
-  --color-block-olive: #3a3b1c;
+  --color-block-olive: #16170b;   /* Çok koyu zemin bloğu (krem yazı 16.70:1) */
   --color-on-orange: #16170b;
   --color-on-gold: #16170b;
+
+  /* Primary CTA: domates kırmızısı (beyaz yazı 5.98:1 AA, hover 7.81:1 AAA) */
+  --color-tomato: #b8321f;
+  --color-tomato-dark: #9a2817;
+  --color-on-tomato: #ffffff;
 
   --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
 }
@@ -104,13 +109,13 @@
   justify-content: center;
   gap: 0.5rem;
   border-radius: 9999px; /* True pill */
-  background-color: var(--color-ember) !important;
+  background-color: var(--color-tomato) !important;
   background-image: none !important;
-  color: #16170b !important; /* Derin zeytin-siyah on #F26622 (5.5:1 WCAG AA) */
+  color: var(--color-on-tomato) !important; /* #FFFFFF on #B8321F = 5.98:1 WCAG AA */
   font-weight: 700;
   letter-spacing: -0.01em;
-  border: 1px solid rgba(47, 48, 24, 0.28);
-  box-shadow: 0 4px 14px rgba(242, 102, 34, 0.28);
+  border: 1px solid rgba(22, 23, 11, 0.28);
+  box-shadow: 0 4px 14px rgba(184, 50, 31, 0.28);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   cursor: pointer;
   text-decoration: none;
@@ -118,9 +123,15 @@
 
 .btn-gold:hover {
   transform: translateY(-1px);
-  background-color: #fcb815 !important;
-  color: #2f3018 !important; /* 7.71:1 WCAG AAA on #FCB815 */
-  box-shadow: 0 6px 20px rgba(252, 184, 21, 0.38);
+  background-color: var(--color-tomato-dark) !important;
+  color: var(--color-on-tomato) !important; /* #FFFFFF on #9A2817 = 7.81:1 WCAG AAA */
+  box-shadow: 0 6px 20px rgba(154, 40, 23, 0.34);
+}
+
+.btn-gold:focus-visible {
+  outline: 3px solid var(--color-block-gold);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-ink-deep);
 }
 
 .btn-gold:active {
@@ -215,23 +226,18 @@
 }
 
 .surface-olive {
-  --color-ink: #3a3b1c;
-  --color-ink-2: #2f3018;
-  --color-panel: #4a4c25;
-  --color-panel-2: #2f3018;
-  --color-panel-border: #686b36;
+  --color-ink: #16170b;
+  --color-ink-2: #1f2010;
+  --color-panel: #2a2b14;
+  --color-panel-2: #1f2010;
+  --color-panel-border: #4a4c25;
   --color-cream: #f9f6ea;
   --color-stone: #efead6;
   --color-stone-dim: #e2dbc0;
   --color-gold: #fcb815;
   --color-gold-bright: #fcb815;
-  background-color: #3a3b1c;
+  background-color: var(--color-block-olive);
   color: #f9f6ea;
-}
-
-.surface-olive .btn-gold:hover {
-  background-color: #fcb815 !important;
-  color: #2f3018 !important;
 }
 
 /* Subtle warm glow for light hero surface (no images, ~0 KB) */
@@ -303,27 +309,28 @@
   min-height: 44px;
   padding: 0.75rem 1.5rem;
   border-radius: 9999px;
-  background-color: var(--color-block-orange);
-  color: var(--color-on-orange);
+  background-color: var(--color-tomato);
+  color: var(--color-on-tomato);
   font-weight: 700;
   font-size: 1rem;
   line-height: 1.2;
   border: 1px solid rgba(22, 23, 11, 0.2);
-  box-shadow: 0 4px 14px rgba(242, 102, 34, 0.26);
+  box-shadow: 0 4px 14px rgba(184, 50, 31, 0.26);
   transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease, box-shadow 0.18s ease;
   cursor: pointer;
 }
 
 .btn-primary:hover:not(:disabled) {
   transform: translateY(-1px);
-  background-color: var(--color-block-gold);
-  color: var(--color-on-gold);
-  box-shadow: 0 6px 20px rgba(252, 184, 21, 0.36);
+  background-color: var(--color-tomato-dark);
+  color: var(--color-on-tomato);
+  box-shadow: 0 6px 20px rgba(154, 40, 23, 0.34);
 }
 
 .btn-primary:focus-visible {
-  outline: 2px solid var(--color-ink-deep);
+  outline: 3px solid var(--color-block-gold);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-ink-deep);
 }
 
 .btn-primary:disabled {
