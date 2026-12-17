@@ -91,9 +91,8 @@ export default function CateringItemCard({
                 : 'border-hairline bg-milk hover:border-ember'
             }`}
           >
-            <span className="block text-[10.5px] font-bold uppercase tracking-[0.14em] text-stone">{o.label} · {o.serves}</span>
-            <span className="block font-display text-lg font-bold text-ink-deep tabular-nums">${o.price.toFixed(2)}</span>
-            {pg && <span className="block text-[11px] font-medium text-stone tabular-nums">{pg} {t.guest}</span>}
+            <span className="block text-[10.5px] font-bold uppercase tracking-[0.14em] text-stone">{o.label}</span>
+            <span className="block font-display text-base font-bold text-ink-deep tabular-nums">{t.serves} {o.serves}</span>
           </button>
         );
       })}
@@ -125,7 +124,6 @@ export default function CateringItemCard({
         <p className="mt-1 type-small text-stone line-clamp-2">{desc || t.fallback}</p>
         <div className="mt-4">{optionGrid('card')}</div>
         <div className="mt-4 space-y-2 mt-auto pt-4">
-          {orderBtn}
           <button
             type="button"
             onClick={() => { setMounted(true); setOpenTick((n) => n + 1); }}
@@ -150,7 +148,6 @@ export default function CateringItemCard({
             <p className="mt-2 text-sm leading-relaxed text-stone">{desc || t.fallback}</p>
             <div className="mt-6">{optionGrid('dialog')}</div>
             <div className="mt-6 space-y-2">
-              {orderBtn}
               <p className="text-[11px] text-stone">{t.via}</p>
             </div>
           </div>

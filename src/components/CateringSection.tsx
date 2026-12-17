@@ -5,7 +5,7 @@ import CateringItemCard from './CateringItemCard';
 import * as cateringModule from '../data/cateringData';
 import { getLocalizedCateringItem } from '../data/cateringTranslations';
 import { getOrderUrl, STORE } from '@/config/ordering';
-import CateringCalculator from './CateringCalculator';
+import CateringInquiry from './CateringInquiry';
 
 interface CateringSectionProps {
   lang?: string;
@@ -130,8 +130,8 @@ export default function CateringSection({ dict, lang = 'en' }: CateringSectionPr
         </div>
       </div>
 
-      {/* Stage 3: planner sits above the full tray catalog */}
-      <CateringCalculator lang={lang} />
+      {/* Quote inquiry right below catering header and above tray cards */}
+      <CateringInquiry lang={lang} />
 
       {/* Interactive Category Filter Pills */}
       <div className="mb-8 flex flex-wrap items-center gap-2" role="tablist" aria-label={isEs ? 'Categorías de catering' : 'Catering categories'}>
