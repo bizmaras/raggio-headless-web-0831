@@ -24,8 +24,8 @@ export default function ViewModeToggle({ lang = 'en', className = '' }: { lang?:
         aria-checked={active}
         onClick={() => setMode(value)}
         data-dd-action-name={`menu_view_${value}`}
-        className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold tracking-wide transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${
-          active ? 'bg-gold text-ink shadow-sm' : 'text-stone hover:text-cream'
+        className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-[var(--radius-button)] text-xs font-semibold tracking-wide transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+          active ? 'bg-bg text-brand border border-brand' : 'text-text hover:text-brand border border-transparent'
         }`}
       >
         {icon}
@@ -38,7 +38,7 @@ export default function ViewModeToggle({ lang = 'en', className = '' }: { lang?:
     <div
       role="radiogroup"
       aria-label={t.group}
-      className={`inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-ink-2 border border-panel-border ${className}`}
+      className={`inline-flex items-center gap-0.5 p-0.5 rounded-[var(--radius-button)] bg-surface border border-border ${className}`}
     >
       {opt(
         'editorial',

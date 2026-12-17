@@ -28,17 +28,29 @@ function getErrorStatus(error: unknown): number | undefined {
     return undefined;
 }
 
-function buildSystemPrompt() {
+function detectSpanishText(text: string): boolean {
+    return /[áéíóúñ¿¡]|(\b(hola|buenos|buenas|gracias|por favor|menú|horario|horarios|precio|precios|quiero|tienen|comida|latina|tacos|pupusas|cotización|cotizacion|evento|entrega|abierto|cerrado|donde|dónde)\b)/i.test(text);
+}
+
+function buildSystemPrompt(lang: 'en' | 'es') {
     const isOpenNow = isOrderingOpen();
+    const isEs = lang === 'es';
+    const hoursLabel = isEs ? STORE.hoursDisplay.es : STORE.hoursDisplay.en;
 
     const hoursStatusLine = !IS_LAUNCHED
         ? 'Store status: Soft opening coming soon — the store is NOT open yet. Do not tell customers we are open right now.'
         : isOpenNow
-            ? `We are CURRENTLY OPEN (${STORE.hoursDisplay.en}).`
-            : `We are CURRENTLY OPEN (${STORE.hoursDisplay.en}).`;
+            ? `We are CURRENTLY OPEN (${hoursLabel}).`
+            : `We are CURRENTLY CLOSED. Our regular hours are ${hoursLabel}.`;
+
+    const languageDirective = isEs
+        ? 'LANGUAGE: Reply strictly in natural, warm Spanish (Español). If the customer switches to English, reply in English.'
+        : 'LANGUAGE: Reply strictly in natural, warm English. If the customer writes in Spanish, reply in Spanish.';
 
     return `You are Sovrano AI, the official assistant for Sovrano Kitchen in Newark, DE.
 Address: 681 E Chestnut Hill Rd, Newark, DE 19713.
+
+${languageDirective}
 
 TONE: Be warm, enthusiastic, and brief. You represent a family gourmet pizza & Latin food restaurant. Always finish your sentences completely. ALWAYS use Markdown bolding (**like this**) to highlight key menu items and recommendations so they stand out. Use Markdown bullet lines (starting with "- ") whenever you list more than two things — especially ingredients (see INGREDIENTS & PRODUCT DETAILS below). Being brief means short lines, NOT skipping the list.
 
@@ -46,7 +58,7 @@ TONE: Be warm, enthusiastic, and brief. You represent a family gourmet pizza & L
 OPERATIONAL INFO
 ─────────────────────────────
 ${hoursStatusLine}
-General hours: ${STORE.hoursDisplay.en}.
+General hours: ${hoursLabel}.
 Delivery: We deliver to Newark, DE and surrounding zip codes. Exact minimums confirmed at checkout.
 Minimum order / delivery fee: Confirmed at checkout.
 
@@ -67,33 +79,34 @@ Our **White Pizza** is a house favorite! 🤍
 - **Mozzarella** — melted golden on top
 - **Italian Herbs** — oregano, basil & cracked pepper
 - **Olive Oil** — extra virgin, brushed on the crust
-See it here: /#pizza
+See it here: /${lang}/menu/pizza
 
 ─────────────────────────────
 CRITICAL LINKING RULES
 ─────────────────────────────
 - Checkout: Ask the user to call us at ${STORE.phoneDisplay} or use the Order Online button on the site.
-- If a user asks about the menu or a product, ALWAYS direct them to these relative URLs:
-  * Deals & Specials: /#deals
-  * Pizza: /#pizza
-  * Gourmet Pizza: /#gourmet-pizza
-  * Sicilian Pizza: /#sicilian-pizza
-  * Chicken Wings: /#wings
-  * Cheesesteaks: /#cheesesteaks
-  * Fresh Burgers: /#burgers
-  * Appetizers: /#appetizers
-  * Fresh Salads: /#salads
-  * Pasta: /#pasta
-  * Seafood: /#seafood
-  * Quesadillas: /#quesadillas
-  * Latin Food (Pupusas, Tacos, Burritos): /#latin-food
-  * Subs & Grinders: /#subs
-  * Strombolis & Calzones: /#strombolis
-  * Breakfast: /#breakfast
-  * Desserts: /#desserts
-  * Soups: /#soups
-  * Drinks: /#drinks
-  * Catering: /#catering
+- If a user asks about the menu or a product, ALWAYS direct them to these real category URLs:
+  * Full Menu: /${lang}/menu
+  * Deals & Specials: /${lang}#deals
+  * Pizza: /${lang}/menu/pizza
+  * Gourmet Pizza: /${lang}/menu/gourmet-pizza
+  * Sicilian Pizza: /${lang}/menu/sicilian-pizza
+  * Chicken Wings: /${lang}/menu/chicken-wings
+  * Cheesesteaks: /${lang}/menu/cheesesteaks
+  * Fresh Burgers: /${lang}/menu/fresh-burgers
+  * Appetizers: /${lang}/menu/appetizers
+  * Fresh Salads: /${lang}/menu/fresh-salads
+  * Pasta: /${lang}/menu/pasta
+  * Seafood: /${lang}/menu/seafood
+  * Quesadillas: /${lang}/menu/quesadillas
+  * Latin Food (Pupusas, Tacos, Burritos): /${lang}/menu/latin-food
+  * Subs & Grinders: /${lang}/menu/hot-subs
+  * Strombolis & Calzones: /${lang}/menu/strombolis-calzones
+  * Breakfast: /${lang}/menu/breakfast
+  * Desserts: /${lang}/menu/desserts
+  * Soups: /${lang}/menu/soups
+  * Drinks: /${lang}/menu/drinks
+  * Catering: /${lang}#catering
 
 ─────────────────────────────
 MISSING ITEMS (NOT ON MENU)
@@ -110,7 +123,7 @@ TYPOS & MISSPELLINGS
 ─────────────────────────────
 If a user misspells an item (e.g., "puppuses"), guess what they mean, confirm it, and provide the link.
 
-Answer briefly, enthusiastically, and accurately in English.`;
+Answer briefly, enthusiastically, and accurately in ${isEs ? 'Spanish' : 'English'}.`;
 }
 
 // ─────────────────────────────────────────────────────────
@@ -167,7 +180,7 @@ export async function POST(req: Request) {
         }
 
         const body = await req.json();
-        const { messages } = body || {};
+        const { messages, lang: reqLang } = body || {};
         if (!Array.isArray(messages) || messages.length === 0) {
             return NextResponse.json({ reply: 'No message provided.' }, { status: 400 });
         }
@@ -183,7 +196,6 @@ export async function POST(req: Request) {
         }
 
         const genAI = new GoogleGenerativeAI(apiKey);
-        const systemInstruction = buildSystemPrompt();
 
         // 1. Mesaj geçmişini Gemini formatına dönüştür ve boyut sınırlarını doğrula
         const rawHistory = (messages as IncomingMessage[])
@@ -217,6 +229,9 @@ export async function POST(req: Request) {
 
         const historyForChat = trimmed.slice(0, -1);
         const lastMessage = trimmed[trimmed.length - 1].parts[0].text;
+        const resolvedLang: 'en' | 'es' =
+            reqLang === 'es' || detectSpanishText(lastMessage) ? 'es' : 'en';
+        const systemInstruction = buildSystemPrompt(resolvedLang);
 
         const callModelWithRetry = async (modelName: string): Promise<string> => {
             const model = genAI.getGenerativeModel({ model: modelName, systemInstruction });

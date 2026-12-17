@@ -1,4 +1,10 @@
 /**
+ * Categories that should appear in the menu navigation and have a valid
+ * category page even before their first menu items are added.
+ */
+export const UPCOMING_MENU_CATEGORIES = ['Mediterranean Food'] as const;
+
+/**
  * Helper to convert category names to URL-friendly slugs
  * e.g. "Strombolis + Calzones" -> "strombolis-and-calzones"
  * e.g. "Gourmet Pizza" -> "gourmet-pizza"

@@ -186,8 +186,8 @@ export default function MenuItemCard(props: MenuItemCardProps) {
 
   const orderButton = (compact: boolean) => {
     const cls = compact
-      ? 'shrink-0 inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-3 rounded-lg bg-tomato hover:bg-tomato-dark text-on-tomato hover:text-on-tomato text-xs font-bold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-block-gold'
-      : 'inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-tomato hover:bg-tomato-dark text-on-tomato hover:text-on-tomato text-sm font-bold tracking-wide transition-colors shadow-[0_6px_18px_-6px_rgba(184,50,31,.45)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-block-gold';
+      ? 'shrink-0 inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-4 rounded-full bg-accent hover:bg-accent-hover text-text hover:text-text text-sm font-bold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
+      : 'w-full inline-flex items-center justify-center gap-2 min-h-[52px] px-5 rounded-full bg-accent hover:bg-accent-hover active:scale-[0.98] text-text hover:text-text text-base font-bold tracking-wide transition-all hover:shadow-[0_10px_24px_-8px_rgba(242,102,34,0.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
 
     return (
       <a
@@ -198,7 +198,7 @@ export default function MenuItemCard(props: MenuItemCardProps) {
         aria-label={orderUrl ? `${orderLabel} — ${name} (${t.onCheckout}: ${checkoutPath})` : `Call to order — ${name}`}
         className={cls}
       >
-        <span>{orderUrl ? (compact ? t.order : orderLabel) : (lang === 'es' ? 'Llamar' : 'Call to order')}</span>
+        <span>{orderUrl ? (compact ? t.order : orderLabel) : (lang === 'es' ? `Llamar · ${money(unitPrice)}` : `Call to order · ${money(unitPrice)}`)}</span>
         <svg aria-hidden="true" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M7 17 17 7M9 7h8v8" />
         </svg>
@@ -234,15 +234,15 @@ export default function MenuItemCard(props: MenuItemCardProps) {
 
   // ====================== SPEED ORDER (list) ======================
   const listRow = (
-    <div role="listitem" className="group flex items-center gap-3 py-3 lg:border-b lg:border-panel-border">
+    <div role="listitem" className="group flex items-center gap-4 py-4 lg:border-b lg:border-panel-border">
       <button
         type="button"
         onClick={open}
         aria-label={`${t.details}: ${name}`}
-        className="relative shrink-0 w-14 h-14 rounded-lg overflow-hidden border border-panel-border focus-visible:outline-2 focus-visible:outline-gold cursor-pointer"
+        className="relative shrink-0 w-20 h-20 rounded-xl overflow-hidden border border-panel-border focus-visible:outline-2 focus-visible:outline-gold cursor-pointer"
       >
         {imageSrc ? (
-          <Image src={imageSrc} alt="" fill sizes="56px" className="object-cover" unoptimized={!isLocal} />
+          <Image src={imageSrc} alt="" fill sizes="80px" className="object-cover" unoptimized={!isLocal} />
         ) : (
           <DishPlate name={name} category={category} lang={lang} size="sm" />
         )}
@@ -250,12 +250,12 @@ export default function MenuItemCard(props: MenuItemCardProps) {
 
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="min-w-0 truncate text-[15px] font-semibold text-cream">
+          <h3 className="min-w-0 truncate text-lg font-bold text-text">
             {title()}
           </h3>
-          <span className="shrink-0 font-display text-[15px] font-semibold text-gold tabular-nums">{money(unitPrice)}</span>
+          <span className="shrink-0 font-display text-lg font-bold text-text tabular-nums">{money(unitPrice)}</span>
         </div>
-        <p className="truncate text-xs text-stone">{description}</p>
+        <p className="line-clamp-2 text-sm text-text/85 mt-0.5">{description}</p>
         {sizes && (
           <div className="mt-1.5 max-w-[320px]">
             <SizeSelector sizes={sizes} value={sizeIdx} onChange={setSizeIdx} lang={lang} density="compact" label={t.sizeFor(name)} />
@@ -267,74 +267,83 @@ export default function MenuItemCard(props: MenuItemCardProps) {
     </div>
   );
 
-  // ====================== EDITORIAL SHOWCASE ======================
+  // ====================== EDITORIAL SHOWCASE (v2 Ultra-Modern) ======================
   const editorialCard = (
-    <article role="listitem" className="group flex flex-col">
-      <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-panel-border bg-ink-2">
-        {imageSrc ? (
-          <Image
-            src={imageSrc}
-            alt={alt}
-            fill
-            sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
-            priority={!!props.priority}
-            className="object-cover transition-transform duration-700 ease-out md:group-hover:scale-[1.03]"
-            style={meta?.focal ? { objectPosition: meta.focal } : undefined}
-            unoptimized={!isLocal}
-          />
-        ) : (
-          <DishPlate name={name} category={category} lang={lang} />
-        )}
-
-        {/* bottom scrim only where text sits */}
-        {imageSrc && <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/55 to-transparent" />}
-
-        {active?.inches && (
-          <span className="absolute top-3 left-3 px-2 py-1 rounded-md bg-black/60 backdrop-blur-sm text-[11px] font-bold tracking-wide text-white">
-            {active.inches} {active.label}
-          </span>
-        )}
-        {imageSrc && meta?.kind === 'representative' && meta.caption && (
-          <span className="absolute bottom-2.5 left-3 text-[10.5px] italic text-white/85">{meta.caption[lang]}</span>
-        )}
+    <article
+      role="listitem"
+      className="group rounded-[24px] overflow-hidden bg-bg border border-border/75 shadow-[0_2px_12px_rgba(33,31,31,0.04)] hover:-translate-y-1.5 hover:border-brand/45 hover:shadow-[0_24px_52px_-16px_rgba(33,31,31,0.16)] transition-all duration-300 flex flex-col"
+    >
+      <div className="relative aspect-[16/11] w-full overflow-hidden bg-surface">
         <button
           type="button"
           onClick={open}
-          className="absolute bottom-2.5 right-3 inline-flex items-center gap-1 min-h-[44px] px-3 rounded-lg bg-black/65 backdrop-blur-sm text-xs font-semibold text-white hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-gold cursor-pointer"
+          aria-label={`${t.details}: ${name}`}
+          className="block w-full h-full cursor-pointer focus-visible:outline-2 focus-visible:outline-brand"
         >
-          {t.details}
-          <svg aria-hidden="true" className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14M5 12h14" />
+          {imageSrc ? (
+            <Image
+              src={imageSrc}
+              alt={alt}
+              fill
+              sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
+              priority={!!props.priority}
+              className="object-cover transition-transform duration-700 ease-out md:group-hover:scale-[1.06]"
+              style={meta?.focal ? { objectPosition: meta.focal } : undefined}
+              unoptimized={!isLocal}
+            />
+          ) : (
+            <DishPlate name={name} category={category} lang={lang} />
+          )}
+        </button>
+
+        {active?.inches && (
+          <span className="pointer-events-none absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-highlight text-text text-[11px] font-bold uppercase tracking-wider shadow-sm">
+            {active.inches} {active.label}
+          </span>
+        )}
+
+        <button
+          type="button"
+          onClick={open}
+          className="absolute bottom-3.5 left-3.5 inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full bg-bg/95 backdrop-blur-md border border-border/80 text-sm font-semibold text-text hover:bg-bg focus-visible:outline-2 focus-visible:outline-brand cursor-pointer shadow-sm transition"
+        >
+          <span>{lang === 'es' ? 'Vista rápida' : 'Quick View'}</span>
+          <svg aria-hidden="true" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M7 17 17 7M9 7h8v8" />
           </svg>
         </button>
       </div>
 
-      <div className="flex flex-col flex-1 pt-4">
-        <p className="text-[10.5px] font-semibold tracking-[0.18em] text-gold">{eyebrowFor(category, props.dict?.categories)}</p>
-        <div className="mt-1 flex items-baseline justify-between gap-3">
-          <h3 className="font-display text-[1.375rem] leading-[1.15] font-semibold text-cream" style={{ fontVariationSettings: '"SOFT" 50, "opsz" 36' }}>
-            {title()}
-          </h3>
-          <span className="shrink-0 font-display text-[1.375rem] font-semibold text-gold tabular-nums">{money(unitPrice)}</span>
-        </div>
-        <p className="mt-1.5 text-sm leading-relaxed text-stone line-clamp-2">{description}</p>
-
-        <div className="mt-3">{claimChips(claims, 3)}</div>
-
-        {sizes && (
-          <div className="mt-4">
-            <SizeSelector sizes={sizes} value={sizeIdx} onChange={setSizeIdx} lang={lang} label={t.sizeFor(name)} />
+      <div className="p-6 sm:p-7 flex flex-col flex-1">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">
+              {eyebrowFor(category, props.dict?.categories)}
+            </p>
+            <h3 className="mt-1 text-2xl leading-snug font-bold text-text">
+              {title()}
+            </h3>
           </div>
+          <span className="shrink-0 font-display text-[26px] font-bold text-text tabular-nums">
+            {money(unitPrice)}
+          </span>
+        </div>
+
+        <p className="mt-3 text-base leading-relaxed text-text/90 line-clamp-2">
+          {description}
+        </p>
+
+        {claims.length > 0 && (
+          <div className="mt-3">{claimChips(claims, 2)}</div>
         )}
 
-        <div className="mt-4 pt-4 border-t border-panel-border flex items-center justify-between gap-3 mt-auto">
-          <p className="min-w-0 text-[11px] leading-snug text-stone">
-            <span className="block font-semibold text-cream/80">{t.onCheckout}</span>
-            <span className="block truncate">{checkoutPath}</span>
-          </p>
+        <div className="mt-auto pt-5 space-y-3.5">
+          {sizes && (
+            <SizeSelector sizes={sizes} value={sizeIdx} onChange={setSizeIdx} lang={lang} label={t.sizeFor(name)} />
+          )}
+
           {orderButton(false)}
         </div>
-        {entry.priceSource === 'menu-data' && <p className="mt-2 text-[10.5px] text-stone-dim">{t.menuPrice}</p>}
       </div>
     </article>
   );
@@ -348,70 +357,75 @@ export default function MenuItemCard(props: MenuItemCardProps) {
         ref={dialogRef}
         aria-labelledby={`dlg-${slug || name}`}
         onClick={(e) => { if (e.target === dialogRef.current) close(); }}
-        className="m-auto w-[min(100vw-1.5rem,56rem)] max-h-[90dvh] p-0 rounded-3xl bg-panel text-cream border border-panel-border shadow-2xl backdrop:bg-ink-deep/70 backdrop:backdrop-blur-sm overflow-hidden"
+        className="m-auto w-[min(100vw-1.5rem,68rem)] max-h-[92dvh] p-0 rounded-[var(--radius-card)] bg-bg text-text border border-border shadow-2xl backdrop:bg-text/40 backdrop:backdrop-blur-sm overflow-hidden"
       >
-        <div className="grid md:grid-cols-2 max-h-[90dvh]">
-          <div className="relative aspect-[4/3] md:aspect-auto md:min-h-full bg-ink-2">
+        <div className="grid md:grid-cols-2 md:min-h-[540px] max-h-[92dvh]">
+          <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[540px] bg-surface">
             {imageSrc ? (
-              <Image src={imageSrc} alt={alt} fill sizes="(min-width:768px) 448px, 100vw" className="object-cover" unoptimized={!isLocal} />
+              <Image src={imageSrc} alt={alt} fill sizes="(min-width:768px) 544px, 100vw" className="object-cover" unoptimized={!isLocal} />
             ) : (
               <DishPlate name={name} category={category} lang={lang} />
             )}
             {imageSrc && meta?.kind === 'representative' && meta.caption && (
-              <span className="absolute bottom-3 left-4 text-xs italic text-white/90 drop-shadow">{meta.caption[lang]}</span>
+              <span className="absolute bottom-4 left-4 px-3 py-1 rounded-[var(--radius-button)] bg-bg/95 border border-border text-xs font-medium text-text">{meta.caption[lang]}</span>
             )}
           </div>
 
-          <div className="relative p-6 sm:p-8 overflow-y-auto">
+          <div className="relative p-7 sm:p-10 lg:p-12 overflow-y-auto flex flex-col justify-between">
             <button
               type="button"
               onClick={close}
               aria-label={t.close}
-              className="absolute top-4 right-4 w-10 h-10 grid place-items-center rounded-full border border-panel-border text-stone hover:text-cream hover:border-gold cursor-pointer"
+              className="absolute top-5 right-5 w-11 h-11 grid place-items-center rounded-[var(--radius-button)] border border-border bg-bg text-brand hover:text-text hover:border-brand cursor-pointer transition-colors"
             >
-              <svg aria-hidden="true" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+              <svg aria-hidden="true" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" d="M6 6l12 12M18 6 6 18" />
               </svg>
             </button>
 
-            <p className="text-[10.5px] font-semibold tracking-[0.18em] text-gold">{eyebrowFor(category, props.dict?.categories)}</p>
-            <h2 id={`dlg-${slug || name}`} className="mt-1 pr-12 font-display text-3xl leading-tight font-semibold">
-              {name}
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-stone">{description}</p>
-
-            {claims.length > 0 && (
-              <dl className="mt-5 space-y-3">
-                {claims.map((c) => (
-                  <div key={c.id} className={`pl-3 border-l-2 ${c.status === 'owner-confirm' ? 'border-dashed border-gold/60' : 'border-gold'}`}>
-                    <dt className="text-xs font-bold text-cream">{c.chip[lang]}</dt>
-                    <dd className="text-xs leading-relaxed text-stone">{c.story[lang]}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-
-            {ingredients.length > 0 && (
-              <p className="mt-5 text-xs text-stone">
-                <span className="font-semibold text-cream/80">{t.ingredients}: </span>
-                {ingredients.join(' · ')}
-              </p>
-            )}
-
-            {sizes && (
-              <div className="mt-6">
-                <SizeSelector sizes={sizes} value={sizeIdx} onChange={setSizeIdx} lang={lang} label={t.sizeFor(name)} />
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand">{eyebrowFor(category, props.dict?.categories)}</p>
+              <div className="mt-2 pr-14 flex items-baseline justify-between gap-4">
+                <h2 id={`dlg-${slug || name}`} className="type-h1 text-text">
+                  {name}
+                </h2>
+                <span className="type-h2 text-brand tabular-nums shrink-0">{money(unitPrice)}</span>
               </div>
-            )}
+              <p className="mt-4 type-body text-text">{description}</p>
 
-            <div className="mt-6 flex flex-col gap-2">
+              {claims.length > 0 && (
+                <dl className="mt-6 space-y-3">
+                  {claims.map((c) => (
+                    <div key={c.id} className={`pl-3.5 border-l-2 ${c.status === 'owner-confirm' ? 'border-dashed border-brand/60' : 'border-brand'}`}>
+                      <dt className="text-sm font-semibold text-text">{c.chip[lang]}</dt>
+                      <dd className="type-small text-brand">{c.story[lang]}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+
+              {ingredients.length > 0 && (
+                <p className="mt-6 type-small text-brand">
+                  <span className="font-semibold text-text">{t.ingredients}: </span>
+                  {ingredients.join(' · ')}
+                </p>
+              )}
+
+              {sizes && (
+                <div className="mt-6">
+                  <SizeSelector sizes={sizes} value={sizeIdx} onChange={setSizeIdx} lang={lang} label={t.sizeFor(name)} />
+                </div>
+              )}
+            </div>
+
+            <div className="mt-8 pt-6 border-t border-border flex flex-col gap-3">
               {orderButton(false)}
-              <p className="text-[11px] text-stone">
-                {t.onCheckout}: <span className="text-cream/85">{checkoutPath}</span> · {t.checkoutBy}
+              <p className="type-small text-brand">
+                {t.onCheckout}: <span className="text-text font-medium">{checkoutPath}</span> · {t.checkoutBy}
               </p>
-              {entry.priceSource === 'menu-data' && <p className="text-[11px] text-stone-dim">{t.menuPrice}</p>}
+              {entry.priceSource === 'menu-data' && <p className="text-xs text-brand">{t.menuPrice}</p>}
               {productUrl && (
-                <Link href={productUrl} className="mt-1 text-xs font-semibold text-gold underline underline-offset-4 decoration-gold/40 hover:text-gold-bright w-fit">
+                <Link href={productUrl} className="mt-1 type-small font-semibold text-brand underline underline-offset-4 decoration-brand/40 hover:text-text w-fit">
                   {t.dishPage}
                 </Link>
               )}

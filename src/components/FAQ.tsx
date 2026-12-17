@@ -67,26 +67,26 @@ export default function FAQ({ dict }: FAQProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c') }}
       />
 
-      <div className="max-w-4xl mx-auto px-6">
-        <div className="text-center mb-12">
-          <h2 id="faq-heading" className="text-3xl md:text-4xl font-extrabold text-cream mb-4">
+      <div className="max-w-5xl mx-auto px-6">
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <h2 id="faq-heading" className="type-h2 text-text mb-3">
             {faqTitle}
           </h2>
-          <p className="text-cream/70 text-lg">
+          <p className="type-body text-brand">
             {faqSubtitle}
           </p>
         </div>
 
-        <div className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {faqs.map((faq, index) => (
             <div
               key={index}
-              className="ds-card p-6"
+              className="ds-card p-6 h-full flex flex-col justify-start"
             >
-              <h3 className="text-xl font-bold text-gold-bright mb-3">
+              <h3 className="type-h4 text-text mb-2.5">
                 {faq.question}
               </h3>
-              <p className="text-cream/90 leading-relaxed">
+              <p className="type-small text-text/90 leading-relaxed">
                 {faq.answer}
               </p>
             </div>

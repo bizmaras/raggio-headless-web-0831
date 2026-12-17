@@ -29,10 +29,12 @@ export default function WelcomePopup() {
   useEffect(() => {
     if (!TOAST_SIGNUP_URL) return;
 
-    setIsEs(
-      window.location.pathname.startsWith('/es') ||
-        document.documentElement.lang === 'es'
-    );
+    queueMicrotask(() => {
+      setIsEs(
+        window.location.pathname.startsWith('/es') ||
+          document.documentElement.lang === 'es'
+      );
+    });
 
     let hasSeenPopup = false;
     try {
@@ -75,7 +77,7 @@ export default function WelcomePopup() {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-espresso/80 backdrop-blur-sm animate-in fade-in duration-300"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-text/40 backdrop-blur-sm animate-in fade-in duration-300"
       role="dialog"
       aria-modal="true"
       aria-labelledby="popup-title"
@@ -91,12 +93,12 @@ export default function WelcomePopup() {
             className="absolute inset-0 bg-gradient-to-br from-ember/15 via-transparent to-gold/10 z-0"
           />
           <div className="relative z-10 text-center flex flex-col items-center space-y-4">
-            <div className="h-[88px] w-[80px] flex items-center justify-center">
+            <div className="h-[80px] w-[82px] flex items-center justify-center">
               <Image
-                src="/images/sovrano-logo.svg"
+                src="/brand/logo-icon-primary.svg"
                 alt="Sovrano Kitchen"
-                width={80}
-                height={88}
+                width={82}
+                height={80}
                 unoptimized
                 className="h-full w-full object-contain"
               />
@@ -127,11 +129,11 @@ export default function WelcomePopup() {
           </button>
 
           <div className="flex md:hidden justify-center mb-4">
-            <div className="h-[64px] w-[59px]">
+            <div className="h-[64px] w-[66px]">
               <Image
-                src="/images/sovrano-logo.svg"
+                src="/brand/logo-icon-primary.svg"
                 alt="Sovrano Kitchen"
-                width={59}
+                width={66}
                 height={64}
                 unoptimized
                 className="h-full w-full object-contain"
@@ -162,7 +164,7 @@ export default function WelcomePopup() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={handleClose}
-              className="w-full min-h-[44px] py-3.5 px-6 rounded-full bg-tomato hover:bg-tomato-dark text-on-tomato hover:text-on-tomato font-bold text-base text-center transition-colors shadow-[0_6px_20px_rgba(184,50,31,0.3)] flex items-center justify-center"
+              className="w-full min-h-[44px] py-3.5 px-6 rounded-[var(--radius-button)] bg-accent hover:bg-accent-hover text-text hover:text-text font-semibold text-base text-center transition-colors flex items-center justify-center"
             >
               {isEs ? 'Unirme' : 'Join now'}
             </a>

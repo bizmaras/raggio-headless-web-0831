@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -20,7 +20,11 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
   const [isIOS, setIsIOS] = useState(false);
   const [isChromeIOS, setIsChromeIOS] = useState(false);
   const [showModal, setShowModal] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
   // Detect locale
   const activeLang = lang || (typeof window !== 'undefined' && window.location.pathname.startsWith('/es') ? 'es' : 'en');
@@ -28,7 +32,6 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
   const isTr = activeLang === 'tr' || (typeof window !== 'undefined' && (navigator.language?.toLowerCase().startsWith('tr') || document.documentElement.lang === 'tr'));
 
   useEffect(() => {
-    setMounted(true);
     if (window.matchMedia('(display-mode: standalone)').matches) {
       return;
     }
@@ -44,11 +47,13 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
     const ua = window.navigator.userAgent;
     const isIosDevice = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     if (isIosDevice) {
-      setIsIOS(true);
-      setIsInstallable(true);
-      if (/crios/i.test(ua)) {
-        setIsChromeIOS(true);
-      }
+      queueMicrotask(() => {
+        setIsIOS(true);
+        setIsInstallable(true);
+        if (/crios/i.test(ua)) {
+          setIsChromeIOS(true);
+        }
+      });
     }
 
     return () => {
@@ -108,7 +113,7 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
   const modalContent = showModal && mounted ? (
     <div
       style={{ zIndex: 99999999 }}
-      className="fixed inset-0 z-[99999999] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 pb-12 sm:p-6 overflow-y-auto pointer-events-auto"
+      className="fixed inset-0 z-[99999999] flex items-center justify-center bg-text/40 backdrop-blur-sm p-4 pb-12 sm:p-6 overflow-y-auto pointer-events-auto"
       onClick={() => setShowModal(false)}
       role="dialog"
       aria-modal="true"
@@ -164,7 +169,7 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
             </p>
 
             {/* Step 1 */}
-            <div className="flex items-start gap-3 p-3 rounded-2xl bg-white/[0.04] border border-white/10 text-cream">
+            <div className="flex items-start gap-3 p-3 rounded-2xl bg-surface border border-border text-text">
               <div className="w-7 h-7 rounded-lg bg-gold-wash border border-hairline flex items-center justify-center shrink-0 text-ink-deep font-bold text-xs">
                 1
               </div>
@@ -224,7 +229,7 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
                     </>
                   ) : (
                     <>
-                      Tap the <strong className="text-ink-deep">Share</strong> button in Safari's bottom toolbar:
+                      Tap the <strong className="text-ink-deep">Share</strong> button in Safari&apos;s bottom toolbar:
                       <span className="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 rounded bg-parchment text-ink-deep font-semibold align-middle border border-hairline">
                         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -238,44 +243,44 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
             </div>
 
             {/* Step 2 */}
-            <div className="flex items-start gap-3 p-3 rounded-2xl bg-white/[0.04] border border-white/10 text-cream">
+            <div className="flex items-start gap-3 p-3 rounded-2xl bg-surface border border-border text-text">
               <div className="w-7 h-7 rounded-lg bg-gold-wash border border-hairline flex items-center justify-center shrink-0 text-ink-deep font-bold text-xs">
                 2
               </div>
               <div className="pt-0.5 leading-snug">
                 {isTr ? (
                   <>
-                    Açılan menüde aşağı kaydırıp <strong className="text-ink-deep">"Ana Ekrana Ekle"</strong> seçeneğini seçin.
+                    Açılan menüde aşağı kaydırıp <strong className="text-ink-deep">&quot;Ana Ekrana Ekle&quot;</strong> seçeneğini seçin.
                   </>
                 ) : isEs ? (
                   <>
-                    Desplácese y seleccione <strong className="text-ink-deep">"Agregar a pantalla de inicio"</strong>.
+                    Desplácese y seleccione <strong className="text-ink-deep">&quot;Agregar a pantalla de inicio&quot;</strong>.
                   </>
                 ) : (
                   <>
-                    Scroll down and tap <strong className="text-ink-deep">"Add to Home Screen"</strong>.
+                    Scroll down and tap <strong className="text-ink-deep">&quot;Add to Home Screen&quot;</strong>.
                   </>
                 )}
               </div>
             </div>
 
             {/* Step 3 */}
-            <div className="flex items-start gap-3 p-3 rounded-2xl bg-white/[0.04] border border-white/10 text-cream">
+            <div className="flex items-start gap-3 p-3 rounded-2xl bg-surface border border-border text-text">
               <div className="w-7 h-7 rounded-lg bg-gold-wash border border-hairline flex items-center justify-center shrink-0 text-ink-deep font-bold text-xs">
                 3
               </div>
               <div className="pt-0.5 leading-snug">
                 {isTr ? (
                   <>
-                    Sağ üst köşedeki <strong className="text-ink-deep">"Ekle"</strong> butonuna basın. Sovrano Kitchen App ana ekranınıza eklendi!
+                    Sağ üst köşedeki <strong className="text-ink-deep">&quot;Ekle&quot;</strong> butonuna basın. Sovrano Kitchen App ana ekranınıza eklendi!
                   </>
                 ) : isEs ? (
                   <>
-                    Toque <strong className="text-ink-deep">"Agregar"</strong> en la esquina superior. ¡Disfrute su App!
+                    Toque <strong className="text-ink-deep">&quot;Agregar&quot;</strong> en la esquina superior. ¡Disfrute su App!
                   </>
                 ) : (
                   <>
-                    Tap <strong className="text-ink-deep">"Add"</strong> in top right. Enjoy full-screen VIP ordering!
+                    Tap <strong className="text-ink-deep">&quot;Add&quot;</strong> in top right. Enjoy full-screen VIP ordering!
                   </>
                 )}
               </div>
@@ -308,31 +313,31 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
                 ? 'En Google Chrome o Microsoft Edge:'
                 : 'In Google Chrome or Microsoft Edge:'}
             </p>
-            <div className="flex items-start gap-3 p-3 rounded-2xl bg-white/[0.04] border border-white/10 text-cream">
+            <div className="flex items-start gap-3 p-3 rounded-2xl bg-surface border border-border text-text">
               <div className="w-7 h-7 rounded-lg bg-gold-wash border border-hairline flex items-center justify-center shrink-0 text-ink-deep font-bold text-xs">
                 1
               </div>
               <div className="pt-0.5 leading-snug">
                 {isTr ? (
-                  <>Adres çubuğundaki <strong className="text-ink-deep">"Uygulamayı Yükle"</strong> simgesine tıklayın.</>
+                  <>Adres çubuğundaki <strong className="text-ink-deep">&quot;Uygulamayı Yükle&quot;</strong> simgesine tıklayın.</>
                 ) : isEs ? (
-                  <>Haga clic en el icono <strong className="text-ink-deep">"Instalar aplicación"</strong> en la barra de direcciones.</>
+                  <>Haga clic en el icono <strong className="text-ink-deep">&quot;Instalar aplicación&quot;</strong> en la barra de direcciones.</>
                 ) : (
-                  <>Click the <strong className="text-ink-deep">"Install App"</strong> icon in your browser address bar.</>
+                  <>Click the <strong className="text-ink-deep">&quot;Install App&quot;</strong> icon in your browser address bar.</>
                 )}
               </div>
             </div>
-            <div className="flex items-start gap-3 p-3 rounded-2xl bg-white/[0.04] border border-white/10 text-cream">
+            <div className="flex items-start gap-3 p-3 rounded-2xl bg-surface border border-border text-text">
               <div className="w-7 h-7 rounded-lg bg-gold-wash border border-hairline flex items-center justify-center shrink-0 text-ink-deep font-bold text-xs">
                 2
               </div>
               <div className="pt-0.5 leading-snug">
                 {isTr ? (
-                  <>Çıkan onay penceresinde <strong className="text-ink-deep">"Yükle"</strong> butonuna basın.</>
+                  <>Çıkan onay penceresinde <strong className="text-ink-deep">&quot;Yükle&quot;</strong> butonuna basın.</>
                 ) : isEs ? (
-                  <>Haga clic en <strong className="text-ink-deep">"Instalar"</strong> para confirmar.</>
+                  <>Haga clic en <strong className="text-ink-deep">&quot;Instalar&quot;</strong> para confirmar.</>
                 ) : (
-                  <>Click <strong className="text-ink-deep">"Install"</strong> to confirm.</>
+                  <>Click <strong className="text-ink-deep">&quot;Install&quot;</strong> to confirm.</>
                 )}
               </div>
             </div>

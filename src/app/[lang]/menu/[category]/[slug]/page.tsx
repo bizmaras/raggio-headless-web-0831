@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getMenuItems } from "@/lib/menu";
+import { getSmartPairings } from "@/lib/pairings";
 import { getLocalizedMenuItem } from "@/data/menuTranslations";
 import { getSizeVariants } from "@/data/sizePricing";
 import { categoryToSlug, slugToCategory, productToSlug } from "@/lib/slug";
@@ -146,17 +147,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   const sizes = getSizeVariants(rawItem.Category, rawItem["Product Name"], basePrice, rawItem.Slug);
 
-  // Suggested complementary items (e.g. Wings, Drinks, Appetizers)
-  const complementaryItems = menuItems
-    .filter(
-      (item) =>
-        item["Product Name"] !== rawItem["Product Name"] &&
-        (item.Category === "Chicken Wings" ||
-          item.Category === "Appetizers" ||
-          item.Category === "Drinks")
-    )
-    .slice(0, 3)
-    .map((item) => getLocalizedMenuItem(item, lang as Locale));
+  // Smart culinary pairing & upsell engine (category + flavor + price-anchor aware)
+  const complementaryItems = getSmartPairings(rawItem, menuItems, 3).map((item) =>
+    getLocalizedMenuItem(item, lang as Locale)
+  );
 
   const breadcrumbHome = dict.menu.breadcrumb_home || (lang === "es" ? "Inicio" : "Home");
   const breadcrumbMenu = dict.menu.breadcrumb_menu || (lang === "es" ? "Menú" : "Menu");
@@ -265,7 +259,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                       slug={item.Slug}
                       categorySlug={categoryToSlug(item.Category)}
                       variant="editorial"
-                      image={(item as any).Image || (item as any).image}
+                      image={item.Image || item.image}
                       lang={lang}
                       dict={dict}
                     />

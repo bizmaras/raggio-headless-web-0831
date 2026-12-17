@@ -8,7 +8,7 @@ export default function DealsSectionWrapper({ children }: { children: React.Reac
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.location.hash === '#deals') {
-      setShowDeals(true);
+      queueMicrotask(() => setShowDeals(true));
     }
 
     const handleToggle = (e: Event) => {

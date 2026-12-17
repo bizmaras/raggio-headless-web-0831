@@ -61,36 +61,36 @@ export default function Header({ lang = 'en', dict }: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full h-[76px] sm:h-20 lg:h-24 bg-milk/95 backdrop-blur-md border-b border-hairline isolate">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
+    <header className="sticky top-0 z-50 w-full h-[var(--header-height)] bg-bg/95 backdrop-blur-md border-b border-border isolate">
+      <div className="max-w-[var(--container)] mx-auto px-4 sm:px-6 lg:px-8 h-full">
         <div className="flex items-center justify-between h-full">
 
           {/* LEFT: LOGO */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center shrink-0">
             <a
               href={`/${lang}`}
-              className="flex items-center shrink-0 h-[56px] w-[51px] sm:h-16 sm:w-[59px] lg:h-[76px] lg:w-[70px]"
+              className="flex items-center shrink-0 py-1.5 pr-2"
               aria-label="Sovrano Kitchen Home"
             >
               <Image
-                src="/images/sovrano-logo.svg"
+                src="/brand/logo-icon-primary.svg"
                 alt="Sovrano Kitchen"
-                width={70}
-                height={76}
+                width={49}
+                height={48}
                 unoptimized
-                className="h-full w-full object-contain"
+                className="h-10 w-[41px] lg:h-12 lg:w-[49px] object-contain"
               />
             </a>
           </div>
 
           {/* DESKTOP NAV */}
-          <nav className="hidden lg:flex items-center gap-2 xl:gap-5">
+          <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
             {navLinks.map((link) => (
               <a
                 key={link.name}
                 href={link.href}
                 onClick={(e) => handleNavClick(e, link.href)}
-                className="px-4 py-2 rounded-lg text-base font-semibold text-cocoa hover:text-gold hover:bg-parchment transition-all cursor-pointer"
+                className="px-3.5 py-2 text-[0.9375rem] font-semibold uppercase tracking-[0.08em] text-brand hover:text-text border-b-2 border-transparent hover:border-brand transition-colors cursor-pointer whitespace-nowrap"
               >
                 {link.name}
               </a>
@@ -98,14 +98,14 @@ export default function Header({ lang = 'en', dict }: HeaderProps) {
           </nav>
 
           {/* DESKTOP ACTIONS */}
-          <div className="hidden lg:flex items-center gap-5">
+          <div className="hidden lg:flex items-center gap-4 shrink-0">
             <LanguageSwitcher currentLang={lang} />
 
             <a
               href={STORE.phoneHref}
-              className="text-base font-bold text-cocoa hover:text-gold transition-colors flex items-center gap-2 px-2.5 py-1.5 rounded-xl hover:bg-parchment border border-transparent hover:border-hairline"
+              className="text-base font-semibold text-brand hover:text-text transition-colors flex items-center gap-2 px-2.5 py-1.5 rounded-[var(--radius-button)] hover:bg-surface border border-transparent hover:border-border whitespace-nowrap shrink-0"
             >
-              <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-ember/15 text-gold border border-ember/30">
+              <span className="flex items-center justify-center w-7 h-7 rounded-[var(--radius-button)] bg-surface text-brand border border-border shrink-0">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                 </svg>
@@ -116,33 +116,24 @@ export default function Header({ lang = 'en', dict }: HeaderProps) {
               href={orderUrl ?? STORE.phoneHref}
               target={orderUrl ? '_blank' : undefined}
               rel={orderUrl ? 'noopener noreferrer' : undefined}
-              className="btn-gold px-6 py-2.5 text-base"
+              className="btn-gold px-5 py-2.5 text-sm whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
             >
-              {orderUrl ? orderText : (lang === 'es' ? 'Llamar para ordenar' : 'Call to order')}
+              <span>{orderText}</span>
+              <span aria-hidden="true">↗</span>
             </a>
           </div>
 
-          {/* RIGHT: MOBILE CONTROLS */}
-          <div className="flex lg:hidden items-center gap-1.5 shrink-0">
+          {/* RIGHT: MOBILE CONTROLS (no duplicate phone button; phone is in hero footer & sticky bar) */}
+          <div className="flex lg:hidden items-center gap-2 shrink-0">
             <LanguageSwitcher currentLang={lang} />
-
-            <a
-              href={STORE.phoneHref}
-              aria-label="Call Sovrano Kitchen"
-              className="flex items-center justify-center min-h-[44px] min-w-[44px] p-2 rounded-xl bg-ember/15 border border-ember/40 text-gold hover:bg-ember hover:text-ink-deep transition-all cursor-pointer active:scale-95 shrink-0"
-            >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-              </svg>
-            </a>
 
             <a
               href={orderUrl ?? STORE.phoneHref}
               target={orderUrl ? '_blank' : undefined}
               rel={orderUrl ? 'noopener noreferrer' : undefined}
-              className="btn-gold text-xs px-3 min-h-[44px] whitespace-nowrap shrink-0"
+              className="btn-gold text-sm px-3.5 min-h-[44px] whitespace-nowrap shrink-0"
             >
-              {orderUrl ? (orderText === 'Ordenar Ahora' ? 'Ordenar' : 'Order') : (lang === 'es' ? 'Ordenar' : 'Call to order')}
+              {orderText}
             </a>
 
             <button

@@ -186,7 +186,7 @@ export default function HeroSlider({ dict, lang = 'en' }: { dict?: any; lang?: s
                     onClick={() => go(idx)}
                     className={`min-h-[44px] px-4 rounded-full text-sm font-bold border transition-all cursor-pointer ${
                       active
-                        ? 'bg-block-olive text-milk border-block-olive shadow-sm'
+                        ? 'bg-bg text-brand border-brand font-semibold'
                         : 'bg-panel text-cocoa border-hairline hover:border-ember'
                     }`}
                   >

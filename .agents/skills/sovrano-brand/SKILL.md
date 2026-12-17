@@ -28,12 +28,12 @@ Başka bir skill (apple-design, brand-identity, design-taste-frontend, animate v
 - Yorumlar sıfırdan başlar. Eski Raggio / Philly Style Express yorumları ve 4.2 puanı kullanılmaz. Sahte veya doğrulanamayan puan ve yorum yok. aggregateRating ve review şema alanları yok. Yorum karşılığında indirim, bedava ürün veya başka ödül vaat eden metin yok (Google politikası). Yalnızca NEXT_PUBLIC_GOOGLE_REVIEW_URL doluysa 'Google'da deneyimini paylaş' çağrısı.
 
 ## Tasarım
-- Palet: krem #F9F6EA, bej-krem #F1E9D6, bej #DCC3A4, ana CTA/buton domates kırmızısı #B8321F (hover #9A2817, beyaz yazı #FFFFFF, focus ring altın #FCB815), koyu bölüm ve footer #16170B (üzerinde krem #F9F6EA yazı).
-- Turuncu #F26622 ve altın #FCB815 yalnızca rozet, ince şerit ve promosyon kartı vurgusunda kullanılır; tam genişlik büyük bloklarda kullanılmaz.
+- Palet: krem #F9F6EA, bej-krem #F1E9D6, bej #DCC3A4, ana CTA/buton logodaki turuncu #F26622 (koyu yazı #16170B, hover altın #FCB815 + #16170B yazı, focus ring altın #FCB815), koyu bölüm ve footer #16170B (üzerinde krem #F9F6EA yazı).
+- Altın #FCB815 ayrıca rozet, ince şerit ve promosyon kartı vurgusunda kullanılır; tam genişlik büyük bloklarda kullanılmaz.
 - Zeytin #3A3B1C artık ana blok rengi değildir. Koyu kahverengi (#442515, #1e1b17) kullanılmaz.
 - Header ve kartlar krem, koyu bölüm ve footer #16170B zeminlidir. Footer'da logo krem rozet içinde durur (koyu zeminde doğrudan kullanılmaz).
 - Renkler globals.css içinde merkezi tanımlıdır, bileşenlerde sabit hex kullanma.
-- Her metin-zemin çifti WCAG AA (4.5:1) olmalı. Domates kırmızısı üzerinde beyaz (#FFFFFF), turuncu/altın üzerinde koyu (#16170B) yazı kullan.
+- Her metin-zemin çifti WCAG AA (4.5:1) olmalı. Turuncu (#F26622) ve altın (#FCB815) üzerinde koyu (#16170B) yazı kullan (beyaz kullanma).
 
 ## SEO
 - Tek Restaurant JSON-LD şeması. Şemadaki bilgi görünür içerikle birebir aynı olmalı.

@@ -148,7 +148,7 @@ export default function SignatureDishShowcase({ dict, lang = 'en' }: { dict?: an
               {t.slider_badge || (L === 'es' ? 'PIZZERÍA Y COCINA LATINA' : 'PIZZERIA & LATIN KITCHEN')}
             </span>
             <h2 id={headingId} className="type-h2 text-cocoa">
-              {t.slider_title || (L === 'es' ? '8 Favoritos de la Cocina' : '8 Kitchen Favorites')}
+              {t.slider_title || (L === 'es' ? 'Favoritos de la Cocina' : 'Kitchen Favorites')}
             </h2>
             <p className="type-body text-stone">
               {t.slider_subtitle ||

@@ -169,7 +169,7 @@ export default function CategoryRail({ categoriesDict, lang = 'en', activeSlug, 
   );
 
   return (
-    <div ref={containerRef} data-category-rail className="sticky top-[76px] sm:top-20 lg:top-24 z-40 bg-milk/95 backdrop-blur border-b border-hairline isolate">
+    <div ref={containerRef} data-category-rail className="sticky top-[72px] z-40 bg-bg/95 backdrop-blur border-b border-border isolate">
       <nav aria-label={lang === 'es' ? 'Categorías del menú' : 'Menu categories'} className="max-w-7xl mx-auto flex items-center gap-2 px-3 md:px-4 py-2.5">
         {arrow(-1, edges.start)}
         <div className="relative min-w-0 flex-1">
@@ -190,10 +190,10 @@ export default function CategoryRail({ categoriesDict, lang = 'en', activeSlug, 
                   href={hrefFor(c.searchId)}
                   onClick={(e) => onClick(e, c.searchId)}
                   aria-current={isActive ? 'true' : undefined}
-                  className={`snap-start shrink-0 inline-flex items-center min-h-[44px] px-3.5 rounded-full text-[13px] whitespace-nowrap border transition-colors duration-150 touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-deep ${
+                  className={`snap-start shrink-0 inline-flex items-center min-h-[44px] px-4 rounded-[var(--radius-button)] text-[13px] whitespace-nowrap border transition-colors duration-150 touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
                     isActive
-                      ? 'bg-block-gold text-on-gold border-ink-deep/25 font-bold shadow-sm'
-                      : 'bg-panel text-cocoa border-hairline font-medium hover:text-gold hover:border-ember'
+                      ? 'bg-bg text-brand border-brand font-semibold'
+                      : 'bg-surface/70 text-text border-border font-medium hover:text-brand hover:border-brand'
                   }`}
                 >
                   {categoriesDict?.[c.label] || c.label}

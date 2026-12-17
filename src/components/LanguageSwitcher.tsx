@@ -29,10 +29,10 @@ export default function LanguageSwitcher({ currentLang }: LanguageSwitcherProps)
         type="button"
         onClick={() => handleSwitch('en')}
         aria-label="Switch to English"
-        className={`inline-flex items-center justify-center min-h-[44px] min-w-[38px] sm:min-w-[44px] px-2 sm:px-2.5 rounded-lg transition-all cursor-pointer ${
+        className={`inline-flex items-center justify-center min-h-[44px] min-w-[34px] sm:min-w-[44px] px-1.5 sm:px-2.5 rounded-[var(--radius-button)] transition-all cursor-pointer ${
           currentLang === 'en'
-            ? 'bg-block-olive text-milk font-extrabold shadow-sm'
-            : 'text-cocoa hover:text-gold hover:bg-milk/70'
+            ? 'bg-bg text-brand border border-brand font-semibold'
+            : 'text-text hover:text-brand hover:bg-bg/70'
         }`}
       >
         EN
@@ -41,10 +41,10 @@ export default function LanguageSwitcher({ currentLang }: LanguageSwitcherProps)
         type="button"
         onClick={() => handleSwitch('es')}
         aria-label="Cambiar a Español"
-        className={`inline-flex items-center justify-center min-h-[44px] min-w-[38px] sm:min-w-[44px] px-2 sm:px-2.5 rounded-lg transition-all cursor-pointer ${
+        className={`inline-flex items-center justify-center min-h-[44px] min-w-[34px] sm:min-w-[44px] px-1.5 sm:px-2.5 rounded-[var(--radius-button)] transition-all cursor-pointer ${
           currentLang === 'es'
-            ? 'bg-block-olive text-milk font-extrabold shadow-sm'
-            : 'text-cocoa hover:text-gold hover:bg-milk/70'
+            ? 'bg-bg text-brand border border-brand font-semibold'
+            : 'text-text hover:text-brand hover:bg-bg/70'
         }`}
       >
         ES

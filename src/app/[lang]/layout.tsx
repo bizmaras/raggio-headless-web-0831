@@ -1,25 +1,32 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { hasLocale, getDictionary, supportedLocales } from "./dictionaries";
+import { hasLocale, supportedLocales } from "./dictionaries";
 import type { Locale } from "./dictionaries";
 import DatadogInit from "@/components/DatadogInit";
 import RestaurantJsonLd from "@/components/RestaurantJsonLd";
+import SovranoMascot from "@/components/SovranoMascot";
 import { SITE_URL } from "@/lib/site";
 import { IS_LAUNCHED } from "@/config/ordering";
 import { ANNOUNCEMENT_STORAGE_KEY } from "@/config/announcement";
 import "../globals.css";
-import { Fraunces } from "next/font/google";
+import { Oswald, Montserrat } from "next/font/google";
 
-// Display serif for headlines only (body keeps the system/sans stack).
-const display = Fraunces({
-  subsets: ["latin"],
+const headingFont = Oswald({
+  subsets: ["latin", "latin-ext"],
+  weight: "600",
   display: "swap",
-  variable: "--font-fraunces",
-  axes: ["opsz", "SOFT"],
+  variable: "--font-heading",
+});
+
+const bodyFont = Montserrat({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+  variable: "--font-body",
 });
 
 export const viewport: Viewport = {
-  themeColor: "#f9f6ea",
+  themeColor: "#F9F7EA",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -38,12 +45,12 @@ export async function generateMetadata({
   const isEs = lang === "es";
 
   const title = isEs
-    ? "Sovrano Kitchen | Pizza Auténtica en Newark, DE"
-    : "Sovrano Kitchen | Authentic Pizza & Catering in Newark, DE";
+    ? "Sovrano Kitchen | Pizza Auténtica, Comida Latina y Catering en Newark, DE"
+    : "Sovrano Kitchen | Authentic Pizza, Latin Food & Catering in Newark, DE";
 
   const description = isEs
-    ? "Ordena pizzas gourmet frescas, strombolis, calzones, alitas y catering en línea. Entrega rápida en Newark, DE. 681 E Chestnut Hill Rd."
-    : "Order fresh artisan stone-baked pizzas, calzones, Philly cheesesteaks, and catering in Newark, DE. Fast local delivery & pickup.";
+    ? "Ordena pizzas gourmet frescas, comida latina (pupusas, tacos), strombolis, calzones, cheesesteaks, alitas y catering en Newark, DE. 681 E Chestnut Hill Rd."
+    : "Order fresh artisan stone-baked pizzas, authentic Latin food (pupusas, tacos), calzones, Philly cheesesteaks, and catering in Newark, DE. Fast local delivery & pickup.";
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -53,6 +60,10 @@ export async function generateMetadata({
       "Pizza Newark DE",
       "Gourmet Pizza Newark Delaware",
       "Pizza delivery Newark DE",
+      "Latin Food Newark DE",
+      "Pupusas Newark DE",
+      "Tacos Newark DE",
+      "Philly Cheesesteaks Newark DE",
       "Calzones Newark",
       "Strombolis Newark",
       "Best pizza near University of Delaware",
@@ -110,7 +121,7 @@ export async function generateMetadata({
     icons: {
       icon: [
         { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-        { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+        { url: "/icons/favicon-32x32.png", sizes: "32x32", type: "image/png" },
       ],
       apple: [
         { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
@@ -139,9 +150,9 @@ export default async function LangLayout({
     <html
       lang={lang}
       suppressHydrationWarning /* AnnouncementBar sets data-offer-dismissed pre-paint */
-      className={`${display.variable} scroll-smooth overflow-x-clip w-full max-w-full`}
+      className={`${headingFont.variable} ${bodyFont.variable} scroll-smooth overflow-x-clip w-full max-w-full`}
     >
-      <body className="bg-ink text-cream antialiased overflow-x-clip w-full max-w-full relative">
+      <body className="bg-bg text-text font-sans antialiased overflow-x-clip w-full max-w-full relative">
         <script
           // Runs before the announcement bar is painted; avoids flash + layout shift.
           dangerouslySetInnerHTML={{
@@ -151,6 +162,7 @@ export default async function LangLayout({
         {IS_LAUNCHED && <RestaurantJsonLd />}
         <DatadogInit />
         {children}
+        <SovranoMascot lang={lang} />
       </body>
     </html>
   );

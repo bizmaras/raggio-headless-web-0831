@@ -228,7 +228,7 @@ export default function GoogleReviewsSection({ dict }: GoogleReviewsSectionProps
                       {review.author}
                     </p>
                     <div className="flex items-center gap-1 text-[11px] text-stone">
-                      <CheckCircle className="w-3 h-3 text-emerald-400 shrink-0" />
+                      <CheckCircle className="w-3 h-3 text-brand shrink-0" />
                       <span>{verifiedCustomerText}</span>
                     </div>
                   </div>

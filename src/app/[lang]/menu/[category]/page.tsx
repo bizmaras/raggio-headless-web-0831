@@ -4,7 +4,7 @@ import Link from "next/link";
 import { getMenuItems } from "@/lib/menu";
 import { getLocalizedMenuItem } from "@/data/menuTranslations";
 import { getSizeVariants } from "@/data/sizePricing";
-import { categoryToSlug, slugToCategory, productToSlug } from "@/lib/slug";
+import { categoryToSlug, slugToCategory, productToSlug, UPCOMING_MENU_CATEGORIES } from "@/lib/slug";
 import { SITE_URL } from "@/lib/site";
 import { IS_LAUNCHED } from "@/config/ordering";
 import { hasLocale, getDictionary, supportedLocales } from "../../dictionaries";
@@ -28,7 +28,9 @@ interface CategoryPageProps {
 
 export async function generateStaticParams() {
   const menuItems = await getMenuItems();
-  const rawCategories = Array.from(new Set(menuItems.map((item) => item.Category))).filter(Boolean);
+  const rawCategories = Array.from(
+    new Set([...menuItems.map((item) => item.Category), ...UPCOMING_MENU_CATEGORIES])
+  ).filter(Boolean);
 
   const paths: { lang: string; category: string }[] = [];
   for (const lang of supportedLocales) {
@@ -47,7 +49,9 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   if (!hasLocale(lang)) return {};
 
   const menuItems = await getMenuItems();
-  const allCategories = Array.from(new Set(menuItems.map((item) => item.Category))).filter(Boolean);
+  const allCategories = Array.from(
+    new Set([...menuItems.map((item) => item.Category), ...UPCOMING_MENU_CATEGORIES])
+  ).filter(Boolean);
   const matchedCategory = slugToCategory(categorySlug, allCategories);
 
   if (!matchedCategory) return {};
@@ -107,7 +111,9 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
   const dict = await getDictionary(lang as Locale);
   const menuItems = await getMenuItems();
-  const allCategories = Array.from(new Set(menuItems.map((item) => item.Category))).filter(Boolean);
+  const allCategories = Array.from(
+    new Set([...menuItems.map((item) => item.Category), ...UPCOMING_MENU_CATEGORIES])
+  ).filter(Boolean);
   const matchedCategory = slugToCategory(categorySlug, allCategories);
 
   if (!matchedCategory) {
@@ -188,31 +194,54 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             </div>
           </div>
 
-          {/* Menu Items Grid with Identical Card Structure & Size Variant Pills */}
-          <div className="flex justify-end mb-6"><ViewModeToggle lang={lang} /></div>
-          <MenuCollection label={displayCategory}>
-            {itemsInCategory.map((item, idx) => {
-              const basePrice = parseFloat(item.Price) || 0;
-              const itemSlug = productToSlug(item["Product Name"], item.Slug);
-              const sizes = getSizeVariants(item.Category, item["Product Name"], basePrice, itemSlug);
-              return (
-                <MenuItemCard
-                  key={idx}
-                  name={item["Product Name"]}
-                  price={basePrice}
-                  description={item.Description}
-                  sizes={sizes}
-                  category={item.Category}
-                  priority={idx < 3}
-                  lang={lang}
-                  categorySlug={categorySlug}
-                  slug={itemSlug}
-                  image={(item as any).Image || (item as any).image}
-                  dict={dict}
-                />
-              );
-            })}
-          </MenuCollection>
+          {/* Menu Items Grid or Empty Upcoming State */}
+          {itemsInCategory.length > 0 ? (
+            <>
+              <div className="flex justify-end mb-6"><ViewModeToggle lang={lang} /></div>
+              <MenuCollection label={displayCategory}>
+                {itemsInCategory.map((item, idx) => {
+                  const basePrice = parseFloat(item.Price) || 0;
+                  const itemSlug = productToSlug(item["Product Name"], item.Slug);
+                  const sizes = getSizeVariants(item.Category, item["Product Name"], basePrice, itemSlug);
+                  return (
+                    <MenuItemCard
+                      key={idx}
+                      name={item["Product Name"]}
+                      price={basePrice}
+                      description={item.Description}
+                      sizes={sizes}
+                      category={item.Category}
+                      priority={idx < 3}
+                      lang={lang}
+                      categorySlug={categorySlug}
+                      slug={itemSlug}
+                      image={item.Image || item.image}
+                      dict={dict}
+                    />
+                  );
+                })}
+              </MenuCollection>
+            </>
+          ) : (
+            <div className="ds-card p-8 sm:p-12 text-center max-w-2xl mx-auto my-8 space-y-4">
+              <span className="ds-badge ds-badge-gold mx-auto">
+                {lang === "es" ? "Muy pronto" : "Coming soon"}
+              </span>
+              <h2 className="type-h2 text-text">
+                {displayCategory}
+              </h2>
+              <p className="type-body text-text max-w-md mx-auto">
+                {lang === "es"
+                  ? "Estamos preparando los platos de esta categoría. Muy pronto estarán disponibles aquí."
+                  : "We are finalizing the dishes for this category. New menu items will appear here soon."}
+              </p>
+              <div className="pt-2">
+                <Link href={`/${lang}/menu`} className="btn-secondary">
+                  {lang === "es" ? "Volver al Menú Completo" : "Back to Full Menu"}
+                </Link>
+              </div>
+            </div>
+          )}
 
           {/* Quick Return to All Categories */}
           <div className="mt-16 pt-8 border-t border-panel-border/60 flex flex-col sm:flex-row items-center justify-between gap-4">

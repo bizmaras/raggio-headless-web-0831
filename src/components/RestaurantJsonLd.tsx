@@ -17,10 +17,12 @@ export default function RestaurantJsonLd() {
     ],
     url: SITE_URL,
     telephone: STORE.phoneJsonLd,
+    email: 'info@sovranokitchen.com',
     contactPoint: [
       {
         '@type': 'ContactPoint',
         telephone: STORE.phoneJsonLd,
+        email: 'info@sovranokitchen.com',
         contactType: 'customer service',
         availableLanguage: ['English', 'Spanish'],
       },

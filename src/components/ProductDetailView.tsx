@@ -182,19 +182,19 @@ export default function ProductDetailView({
                         type="button"
                         onClick={() => setSelectedSizeIndex(idx)}
                         aria-pressed={isSelected}
-                        className={`py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-150 flex flex-col items-center justify-center cursor-pointer ${
+                        className={`py-2.5 px-2 rounded-[var(--radius-button)] text-xs sm:text-sm font-semibold transition-all duration-150 flex flex-col items-center justify-center cursor-pointer ${
                           isSelected
-                            ? 'bg-gold text-ink shadow-[0_4px_12px_rgba(201,161,92,0.35)] scale-[1.02]'
-                            : 'bg-panel/90 text-stone hover:text-cream border border-panel-border hover:border-gold/50'
+                            ? 'bg-surface text-text border-2 border-brand'
+                            : 'bg-bg text-brand hover:text-text border border-border hover:border-brand'
                         }`}
                       >
                         <span className="leading-tight">{s.label}</span>
                         {s.inches && (
-                          <span className={`text-[10px] font-normal mt-0.5 leading-none ${isSelected ? 'text-ink/85 font-semibold' : 'text-stone/60'}`}>
+                          <span className={`text-xs font-normal mt-0.5 leading-none ${isSelected ? 'text-brand font-semibold' : 'text-brand/80'}`}>
                             {s.inches}
                           </span>
                         )}
-                        <span className={`text-[11px] mt-1 tabular-nums ${isSelected ? 'text-ink/90 font-extrabold' : 'text-stone-dim'}`}>
+                        <span className={`text-xs mt-1 tabular-nums ${isSelected ? 'text-text font-semibold' : 'text-text'}`}>
                           ${s.price.toFixed(2)}
                         </span>
                       </button>

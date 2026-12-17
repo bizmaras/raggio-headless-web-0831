@@ -27,9 +27,14 @@ const QUICK_REPLIES_ES = [
     { label: '🎉 Catering', message: "Quiero consultar sobre catering para un evento grupal." },
 ];
 
+function detectSpanish(text: string): boolean {
+    return /[áéíóúñ¿¡]|(\b(hola|buenos|buenas|gracias|por favor|menú|horario|horarios|precio|precios|quiero|tienen|comida|latina|tacos|pupusas|cotización|cotizacion|evento|entrega|abierto|cerrado|donde|dónde)\b)/i.test(text);
+}
+
 export default function AIChatBot() {
     const [isOpen, setIsOpen] = useState(false);
     const [isEs, setIsEs] = useState(false);
+    const [mascotActive, setMascotActive] = useState(true);
     const [input, setInput] = useState('');
     const [messages, setMessages] = useState<Message[]>([]);
     const [loading, setLoading] = useState(false);
@@ -39,26 +44,63 @@ export default function AIChatBot() {
 
     useEffect(() => {
         const spanish = typeof window !== 'undefined' && (window.location.pathname.startsWith('/es') || document.documentElement.lang === 'es');
-        setIsEs(spanish);
-        try {
-            const savedHistory = sessionStorage.getItem(SESSION_KEY);
-            if (savedHistory) {
-                setMessages(JSON.parse(savedHistory));
-                setShowQuickReplies(false);
-            } else {
-                setMessages([
-                    {
-                        sender: 'bot',
-                        text: spanish
-                            ? "¡Hola! 🍕 ¿Se te antoja una **pizza gourmet** recién horneada, auténtica **comida latina**, **alitas** o **cheesesteaks**? Estás en el lugar correcto — ¿en qué te puedo ayudar hoy?"
-                            : "Hey there! 🍕 Craving a fresh-out-of-the-oven **gourmet pizza**, **authentic Latin food**, **wings**, or **cheesesteaks**? You're in the right place — what can I get started for you today?",
-                    },
-                ]);
+        queueMicrotask(() => {
+            setIsEs(spanish);
+            if (typeof window !== 'undefined') {
+                setMascotActive(window.__sovranoMascotActive !== false);
+                if (window.__sovranoPendingOpenChat) {
+                    window.__sovranoPendingOpenChat = false;
+                    setIsOpen(true);
+                }
             }
-        } catch (e) {
-            setMessages([{ sender: 'bot', text: spanish ? "¡Hola! ¿Cómo te puedo ayudar hoy?" : "Hello! How can I help you today?" }]);
-        }
+            try {
+                const savedHistory = sessionStorage.getItem(SESSION_KEY);
+                if (savedHistory) {
+                    setMessages(JSON.parse(savedHistory));
+                    setShowQuickReplies(false);
+                } else {
+                    setMessages([
+                        {
+                            sender: 'bot',
+                            text: spanish
+                                ? "¡Hola! 🍕 ¿Se te antoja una **pizza gourmet** recién horneada, auténtica **comida latina**, **alitas** o **cheesesteaks**? Estás en el lugar correcto — ¿en qué te puedo ayudar hoy?"
+                                : "Hey there! 🍕 Craving a fresh-out-of-the-oven **gourmet pizza**, **authentic Latin food**, **wings**, or **cheesesteaks**? You're in the right place — what can I get started for you today?",
+                        },
+                    ]);
+                }
+            } catch {
+                setMessages([{ sender: 'bot', text: spanish ? "¡Hola! ¿Cómo te puedo ayudar hoy?" : "Hello! How can I help you today?" }]);
+            }
+        });
     }, []);
+
+    // Sync with SovranoMascot custom events
+    useEffect(() => {
+        const onOpenChat = (e: Event) => {
+            const detail = (e as CustomEvent)?.detail;
+            window.__sovranoPendingOpenChat = false;
+            if (detail?.toggle) {
+                setIsOpen((prev) => !prev);
+            } else {
+                setIsOpen(true);
+            }
+        };
+        const onMascotState = (e: Event) => {
+            const active = Boolean((e as CustomEvent)?.detail?.active);
+            setMascotActive(active);
+        };
+        window.addEventListener('sovrano:open-chat', onOpenChat);
+        window.addEventListener('sovrano:mascot-state', onMascotState);
+        return () => {
+            window.removeEventListener('sovrano:open-chat', onOpenChat);
+            window.removeEventListener('sovrano:mascot-state', onMascotState);
+        };
+    }, []);
+
+    // Broadcast open/closed state to SovranoMascot
+    useEffect(() => {
+        window.dispatchEvent(new CustomEvent('sovrano:chat', { detail: { open: isOpen } }));
+    }, [isOpen]);
 
     useEffect(() => {
         if (messages.length > 0) {
@@ -82,17 +124,27 @@ export default function AIChatBot() {
         setMessages(newMessages);
         setLoading(true);
 
+        const detectedEs = detectSpanish(text);
+        const replyLang: 'en' | 'es' = detectedEs ? 'es' : 'en';
+        if (detectedEs !== isEs) {
+            setIsEs(detectedEs);
+            window.dispatchEvent(new CustomEvent('sovrano:lang', { detail: replyLang }));
+        }
+        window.dispatchEvent(new CustomEvent('sovrano:mood', { detail: 'thinking' }));
+
         try {
             const response = await fetch('/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ messages: newMessages }),
+                body: JSON.stringify({ messages: newMessages, lang: replyLang }),
             });
             const data = await response.json();
-            const botReply = data.reply || "I'm sorry, I couldn't process that right now.";
+            const botReply = data.reply || (detectedEs ? "Lo siento, no pude procesar eso ahora." : "I'm sorry, I couldn't process that right now.");
             setMessages((prev) => [...prev, { sender: 'bot', text: botReply, feedback: null }]);
-        } catch (error) {
-            setMessages((prev) => [...prev, { sender: 'bot', text: 'Connection error. Please try again.', feedback: null }]);
+            window.dispatchEvent(new CustomEvent('sovrano:mood', { detail: response.ok ? 'talking' : 'error' }));
+        } catch {
+            setMessages((prev) => [...prev, { sender: 'bot', text: detectedEs ? 'Error de conexión. Por favor intenta de nuevo.' : 'Connection error. Please try again.', feedback: null }]);
+            window.dispatchEvent(new CustomEvent('sovrano:mood', { detail: 'error' }));
         } finally {
             setLoading(false);
         }
@@ -124,10 +176,10 @@ export default function AIChatBot() {
                         window.scrollTo({ top: y, behavior: 'smooth' });
                     }, 250);
                 } else {
-                    window.location.hash = url.split('#')[1];
+                    window.history.pushState(null, '', `#${url.split('#')[1]}`);
                 }
-            } catch (err) {
-                window.location.hash = url.split('#')[1];
+            } catch {
+                window.history.pushState(null, '', `#${url.split('#')[1]}`);
             }
         }
     };
@@ -141,7 +193,7 @@ export default function AIChatBot() {
         const normalized = text.replace(/^[ \t]*[-*][ \t]+/gm, '• ');
 
         // DÜZELTME: \s* eklendi (aradaki boşluk/enter'ları yutar) ve parantez hataları giderildi.
-        const regex = /(\[[^\]]+\]\s*\([^)]+\)|https?:\/\/[^\s)]+|\*\*.*?\*\*)/g;
+        const regex = /(\[[^\]]+\]\s*\([^)]+\)|https?:\/\/[^\s)]+|\/(?:en|es)\/(?:menu(?:\/[a-z0-9-]+)?|#[\w-]+)|\*\*.*?\*\*)/g;
         const parts = normalized.split(regex);
 
         return parts.map((part, index) => {
@@ -190,6 +242,22 @@ export default function AIChatBot() {
                 );
             }
 
+            // Internal /[lang]/menu/... or /[lang]#... links
+            if (part.startsWith('/en/') || part.startsWith('/es/')) {
+                const url = part.trim();
+                const isInternalHash = url.includes('#');
+                return (
+                    <a
+                        key={index}
+                        href={url}
+                        onClick={(e) => isInternalHash ? handleLinkClick(e, url) : undefined}
+                        className="font-bold underline text-brand hover:text-text transition-colors break-all cursor-pointer"
+                    >
+                        {url}
+                    </a>
+                );
+            }
+
             // Kalın Yazı **Formatı** - sarı vurgu + biraz daha büyük punto
             if (part.startsWith('**') && part.endsWith('**')) {
                 return (
@@ -206,7 +274,7 @@ export default function AIChatBot() {
 
     return (
         <>
-            {!isOpen && (
+            {!isOpen && !mascotActive && (
                 <div className="fixed bottom-24 right-4 sm:bottom-6 sm:right-6 z-40">
                     <button
                         onClick={() => setIsOpen(true)}
@@ -236,7 +304,7 @@ export default function AIChatBot() {
                                     href={ORDER_URL}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="flex items-center gap-1.5 rounded-lg border border-gold px-3 py-1.5 text-xs font-semibold text-gold hover:bg-tomato hover:text-on-tomato hover:border-tomato transition-colors"
+                                    className="flex items-center gap-1.5 rounded-[var(--radius-button)] border border-brand px-3 py-1.5 text-xs font-semibold text-brand hover:bg-accent hover:text-text hover:border-accent transition-colors"
                                 >
                                     {isEs ? 'Ordenar' : 'Order Now'} <ExternalLink className="h-3 w-3" />
                                 </a>
@@ -255,7 +323,7 @@ export default function AIChatBot() {
                         {messages.map((msg, idx) => (
                             <div key={idx} className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
                                 <div
-                                    className={`max-w-[92%] sm:max-w-[88%] rounded-2xl p-3.5 sm:p-4 text-[14.5px] sm:text-[15px] leading-relaxed break-words whitespace-pre-wrap ${msg.sender === 'user' ? 'bg-block-olive text-milk font-medium rounded-tr-sm' : 'bg-panel text-cocoa border border-hairline rounded-tl-sm shadow-sm'}`}
+                                    className={`max-w-[92%] sm:max-w-[88%] rounded-[var(--radius-card)] p-4 text-base leading-relaxed break-words whitespace-pre-wrap ${msg.sender === 'user' ? 'bg-surface text-text border border-brand/50 font-medium rounded-tr-sm' : 'bg-bg text-text border border-border rounded-tl-sm'}`}
                                 >
                                     {formatMessage(msg.text)}
                                 </div>
@@ -300,9 +368,9 @@ export default function AIChatBot() {
                                 value={input}
                                 onChange={(e) => setInput(e.target.value)}
                                 placeholder={isEs ? 'Pregunta sobre el menú, ofertas...' : 'Ask about menu, specials...'}
-                                className="flex-1 rounded-xl border border-hairline bg-panel px-4 py-3 text-base sm:text-[15px] text-ink-deep placeholder:text-stone focus:border-ember focus:outline-none transition-colors"
+                                className="flex-1 h-12 rounded-[var(--radius-button)] border border-border bg-bg px-4 text-base text-text placeholder:text-brand focus:border-2 focus:border-brand focus:outline-none transition-colors"
                             />
-                            <button type="submit" disabled={loading || !input.trim()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-tomato text-on-tomato hover:bg-tomato-dark hover:text-on-tomato transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100 cursor-pointer">
+                            <button type="submit" disabled={loading || !input.trim()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-button)] bg-accent text-text hover:bg-accent-hover hover:text-text transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100 cursor-pointer">
                                 <Send className="h-5 w-5" />
                             </button>
                         </form>

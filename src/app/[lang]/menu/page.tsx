@@ -1,8 +1,9 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
 import { getMenuItems } from '@/lib/menu';
-import { categoryToSlug } from '@/lib/slug';
+import { categoryToSlug, UPCOMING_MENU_CATEGORIES } from '@/lib/slug';
 import { hasLocale, getDictionary, supportedLocales } from '../dictionaries';
 import type { Locale } from '../dictionaries';
 import { SITE_URL } from '@/lib/site';
@@ -12,6 +13,8 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ScrollToTop from '@/components/ScrollToTop';
 import StickyMobileBar from '@/components/StickyMobileBar';
+import MenuSearch from '@/components/menu/MenuSearch';
+import type { SearchableMenuItem } from '@/components/menu/MenuSearch';
 
 export async function generateStaticParams() {
   return supportedLocales.map((lang) => ({ lang }));
@@ -72,13 +75,58 @@ export default async function MenuHubPage({
   const dict = await getDictionary(lang as Locale);
   const menuItems = await getMenuItems();
 
-  const counts = new Map<string, number>();
+  const seen = new Set<string>();
+  const categoryThumbnails = new Map<string, string>();
+  const categories: Array<{ name: string; image: string; isIcon?: boolean }> = [];
+  const searchableItems: SearchableMenuItem[] = [];
+
   for (const item of menuItems) {
     if (!item.Category) continue;
-    counts.set(item.Category, (counts.get(item.Category) ?? 0) + 1);
+    const itemImage =
+      (item as { Image?: string; image?: string }).Image ||
+      (item as { Image?: string; image?: string }).image ||
+      '/images/pizza-pepperoni-wood.jpg';
+
+    if (!categoryThumbnails.has(item.Category)) {
+      categoryThumbnails.set(item.Category, itemImage);
+    }
+
+    const catSlug = categoryToSlug(item.Category);
+    const catDisplay =
+      (dict.categories as Record<string, string>)?.[item.Category] || item.Category;
+
+    if (item['Product Name'] && item.Slug) {
+      searchableItems.push({
+        name: item['Product Name'],
+        description: item.Description || '',
+        price: item.Price || '',
+        category: item.Category,
+        categoryDisplay: catDisplay,
+        categorySlug: catSlug,
+        slug: item.Slug,
+        image: itemImage,
+      });
+    }
+
+    if (seen.has(item.Category)) continue;
+    seen.add(item.Category);
+    categories.push({ name: item.Category, image: itemImage });
   }
-  const categories = Array.from(counts.entries());
-  const itemUnit = isEs ? 'platos' : 'items';
+
+  for (const cat of categories) {
+    const thumb = categoryThumbnails.get(cat.name);
+    if (thumb) cat.image = thumb;
+  }
+
+  for (const cat of UPCOMING_MENU_CATEGORIES) {
+    if (seen.has(cat)) continue;
+    seen.add(cat);
+    categories.push({
+      name: cat,
+      image: '/brand/logo-icon-primary.svg',
+      isIcon: true,
+    });
+  }
 
   return (
     <>
@@ -123,36 +171,47 @@ export default async function MenuHubPage({
             </a>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
-            {categories.map(([category, count]) => {
-              const slug = categoryToSlug(category);
+          <MenuSearch items={searchableItems} lang={lang} />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {categories.map((cat) => {
+              const slug = categoryToSlug(cat.name);
               const displayName =
-                (dict.categories as Record<string, string>)?.[category] || category;
+                (dict.categories as Record<string, string>)?.[cat.name] || cat.name;
 
               return (
                 <Link
-                  key={category}
+                  key={cat.name}
                   href={`/${lang}/menu/${slug}`}
-                  className="ds-card min-h-[120px] p-4 sm:p-5 flex flex-col justify-between gap-4 hover:-translate-y-0.5 group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-deep"
+                  className="ds-card min-h-[104px] p-4 flex items-center gap-4 hover:-translate-y-0.5 hover:border-brand transition-all group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <h2 className="type-h4 text-ink-deep group-hover:text-gold transition-colors">
-                      {displayName}
-                    </h2>
-                    <svg
-                      aria-hidden="true"
-                      className="w-4 h-4 text-gold shrink-0 mt-1 group-hover:translate-x-0.5 transition-transform"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2.4}
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                    </svg>
+                  <div className="relative w-20 h-20 rounded-xl overflow-hidden shrink-0 border border-border bg-bg">
+                    <Image
+                      src={cat.image}
+                      alt={displayName}
+                      fill
+                      sizes="80px"
+                      unoptimized={cat.isIcon}
+                      className={
+                        cat.isIcon
+                          ? 'object-contain p-2.5'
+                          : 'object-cover group-hover:scale-105 transition-transform duration-300'
+                      }
+                    />
                   </div>
-                  <span className="ds-badge w-fit tabular-nums">
-                    {count} {itemUnit}
-                  </span>
+                  <h2 className="flex-1 min-w-0 font-bold text-lg sm:text-xl text-text group-hover:text-brand transition-colors leading-snug">
+                    {displayName}
+                  </h2>
+                  <svg
+                    aria-hidden="true"
+                    className="w-5 h-5 text-brand shrink-0 group-hover:translate-x-0.5 transition-transform"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2.4}
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
                 </Link>
               );
             })}

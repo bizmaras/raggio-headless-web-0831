@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { BookOpen } from 'lucide-react';
 import { getOrderUrl, STORE } from '@/config/ordering';
@@ -104,11 +104,11 @@ const DEFAULT_PROMOTIONS: PromoItem[] = [
 
 export default function PromotionsSection({ dict }: PromotionsSectionProps) {
   const [selectedPromo, setSelectedPromo] = useState<PromoItem | null>(null);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
   // Lock background body scroll while modal is open
   useEffect(() => {
@@ -146,18 +146,6 @@ export default function PromotionsSection({ dict }: PromotionsSectionProps) {
     };
   });
 
-  const handleScroll = (direction: 'left' | 'right') => {
-    const el = document.getElementById('promotions-carousel');
-    if (el) {
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const scrollAmount = el.clientWidth * 0.85;
-      el.scrollBy({
-        left: direction === 'left' ? -scrollAmount : scrollAmount,
-        behavior: reduced ? 'auto' : 'smooth',
-      });
-    }
-  };
-
   const isEs = viewDealText.toLowerCase().includes('ver');
   const accentClasses = ['border-t-4 border-t-ember', 'border-t-4 border-t-block-gold', 'border-t-4 border-t-block-olive'] as const;
 
@@ -176,55 +164,32 @@ export default function PromotionsSection({ dict }: PromotionsSectionProps) {
             {isEs ? 'Válido para llevar y entrega a domicilio' : 'Valid for takeout & delivery online'}
           </p>
         </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => handleScroll('left')}
-            aria-label={isEs ? 'Oferta anterior' : 'Previous deal'}
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-panel border border-hairline text-cocoa hover:border-gold hover:text-ink-deep transition-all cursor-pointer"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleScroll('right')}
-            aria-label={isEs ? 'Siguiente oferta' : 'Next deal'}
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-panel border border-hairline text-cocoa hover:border-gold hover:text-ink-deep transition-all cursor-pointer"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-        </div>
       </div>
 
       <div
         id="promotions-carousel"
-        className="flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-3"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
       >
         {promotions.map((promo, idx) => (
           <div
             key={promo.id}
-            className={`bg-gold-wash text-ink-deep ${accentClasses[idx % accentClasses.length]} snap-start shrink-0 basis-[84%] sm:basis-[47%] lg:basis-[32%] border border-panel-border/40 rounded-2xl p-5 sm:p-6 flex flex-col justify-between shadow-sm hover:-translate-y-0.5 transition-all duration-300 relative group`}
+            className={`bg-gold-wash text-ink-deep ${accentClasses[idx % accentClasses.length]} border border-panel-border/40 rounded-2xl p-5 sm:p-6 flex flex-col justify-between shadow-sm hover:-translate-y-0.5 transition-all duration-300 relative group`}
           >
             <div>
-              <div className="flex justify-between items-start mb-3">
+              <div className="flex justify-between items-start gap-3 mb-3">
                 <span className="ds-badge ds-badge-gold">
                   {promo.tag}
                 </span>
-                <span className="type-h3 text-ink-deep tabular-nums">
+                <span className="type-h3 text-ink-deep tabular-nums shrink-0">
                   {promo.price}
                 </span>
               </div>
 
-              <h3 className="type-h4 text-ink-deep mb-2 line-clamp-1">
+              <h3 className="type-h4 text-ink-deep mb-2 leading-snug">
                 {promo.title}
               </h3>
 
-              <p className="type-small text-stone mb-4 line-clamp-2">
+              <p className="type-small text-stone mb-4 leading-relaxed">
                 {promo.description}
               </p>
             </div>
@@ -261,14 +226,14 @@ export default function PromotionsSection({ dict }: PromotionsSectionProps) {
       {/* MODAL: Deal Details & Ingredients */}
       {selectedPromo && mounted && createPortal(
         <div
-          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-ink-deep/80 backdrop-blur-md animate-in fade-in duration-200"
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-text/40 backdrop-blur-sm animate-in fade-in duration-200"
           onClick={(e) => {
             if (e.target === e.currentTarget) setSelectedPromo(null);
           }}
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-panel border border-panel-border rounded-2xl p-6 max-w-lg w-full shadow-2xl relative my-auto animate-in zoom-in-95 duration-200">
+          <div className="bg-bg border border-border rounded-[var(--radius-card)] p-6 max-w-lg w-full shadow-lg relative my-auto animate-in zoom-in-95 duration-200">
             <button
               type="button"
               onClick={() => setSelectedPromo(null)}

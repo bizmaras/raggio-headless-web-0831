@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react';
 
-const CATERING_EMAIL = process.env.NEXT_PUBLIC_CATERING_EMAIL?.trim() || '';
+const CATERING_EMAIL = process.env.NEXT_PUBLIC_CATERING_EMAIL?.trim() || 'info@sovranokitchen.com';
 
 type EventType = 'Corporate' | 'Birthday' | 'Wedding' | 'Other';
 
@@ -79,10 +79,11 @@ export default function CateringInquiry({ lang = 'en' }: { lang?: string }) {
 
   return (
     <section
+      id="catering-quote"
       aria-labelledby={`${uid}-heading`}
-      className="ds-card p-6 sm:p-8 lg:p-10 mb-12"
+      className="ds-card max-w-3xl mx-auto p-6 sm:p-8 lg:p-10 mb-10"
     >
-      <div className="max-w-2xl mb-6">
+      <div className="max-w-2xl mx-auto text-center mb-6">
         <h3 id={`${uid}-heading`} className="type-h2 text-ink-deep">
           {t.title}
         </h3>
@@ -107,7 +108,7 @@ export default function CateringInquiry({ lang = 'en' }: { lang?: string }) {
               required
               value={eventDate}
               onChange={(e) => setEventDate(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-panel-border bg-milk px-3.5 py-2.5 text-ink-deep type-body focus:border-tomato focus:outline-none"
+              className="w-full h-12 rounded-[var(--radius-button)] border border-border bg-bg px-4 text-text type-body focus:border-2 focus:border-brand focus:outline-none"
             />
           </div>
 
@@ -124,7 +125,7 @@ export default function CateringInquiry({ lang = 'en' }: { lang?: string }) {
               placeholder={t.guestsPlaceholder}
               value={guests}
               onChange={(e) => setGuests(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-panel-border bg-milk px-3.5 py-2.5 text-ink-deep placeholder:text-stone type-body focus:border-tomato focus:outline-none"
+              className="w-full h-12 rounded-[var(--radius-button)] border border-border bg-bg px-4 text-text placeholder:text-brand type-body focus:border-2 focus:border-brand focus:outline-none"
             />
           </div>
 
@@ -136,7 +137,7 @@ export default function CateringInquiry({ lang = 'en' }: { lang?: string }) {
               id={`${uid}-type`}
               value={eventType}
               onChange={(e) => setEventType(e.target.value as EventType)}
-              className="w-full min-h-[44px] rounded-xl border border-panel-border bg-milk px-3.5 py-2.5 text-ink-deep type-body focus:border-tomato focus:outline-none"
+              className="w-full h-12 rounded-[var(--radius-button)] border border-border bg-bg px-4 text-text type-body focus:border-2 focus:border-brand focus:outline-none"
             >
               {EVENT_TYPES.map((ev) => (
                 <option key={ev.id} value={ev.id}>
@@ -157,7 +158,7 @@ export default function CateringInquiry({ lang = 'en' }: { lang?: string }) {
               placeholder={t.namePlaceholder}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-panel-border bg-milk px-3.5 py-2.5 text-ink-deep placeholder:text-stone type-body focus:border-tomato focus:outline-none"
+              className="w-full h-12 rounded-[var(--radius-button)] border border-border bg-bg px-4 text-text placeholder:text-brand type-body focus:border-2 focus:border-brand focus:outline-none"
             />
           </div>
 
@@ -172,7 +173,7 @@ export default function CateringInquiry({ lang = 'en' }: { lang?: string }) {
               placeholder={t.contactPlaceholder}
               value={contact}
               onChange={(e) => setContact(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-panel-border bg-milk px-3.5 py-2.5 text-ink-deep placeholder:text-stone type-body focus:border-tomato focus:outline-none"
+              className="w-full h-12 rounded-[var(--radius-button)] border border-border bg-bg px-4 text-text placeholder:text-brand type-body focus:border-2 focus:border-brand focus:outline-none"
             />
           </div>
 

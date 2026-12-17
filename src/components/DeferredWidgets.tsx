@@ -2,39 +2,47 @@
 
 import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import { TOAST_SIGNUP_URL } from '@/config/toast';
 
 const AIChatBot = dynamic(() => import('./AIChatBot'), { ssr: false });
-const WelcomePopup = dynamic(() => import('./WelcomePopup'), { ssr: false });
 const CHAT_ENABLED = process.env.NEXT_PUBLIC_CHAT_ENABLED === 'true';
-const SIGNUP_ENABLED = TOAST_SIGNUP_URL.length > 0;
 
 export default function DeferredWidgets() {
   const [shouldMount, setShouldMount] = useState(false);
 
   useEffect(() => {
-    if (!CHAT_ENABLED && !SIGNUP_ENABLED) return;
+    if (!CHAT_ENABLED || typeof window === 'undefined') return;
+
+    // Capture early mascot clicks before idle mount completes
+    const onEarlyOpen = () => {
+      window.__sovranoPendingOpenChat = true;
+      setShouldMount(true);
+    };
+    window.addEventListener('sovrano:open-chat', onEarlyOpen);
+
     // Defer mounting heavy interactive widgets until the browser main thread is idle
-    if (typeof window !== 'undefined') {
-      if ('requestIdleCallback' in window) {
-        const handle = (window as any).requestIdleCallback(
-          () => setShouldMount(true),
-          { timeout: 2500 }
-        );
-        return () => (window as any).cancelIdleCallback(handle);
-      } else {
-        const timer = setTimeout(() => setShouldMount(true), 1500);
-        return () => clearTimeout(timer);
-      }
+    const idleWin = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let cleanupIdle: (() => void) | undefined;
+    if (idleWin.requestIdleCallback && idleWin.cancelIdleCallback) {
+      const handle = idleWin.requestIdleCallback(
+        () => setShouldMount(true),
+        { timeout: 2500 }
+      );
+      cleanupIdle = () => idleWin.cancelIdleCallback?.(handle);
+    } else {
+      const timer = setTimeout(() => setShouldMount(true), 1500);
+      cleanupIdle = () => clearTimeout(timer);
     }
+
+    return () => {
+      window.removeEventListener('sovrano:open-chat', onEarlyOpen);
+      cleanupIdle?.();
+    };
   }, []);
 
-  if ((!CHAT_ENABLED && !SIGNUP_ENABLED) || !shouldMount) return null;
+  if (!CHAT_ENABLED || !shouldMount) return null;
 
-  return (
-    <>
-      {CHAT_ENABLED && <AIChatBot />}
-      {SIGNUP_ENABLED && <WelcomePopup />}
-    </>
-  );
+  return <AIChatBot />;
 }
