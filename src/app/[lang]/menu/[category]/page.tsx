@@ -146,7 +146,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                 {breadcrumbHome}
               </Link>
               <span className="text-stone-dim">/</span>
-              <Link href={`/${lang}#menu`} className="hover:text-gold transition-colors">
+              <Link href={`/${lang}/menu`} className="hover:text-gold transition-colors">
                 {breadcrumbMenu}
               </Link>
               <span className="text-stone-dim">/</span>
@@ -227,7 +227,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
               </p>
             </div>
             <Link
-              href={`/${lang}#menu`}
+              href={`/${lang}/menu`}
               className="inline-flex items-center gap-2 bg-gold hover:bg-gold-bright text-ink font-bold text-sm px-6 py-3 rounded-xl transition-all shadow-md hover:shadow-gold/20"
             >
               {backToFullMenu}

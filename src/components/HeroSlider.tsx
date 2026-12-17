@@ -206,7 +206,7 @@ export default function HeroSlider({ dict, lang = 'en' }: { dict?: any; lang?: s
               >
                 {orderUrl ? orderOnlineText : (loc === 'es' ? 'Llamar para ordenar' : 'Call to order')}
               </a>
-              <a href="#menu" className="btn-secondary">
+              <a href={`/${loc}/menu`} className="btn-secondary">
                 {viewMenuText}
               </a>
             </div>

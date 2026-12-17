@@ -202,7 +202,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 {breadcrumbHome}
               </Link>
               <span className="text-stone-dim">/</span>
-              <Link href={`/${lang}#menu`} className="hover:text-gold transition-colors">
+              <Link href={`/${lang}/menu`} className="hover:text-gold transition-colors">
                 {breadcrumbMenu}
               </Link>
               <span className="text-stone-dim">/</span>

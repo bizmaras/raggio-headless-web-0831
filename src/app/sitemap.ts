@@ -37,6 +37,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         },
       },
     },
+    {
+      url: `${SITE_URL}/en/menu`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.9,
+      alternates: {
+        languages: {
+          en: `${SITE_URL}/en/menu`,
+          es: `${SITE_URL}/es/menu`,
+        },
+      },
+    },
+    {
+      url: `${SITE_URL}/es/menu`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.9,
+      alternates: {
+        languages: {
+          en: `${SITE_URL}/en/menu`,
+          es: `${SITE_URL}/es/menu`,
+        },
+      },
+    },
   ];
 
   for (const category of categories) {

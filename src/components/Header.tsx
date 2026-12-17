@@ -25,7 +25,7 @@ export default function Header({ lang = 'en', dict }: HeaderProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navLinks = [
-    { name: dict?.nav?.menu || 'Menu', href: `/${lang}#menu` },
+    { name: dict?.nav?.menu || 'Menu', href: `/${lang}/menu` },
     { name: dict?.nav?.deals || 'Deals & Specials', href: `/${lang}#deals` },
     { name: dict?.nav?.catering || 'Catering', href: `/${lang}#catering` },
     { name: dict?.nav?.hours_location || 'Hours & Location', href: `/${lang}#location` },

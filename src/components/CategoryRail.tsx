@@ -126,13 +126,18 @@ export default function CategoryRail({ categoriesDict, lang = 'en', activeSlug, 
   }, []);
 
   const hrefFor = (id: string) =>
-    activeSlug ? (HOME_ANCHORS.has(id) ? `/${lang}/#${id}` : `/${lang}/menu/${id}`) : `#${id}`;
+    HOME_ANCHORS.has(id)
+      ? (activeSlug ? `/${lang}/#${id}` : `#${id}`)
+      : `/${lang}/menu/${id}`;
 
   const onClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
       e.preventDefault();
       setActive(id);
-      if (activeSlug) { router.push(hrefFor(id)); return; }
+      if (!HOME_ANCHORS.has(id) || activeSlug) {
+        router.push(hrefFor(id));
+        return;
+      }
       const target = document.getElementById(id);
       if (!target) return;
       const offset = getStickyOffset();

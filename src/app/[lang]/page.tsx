@@ -1,32 +1,32 @@
 import { notFound } from "next/navigation";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { getMenuItems } from "../../lib/menu";
-import { getLocalizedMenuItem } from "../../data/menuTranslations";
-import { categoryToSlug, productToSlug } from "../../lib/slug";
+import { categoryToSlug } from "../../lib/slug";
 import { hasLocale, getDictionary } from "./dictionaries";
 import type { Locale } from "./dictionaries";
 import Header from "../../components/Header";
 import HeroSlider from "../../components/HeroSlider";
 import CategoryRail from "../../components/CategoryRail";
-import StatsCounter from "../../components/StatsCounter";
 import SignatureDishShowcase from "../../components/SignatureDishShowcase";
 import ScrollReveal from "../../components/ScrollReveal";
-import DealsSectionWrapper from "../../components/DealsSectionWrapper";
 import PromotionsSection from "../../components/PromotionsSection";
-import MenuItemCard from "../../components/MenuItemCard";
-import MenuCollection from "../../components/menu/MenuCollection";
-import ViewModeToggle from "../../components/menu/ViewModeToggle";
-import { getSizeVariants } from "../../data/sizePricing";
 import Footer from "../../components/Footer";
 import ScrollToTop from "../../components/ScrollToTop";
 import FAQ from "../../components/FAQ";
 import ReviewCta from "../../components/ReviewCta";
 import StickyMobileBar from "../../components/StickyMobileBar";
-
 import CateringSection from "../../components/CateringSection";
 import AnnouncementBar from "../../components/AnnouncementBar";
 import DeferredWidgets from "../../components/DeferredWidgets";
+
+const FEATURED_CATEGORIES = [
+  "Gourmet Pizza",
+  "Cheesesteaks",
+  "Chicken Wings",
+  "Latin Food",
+  "Fresh Salads",
+  "Desserts",
+] as const;
 
 export default async function HomePage({
   params,
@@ -38,9 +38,19 @@ export default async function HomePage({
 
   const dict = await getDictionary(lang as Locale);
   const menuItems = await getMenuItems();
-  const categories = Array.from(
-    new Set(menuItems.map((item) => item.Category))
-  ).filter(Boolean);
+  const isEs = lang === "es";
+
+  const categoryCounts = new Map<string, number>();
+  for (const item of menuItems) {
+    if (!item.Category) continue;
+    categoryCounts.set(item.Category, (categoryCounts.get(item.Category) ?? 0) + 1);
+  }
+  const featuredCategories = FEATURED_CATEGORIES.map((category) => ({
+    category,
+    slug: categoryToSlug(category),
+    count: categoryCounts.get(category) ?? 0,
+    displayName: (dict.categories as Record<string, string>)?.[category] || category,
+  }));
 
   return (
     <>
@@ -54,95 +64,57 @@ export default async function HomePage({
           <SignatureDishShowcase dict={dict} lang={lang} />
         </ScrollReveal>
 
-        {/* ===== LIGHT "TABLE" ZONE: menu, pricing, deals, catering, FAQ, reviews ===== */}
+        {/* ===== LIGHT "TABLE" ZONE: featured menu categories, deals, catering, FAQ ===== */}
         <div className="surface-milk">
         <section
           id="menu"
-          className="max-w-7xl mx-auto px-6 py-12 scroll-mt-[150px] md:scroll-mt-[270px]"
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 scroll-mt-[150px] md:scroll-mt-[270px]"
           style={{ scrollMarginTop: 'calc(var(--sticky-category-top, 160px) + 16px)' }}
         >
           <ScrollReveal>
-            <div className="flex flex-col sm:flex-row items-center justify-between mb-12 gap-4">
-              <h2 className="text-3xl md:text-4xl font-extrabold text-gold-bright">
-                {dict.menu.title}
-              </h2>
-              <div className="flex items-center gap-3 flex-wrap justify-center">
-              <ViewModeToggle lang={lang} />
-              <a
-                href="/raggio-full-menu.pdf"
-                download
-                className="inline-flex items-center gap-2 bg-panel border border-panel-border hover:border-gold text-stone hover:text-cream text-xs font-bold px-4 py-2.5 rounded-full transition-all"
-              >
-                <svg className="w-4 h-4 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-                {dict.menu.download_pdf}
-              </a>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+              <div className="ds-section-heading">
+                <span className="ds-badge ds-badge-gold w-fit">
+                  {isEs ? 'Explorar por categoría' : 'Browse by category'}
+                </span>
+                <h2 className="type-h2 text-ink-deep">
+                  {dict.menu.title}
+                </h2>
               </div>
+              <Link href={`/${lang}/menu`} className="btn-primary shrink-0">
+                {isEs ? 'Menú completo' : 'Full Menu'}
+              </Link>
             </div>
           </ScrollReveal>
 
-          {categories.map((category, catIdx) => {
-            const targetId = categoryToSlug(category);
-            const itemsInCategory = menuItems
-              .filter((item) => item.Category === category)
-              .map((item) => getLocalizedMenuItem(item, lang));
-            const displayCategory =
-              (dict.categories as Record<string, string>)?.[category] || category;
-
-            return (
-              <div
-                key={category}
-                id={targetId}
-                className="mb-16"
-                style={{ scrollMarginTop: 'calc(var(--sticky-category-top, 160px) + 16px)' }}
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
+            {featuredCategories.map((cat) => (
+              <Link
+                key={cat.category}
+                href={`/${lang}/menu/${cat.slug}`}
+                className="ds-card min-h-[124px] p-5 flex flex-col justify-between gap-4 hover:-translate-y-0.5 group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-deep"
               >
-                <h3
-                  style={{ top: 'var(--sticky-category-top, 160px)' }}
-                  className="sticky z-30 bg-ink pt-4 pb-3 mb-6 border-b border-panel-border text-gold-bright flex items-center justify-between text-2xl md:text-3xl font-bold tracking-wide shadow-sm"
-                >
-                  <Link href={`/${lang}/menu/${targetId}`} className="flex items-baseline gap-2.5 hover:text-gold transition-colors group/title">
-                    <span className="group-hover/title:underline decoration-gold/40">{displayCategory}</span>
-                    <span className="text-xs sm:text-sm font-normal text-cream/80 md:text-gold-bright tracking-normal">
-                      ({itemsInCategory.length})
-                    </span>
-                  </Link>
-                  <Link
-                    href={`/${lang}/menu/${targetId}`}
-                    className="text-xs sm:text-sm font-semibold text-stone hover:text-cream hover:border-gold transition-all duration-200 px-3.5 py-1.5 rounded-full bg-panel border border-panel-border flex items-center gap-1.5 shadow-sm group"
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="type-h3 text-ink-deep group-hover:text-gold transition-colors">
+                    {cat.displayName}
+                  </h3>
+                  <svg
+                    aria-hidden="true"
+                    className="w-5 h-5 text-gold shrink-0 mt-1 group-hover:translate-x-0.5 transition-transform"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2.4}
                   >
-                    <span>{dict.menu.view_category || "View Category"}</span>
-                    <svg className="w-3.5 h-3.5 text-gold group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                    </svg>
-                  </Link>
-                </h3>
-                <MenuCollection label={displayCategory}>
-                  {itemsInCategory.map((item, idx) => {
-                    const basePrice = parseFloat(item.Price) || 0;
-                    const itemSlug = productToSlug(item["Product Name"], item.Slug);
-                    const sizes = getSizeVariants(item.Category, item["Product Name"], basePrice, itemSlug);
-                    return (
-                      <MenuItemCard
-                        key={idx}
-                        name={item["Product Name"]}
-                        price={basePrice}
-                        description={item.Description}
-                        sizes={sizes}
-                        category={item.Category}
-                        priority={catIdx === 0 && idx < 3}
-                        lang={lang}
-                        categorySlug={targetId}
-                        slug={itemSlug}
-                        image={(item as any).Image || (item as any).image}
-                        dict={dict}
-                      />
-                    );
-                  })}
-                </MenuCollection>
-              </div>
-            );
-          })}
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </div>
+                <span className="ds-badge w-fit tabular-nums">
+                  {cat.count} {isEs ? 'platos' : 'items'}
+                </span>
+              </Link>
+            ))}
+          </div>
         </section>
         <ScrollReveal>
           <div className="w-full bg-parchment border-t border-hairline/80">
