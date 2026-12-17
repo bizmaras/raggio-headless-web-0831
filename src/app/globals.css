@@ -2,34 +2,43 @@
 
 @theme {
   /* ============================================================
-     RAGGIO DUAL-TONE SYSTEM v2 (Step 1 redesign, 2026-09)
-     Dark "oven" surfaces = warm obsidian (brown-black, not blue-black)
-     Light "table" surfaces = milk / parchment (see .surface-milk below)
-     All utilities (bg-ink, text-gold, border-panel-border …) resolve through
-     these CSS variables, so .surface-milk can re-map them per section.
+     SOVRANO KITCHEN PALETTE (Light Cream & Dark Olive @theme)
+     Cream: #F9F6EA | Beige-Cream: #F1E9D6 | Card: #FDFBF4 |
+     Border: #DCC3A4 | Dark Olive: #3A3B1C | Deepest Olive: #2F3018 |
+     Button Text: #16170B | Orange: #F26622 | Burnt Orange: #B23C08 |
+     Gold (dark-surface accent): #FCB815
      ============================================================ */
-  --color-ink: #1e1b17;          /* warm obsidian (was #131518 blue-black) */
-  --color-ink-2: #26221d;        /* oven-stone charcoal */
-  --color-panel: #2c2721;        /* cards on dark */
-  --color-panel-2: #353028;
-  --color-panel-border: #463f35;
+  --color-ink: #f9f6ea;          /* Ana krem zemin */
+  --color-ink-2: #f1e9d6;        /* Dönüşümlü bej-krem zemin */
+  --color-panel: #fdfbf4;        /* Beyaza yakın krem kart yüzeyi */
+  --color-panel-2: #f1e9d6;      /* İkincil bej-krem yüzey */
+  --color-panel-border: #8e7f5e; /* Belirgin sıcak zeytin-bej kenarlık (3.63:1 UI AA) */
 
-  --color-gold: #c9a15c;         /* Tuscan gold — 7.1:1 on obsidian */
-  --color-gold-bright: #e3c78c;
-  --color-gold-deep: #8a6424;    /* gold for TEXT on light surfaces — 5.0:1 on milk */
-  --color-cream: #f4ede0;        /* parchment text on dark — 14.7:1 */
-  --color-stone: #b9ae9c;        /* secondary text on dark — 7.8:1 */
-  --color-stone-dim: #a39884;
-  --color-ember: #b8452b;        /* brick-oven tomato (white text 5.6:1) */
-  --color-ember-hover: #a63d26;
+  --color-gold: #b23c08;         /* Açık zeminde yanık turuncu metin/link vurgu (5.48:1 AA) */
+  --color-gold-bright: #16170b;  /* Açık zeminde logo #222 karakterinde başlık/fiyat (16.70:1 AAA) */
+  --color-gold-deep: #16170b;
+  --color-cream: #3a3b1c;        /* Açık zeminde gövde metni (koyu zeytin, 10.65:1 AAA) */
+  --color-stone: #5e6030;        /* Logodaki sıcak zeytin ikincil metin (6.08:1 AA+) */
+  --color-stone-dim: #5e6030;
+  --color-ember: #f26622;        /* Logodaki turuncu buton zemini */
+  --color-ember-hover: #b23c08;
+  --color-gold-wash: #fff0c2;    /* Sıcak altın-krem vurgu zemini */
 
-  /* Light-surface primitives (used directly or via .surface-milk remap) */
-  --color-milk: #fbf7ef;
-  --color-parchment: #f4ede0;
-  --color-sand: #e9ddc6;
-  --color-espresso: #2b2620;     /* body text on milk — 14.0:1 */
-  --color-cocoa: #5e554a;        /* secondary text on milk — 6.8:1 */
-  --color-hairline: #e3d8c4;
+  /* Light-surface primitives */
+  --color-milk: #f9f6ea;
+  --color-parchment: #f1e9d6;
+  --color-sand: #dcc3a4;
+  --color-espresso: #2f3018;
+  --color-ink-deep: #16170b;
+  --color-cocoa: #3a3b1c;
+  --color-hairline: #dcc3a4;
+
+  /* Large energetic color block tokens */
+  --color-block-orange: #f26622;
+  --color-block-gold: #fcb815;
+  --color-block-olive: #3a3b1c;
+  --color-on-orange: #16170b;
+  --color-on-gold: #16170b;
 
   --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
 }
@@ -62,6 +71,8 @@
     /* Do NOT set overscroll-behavior-x: none on body — it blocks horizontal scroll in child containers like the category rail */
     background-color: var(--color-ink) !important;
     color: var(--color-cream);
+    font-size: 1rem;
+    line-height: 1.6;
   }
 }
 
@@ -85,7 +96,7 @@
 }
 
 /* ========================================================
-   RAGGIO SIGNATURE BUTTON SYSTEM (FLAT SOLID GOLD & CHARCOAL)
+   SOVRANO SIGNATURE BUTTON SYSTEM
    ======================================================== */
 .btn-gold {
   display: inline-flex;
@@ -93,13 +104,13 @@
   justify-content: center;
   gap: 0.5rem;
   border-radius: 9999px; /* True pill */
-  background-color: var(--color-gold) !important;
+  background-color: var(--color-ember) !important;
   background-image: none !important;
-  color: #1e1b17 !important;
+  color: #16170b !important; /* Derin zeytin-siyah on #F26622 (5.5:1 WCAG AA) */
   font-weight: 700;
   letter-spacing: -0.01em;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow: 0 4px 14px rgba(212, 175, 98, 0.25);
+  border: 1px solid rgba(47, 48, 24, 0.28);
+  box-shadow: 0 4px 14px rgba(242, 102, 34, 0.28);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   cursor: pointer;
   text-decoration: none;
@@ -107,28 +118,29 @@
 
 .btn-gold:hover {
   transform: translateY(-1px);
-  background-color: var(--color-gold-bright) !important;
-  box-shadow: 0 6px 20px rgba(212, 175, 98, 0.4);
+  background-color: #fcb815 !important;
+  color: #2f3018 !important; /* 7.71:1 WCAG AAA on #FCB815 */
+  box-shadow: 0 6px 20px rgba(252, 184, 21, 0.38);
 }
 
 .btn-gold:active {
   transform: translateY(0);
 }
 
-/* San Marzano Ember / High-Conversion Action Button */
+/* Olive Action Button */
 .btn-ember {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   border-radius: 9999px;
-  background-color: var(--color-ember) !important;
+  background-color: #3a3b1c !important;
   background-image: none !important;
-  color: #ffffff !important;
+  color: #f9f6ea !important; /* 10.65:1 WCAG AAA on #3A3B1C */
   font-weight: 700;
   letter-spacing: -0.01em;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 4px 14px rgba(229, 77, 46, 0.35);
+  border: 1px solid rgba(58, 59, 28, 0.28);
+  box-shadow: 0 4px 14px rgba(58, 59, 28, 0.22);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   cursor: pointer;
   text-decoration: none;
@@ -136,8 +148,8 @@
 
 .btn-ember:hover {
   transform: translateY(-1px);
-  background-color: var(--color-ember-hover) !important;
-  box-shadow: 0 6px 20px rgba(229, 77, 46, 0.5);
+  background-color: #2f3018 !important;
+  box-shadow: 0 6px 20px rgba(47, 48, 24, 0.35);
 }
 
 .btn-ember:active {
@@ -150,14 +162,12 @@
   justify-content: center;
   gap: 0.5rem;
   border-radius: 9999px; /* True pill */
-  background-color: rgba(24, 26, 32, 0.85) !important;
+  background-color: #f1e9d6 !important;
   background-image: none !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  color: #ffffff !important;
+  color: #3a3b1c !important;
   font-weight: 600;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  border: 1px solid #dcc3a4;
+  box-shadow: 0 2px 8px rgba(58, 59, 28, 0.08);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   cursor: pointer;
   text-decoration: none;
@@ -165,10 +175,10 @@
 
 .btn-charcoal:hover {
   transform: translateY(-1px);
-  background-color: rgba(34, 37, 45, 0.95) !important;
-  border-color: rgba(255, 255, 255, 0.25);
-  color: #ffffff !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  background-color: #e7dcc4 !important;
+  border-color: #b23c08;
+  color: #2f3018 !important;
+  box-shadow: 0 4px 12px rgba(58, 59, 28, 0.12);
 }
 
 .btn-charcoal:active {
@@ -186,49 +196,236 @@
 }
 
 /* ========================================================
-   SURFACE SYSTEM — wrap any section in <div className="surface-milk">
-   and every token-based utility inside flips to the light palette.
-   Works because Tailwind v4 compiles utilities to var(--color-*) and
-   custom properties cascade to descendants.
+   SURFACE SYSTEM — light cream is the default; wrap the
+   single dark CTA section & Footer in .surface-olive
    ======================================================== */
 .surface-milk {
-  --color-ink: var(--color-milk);
-  --color-ink-2: var(--color-parchment);
-  --color-panel: #ffffff;
-  --color-panel-2: var(--color-parchment);
-  --color-panel-border: var(--color-hairline);
-  --color-cream: var(--color-espresso);   /* text-cream → dark text */
-  --color-stone: var(--color-cocoa);
-  --color-stone-dim: #6b6154;
-  --color-gold: #8a6424;                   /* text-gold on milk: 5.0:1 (AA) */
-  --color-gold-bright: #7a5820;            /* headings: 6.1:1 */
-  background-color: var(--color-milk);
-  color: var(--color-espresso);
-}
-.surface-milk .btn-gold {
-  background-color: var(--color-espresso) !important; /* obsidian CTA on milk */
-  color: var(--color-milk) !important;
-  border-color: transparent;
-  box-shadow: 0 4px 14px rgba(43, 38, 32, 0.18);
-}
-.surface-milk .btn-gold:hover { background-color: #3a332b !important; }
-.surface-milk .btn-charcoal {
-  background-color: #ffffff !important;
-  color: var(--color-espresso) !important;
-  border-color: var(--color-hairline);
-  box-shadow: none;
-  backdrop-filter: none;
+  --color-ink: #f9f6ea;
+  --color-ink-2: #f1e9d6;
+  --color-panel: #fdfbf4;
+  --color-panel-2: #f1e9d6;
+  --color-panel-border: #8e7f5e;
+  --color-cream: #3a3b1c;
+  --color-stone: #5e6030;
+  --color-stone-dim: #5e6030;
+  --color-gold: #b23c08;
+  --color-gold-bright: #16170b;
+  background-color: #f9f6ea;
+  color: #3a3b1c;
 }
 
-/* Subtle warm grain for dark "oven" surfaces (no images, ~0 KB) */
+.surface-olive {
+  --color-ink: #3a3b1c;
+  --color-ink-2: #2f3018;
+  --color-panel: #4a4c25;
+  --color-panel-2: #2f3018;
+  --color-panel-border: #686b36;
+  --color-cream: #f9f6ea;
+  --color-stone: #efead6;
+  --color-stone-dim: #e2dbc0;
+  --color-gold: #fcb815;
+  --color-gold-bright: #fcb815;
+  background-color: #3a3b1c;
+  color: #f9f6ea;
+}
+
+.surface-olive .btn-gold:hover {
+  background-color: #fcb815 !important;
+  color: #2f3018 !important;
+}
+
+/* Subtle warm glow for light hero surface (no images, ~0 KB) */
 .surface-oven {
-  background-color: var(--color-ink);
+  background-color: #f9f6ea;
   background-image:
-    radial-gradient(120% 80% at 85% 10%, rgba(201, 161, 92, 0.10), transparent 60%),
-    radial-gradient(90% 60% at 10% 100%, rgba(184, 69, 43, 0.08), transparent 60%);
+    radial-gradient(120% 80% at 85% 10%, rgba(252, 184, 21, 0.14), transparent 60%),
+    radial-gradient(90% 60% at 10% 100%, rgba(242, 102, 34, 0.08), transparent 60%);
 }
 
 .font-display { font-family: var(--font-display); font-optical-sizing: auto; }
+
+/* ========================================================
+   PHASE 1 DESIGN SYSTEM: TYPE SCALE, COMPONENTS & BLOCKS
+   ======================================================== */
+.type-h1 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: clamp(2.25rem, 4.5vw, 3.75rem);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.type-h2 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.type-h3 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.type-h4 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.type-body {
+  font-size: 1rem;
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+.type-small {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+/* Primary & Secondary Design System Buttons */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.75rem 1.5rem;
+  border-radius: 9999px;
+  background-color: var(--color-block-orange);
+  color: var(--color-on-orange);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.2;
+  border: 1px solid rgba(22, 23, 11, 0.2);
+  box-shadow: 0 4px 14px rgba(242, 102, 34, 0.26);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease, box-shadow 0.18s ease;
+  cursor: pointer;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background-color: var(--color-block-gold);
+  color: var(--color-on-gold);
+  box-shadow: 0 6px 20px rgba(252, 184, 21, 0.36);
+}
+
+.btn-primary:focus-visible {
+  outline: 2px solid var(--color-ink-deep);
+  outline-offset: 2px;
+}
+
+.btn-primary:disabled {
+  background-color: var(--color-parchment);
+  color: var(--color-cocoa);
+  border-color: var(--color-hairline);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.75rem 1.375rem;
+  border-radius: 9999px;
+  background-color: var(--color-parchment);
+  color: var(--color-cocoa);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.2;
+  border: 1px solid var(--color-hairline);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease, border-color 0.18s ease;
+  cursor: pointer;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--color-gold);
+  color: var(--color-ink-deep);
+}
+
+.btn-secondary:focus-visible {
+  outline: 2px solid var(--color-cocoa);
+  outline-offset: 2px;
+}
+
+/* Card, Badge & Section Heading */
+.ds-card {
+  background-color: var(--color-panel);
+  color: var(--color-cocoa);
+  border: 1px solid rgba(22, 23, 11, 0.16);
+  border-radius: 1rem;
+  box-shadow: 0 4px 16px rgba(22, 23, 11, 0.06);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ds-card:hover {
+  border-color: var(--color-block-orange);
+  box-shadow: 0 12px 28px rgba(22, 23, 11, 0.11);
+}
+
+.ds-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background-color: var(--color-parchment);
+  color: var(--color-cocoa);
+  border: 1px solid var(--color-hairline);
+}
+
+.ds-badge-gold {
+  background-color: var(--color-block-gold);
+  color: var(--color-on-gold);
+  border-color: rgba(22, 23, 11, 0.18);
+}
+
+.ds-badge-olive {
+  background-color: var(--color-block-olive);
+  color: var(--color-milk);
+  border-color: var(--color-block-olive);
+}
+
+.ds-section-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Energetic Color Section Blocks */
+.surface-cream {
+  background-color: var(--color-milk);
+  color: var(--color-cocoa);
+}
+
+.surface-orange {
+  background-color: var(--color-block-orange);
+  color: var(--color-on-orange);
+}
+
+.surface-gold {
+  background-color: var(--color-block-gold);
+  color: var(--color-on-gold);
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -5,6 +5,8 @@ import { getMenuItems } from "@/lib/menu";
 import { getLocalizedMenuItem } from "@/data/menuTranslations";
 import { getSizeVariants } from "@/data/sizePricing";
 import { categoryToSlug, slugToCategory, productToSlug } from "@/lib/slug";
+import { SITE_URL } from "@/lib/site";
+import { IS_LAUNCHED } from "@/config/ordering";
 import { hasLocale, getDictionary, supportedLocales } from "../../../dictionaries";
 import type { Locale } from "../../../dictionaries";
 import Header from "@/components/Header";
@@ -74,6 +76,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   return {
     title,
     description,
+    ...(IS_LAUNCHED ? {} : { robots: { index: false, follow: false } }),
     keywords: [
       itemName,
       `${itemName} Newark DE`,
@@ -90,11 +93,11 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     openGraph: {
       title,
       description,
-      url: `https://raggiogourmetpizza.com/${lang}/menu/${categorySlug}/${itemSlug}`,
+      url: `${SITE_URL}/${lang}/menu/${categorySlug}/${itemSlug}`,
       siteName: "Sovrano Kitchen",
       images: [
         {
-          url: "https://raggiogourmetpizza.com/images/hero-pizza.png",
+          url: `${SITE_URL}/images/hero-pepperoni.jpg`,
           width: 1200,
           height: 630,
           alt: itemName,
@@ -165,13 +168,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
     "@type": "MenuItem",
     name: itemName,
     description: description,
-    image: "https://raggiogourmetpizza.com/images/hero-pizza.png",
+    image: `${SITE_URL}/images/hero-pepperoni.jpg`,
     offers: {
       "@type": "Offer",
       price: basePrice.toFixed(2),
       priceCurrency: "USD",
       availability: "https://schema.org/InStock",
-      url: `https://raggiogourmetpizza.com/${lang}/menu/${categorySlug}/${itemSlug}`,
+      url: `${SITE_URL}/${lang}/menu/${categorySlug}/${itemSlug}`,
     },
   };
 

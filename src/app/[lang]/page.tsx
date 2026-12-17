@@ -21,72 +21,12 @@ import { getSizeVariants } from "../../data/sizePricing";
 import Footer from "../../components/Footer";
 import ScrollToTop from "../../components/ScrollToTop";
 import FAQ from "../../components/FAQ";
+import ReviewCta from "../../components/ReviewCta";
 import StickyMobileBar from "../../components/StickyMobileBar";
 
 import CateringSection from "../../components/CateringSection";
 import AnnouncementBar from "../../components/AnnouncementBar";
 import DeferredWidgets from "../../components/DeferredWidgets";
-import { SOCIAL, STORE } from "../../config/ordering";
-import { TOAST_ORDER_URL } from "../../config/toast";
-
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Restaurant",
-  name: "Sovrano Kitchen",
-  image: "https://www.raggiogourmetpizza.com/images/sovrano-logo.png",
-  "@id": "https://www.raggiogourmetpizza.com/#restaurant",
-  url: "https://www.raggiogourmetpizza.com",
-  telephone: `+1${STORE.phoneDigits}`,
-  priceRange: "$$",
-  servesCuisine: ["Pizza", "Italian", "American", "Wings", "Latin American"],
-  acceptsReservations: "false",
-  currenciesAccepted: "USD",
-  paymentAccepted: "Cash, Credit Card",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "681 E Chestnut Hill Rd",
-    addressLocality: "Newark",
-    addressRegion: "DE",
-    postalCode: "19713",
-    addressCountry: "US",
-  },
-  geo: {
-    "@type": "GeoCoordinates",
-    latitude: 39.6385108,
-    longitude: -75.7289352,
-  },
-  openingHoursSpecification: [
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-      opens: STORE.hours[0].open,
-      closes: STORE.hours[0].close,
-    },
-  ],
-  menu: "https://www.raggiogourmetpizza.com/#menu",
-  hasMenu: "https://www.raggiogourmetpizza.com/#menu",
-  sameAs: Object.values(SOCIAL),
-  ...(TOAST_ORDER_URL
-    ? {
-        potentialAction: {
-          "@type": "OrderAction",
-          target: {
-            "@type": "EntryPoint",
-            urlTemplate: TOAST_ORDER_URL,
-            inLanguage: "en-US",
-            actionPlatform: [
-              "http://schema.org/DesktopWebPlatform",
-              "http://schema.org/MobileWebPlatform",
-            ],
-          },
-          deliveryMethod: [
-            "http://purl.org/goodrelations/v1#DeliveryModePickUp",
-            "http://purl.org/goodrelations/v1#DeliveryModeOwnFleet",
-          ],
-        },
-      }
-    : {}),
-};
 
 export default async function HomePage({
   params,
@@ -107,10 +47,6 @@ export default async function HomePage({
       <AnnouncementBar lang={lang} />
       <Header lang={lang} dict={dict} />
       <main className="min-h-screen bg-ink text-cream w-full max-w-full">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
-        />
         <HeroSlider dict={dict} lang={lang} />
         <CategoryRail categoriesDict={dict.categories} lang={lang} />
 
@@ -209,12 +145,17 @@ export default async function HomePage({
           })}
         </section>
         <ScrollReveal>
-          <PromotionsSection dict={dict} />
+          <div className="w-full bg-parchment border-t border-hairline/80">
+            <PromotionsSection dict={dict} />
+          </div>
         </ScrollReveal>
-        <CateringSection dict={dict} lang={lang} />
+        <div className="w-full bg-parchment border-t border-hairline">
+          <CateringSection dict={dict} lang={lang} />
+        </div>
         <ScrollReveal>
           <FAQ dict={dict} />
         </ScrollReveal>
+        <ReviewCta lang={lang} />
         </div>
       </main>
       <Footer dict={dict} lang={lang} />

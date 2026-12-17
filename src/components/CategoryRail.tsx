@@ -164,7 +164,7 @@ export default function CategoryRail({ categoriesDict, lang = 'en', activeSlug, 
   );
 
   return (
-    <div ref={containerRef} data-category-rail className="sticky top-[76px] sm:top-20 lg:top-24 z-40 bg-ink/95 backdrop-blur border-b border-panel-border isolate">
+    <div ref={containerRef} data-category-rail className="sticky top-[76px] sm:top-20 lg:top-24 z-40 bg-milk/95 backdrop-blur border-b border-hairline isolate">
       <nav aria-label={lang === 'es' ? 'Categorías del menú' : 'Menu categories'} className="max-w-7xl mx-auto flex items-center gap-2 px-3 md:px-4 py-2.5">
         {arrow(-1, edges.start)}
         <div className="relative min-w-0 flex-1">
@@ -185,10 +185,10 @@ export default function CategoryRail({ categoriesDict, lang = 'en', activeSlug, 
                   href={hrefFor(c.searchId)}
                   onClick={(e) => onClick(e, c.searchId)}
                   aria-current={isActive ? 'true' : undefined}
-                  className={`snap-start shrink-0 inline-flex items-center min-h-[44px] px-3.5 rounded-full text-[13px] whitespace-nowrap border transition-colors duration-150 touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${
+                  className={`snap-start shrink-0 inline-flex items-center min-h-[44px] px-3.5 rounded-full text-[13px] whitespace-nowrap border transition-colors duration-150 touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-deep ${
                     isActive
-                      ? 'bg-gold text-ink border-gold font-bold'
-                      : 'bg-panel text-cream/85 border-panel-border font-medium hover:text-gold-bright hover:border-gold/50'
+                      ? 'bg-block-gold text-on-gold border-ink-deep/25 font-bold shadow-sm'
+                      : 'bg-panel text-cocoa border-hairline font-medium hover:text-gold hover:border-ember'
                   }`}
                 >
                   {categoriesDict?.[c.label] || c.label}

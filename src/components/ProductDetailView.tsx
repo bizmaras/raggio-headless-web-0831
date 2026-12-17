@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import type { SizeVariant } from '@/data/sizePricing';
 import { optimizeContentfulImage } from '@/lib/contentful';
-import { HAS_ORDER_URL, ORDER_LINKS } from '@/config/ordering';
+import { getOrderUrl, STORE } from '@/config/ordering';
 
 interface ProductDetailViewProps {
   name: string;
@@ -39,7 +39,6 @@ export default function ProductDetailView({
   ingredients = [],
   image,
   sizes,
-  orderUrl = ORDER_LINKS.root,
   lang,
   dict,
 }: ProductDetailViewProps) {
@@ -118,9 +117,6 @@ export default function ProductDetailView({
           <div className="absolute top-4 left-4 z-20 flex flex-wrap gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider bg-ink/90 backdrop-blur-md text-gold border border-panel-border px-3 py-1 rounded-full shadow-md">
               {categoryName}
-            </span>
-            <span className="text-[11px] font-bold uppercase tracking-wider bg-ink/90 backdrop-blur-md text-cream/90 border border-panel-border px-3 py-1 rounded-full shadow-md">
-              ⭐ 4.2 Rated
             </span>
           </div>
 
@@ -230,17 +226,26 @@ export default function ProductDetailView({
 
           {/* Action CTAs */}
           <div className="space-y-3 pt-4 border-t border-panel-border/60">
-            <a
-              href={orderUrl}
-              target={HAS_ORDER_URL ? '_blank' : undefined}
-              rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
-              className="w-full btn-gold py-3.5 px-6 text-base sm:text-lg"
-            >
-              <span>{HAS_ORDER_URL ? `${orderOnlineText}${activeSize ? ` (${activeSize.label})` : ''}` : 'Call to order'}</span>
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-              </svg>
-            </a>
+            {(() => {
+              const orderUrl = getOrderUrl();
+              return (
+                <a
+                  href={orderUrl ?? STORE.phoneHref}
+                  target={orderUrl ? '_blank' : undefined}
+                  rel={orderUrl ? 'noopener noreferrer' : undefined}
+                  className="w-full btn-gold py-3.5 px-6 text-base sm:text-lg"
+                >
+                  <span>
+                    {orderUrl
+                      ? `${orderOnlineText}${activeSize ? ` (${activeSize.label})` : ''}`
+                      : (lang === 'es' ? 'Llamar para ordenar' : 'Call to order')}
+                  </span>
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                </a>
+              );
+            })()}
 
             <div className="flex items-center justify-between text-xs text-stone pt-1">
               <span className="flex items-center gap-1.5">

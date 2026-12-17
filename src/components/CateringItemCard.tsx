@@ -15,7 +15,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { HAS_ORDER_URL, ORDER_LINKS, STORE } from '@/config/ordering';
+import { getOrderUrl, STORE } from '@/config/ordering';
 
 interface CateringItemCardProps {
   name: string;
@@ -28,8 +28,6 @@ interface CateringItemCardProps {
   fullLabel?: string;
   lang?: string;
 }
-
-const CATERING_ORDER_URL = ORDER_LINKS.catering;
 
 const parsePrice = (v?: string | number): number =>
   typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(/[^0-9.]/g, '')) || 0;
@@ -87,43 +85,51 @@ export default function CateringItemCard({
             role="radio"
             aria-checked={on}
             onClick={() => setSel(i)}
-            className={`text-left rounded-xl border px-3 ${size === 'card' ? 'py-2.5' : 'py-3.5'} transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-gold ${
-              on ? 'border-gold bg-gold/10' : 'border-panel-border bg-ink-2 hover:border-gold/50'
+            className={`text-left rounded-xl border px-3 ${size === 'card' ? 'py-2.5' : 'py-3.5'} transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-ink-deep ${
+              on
+                ? 'border-ink-deep bg-gold-wash shadow-sm'
+                : 'border-hairline bg-milk hover:border-ember'
             }`}
           >
             <span className="block text-[10.5px] font-bold uppercase tracking-[0.14em] text-stone">{o.label} · {o.serves}</span>
-            <span className="block font-display text-lg font-semibold text-gold tabular-nums">${o.price.toFixed(2)}</span>
-            {pg && <span className="block text-[11px] text-stone tabular-nums">{pg} {t.guest}</span>}
+            <span className="block font-display text-lg font-bold text-ink-deep tabular-nums">${o.price.toFixed(2)}</span>
+            {pg && <span className="block text-[11px] font-medium text-stone tabular-nums">{pg} {t.guest}</span>}
           </button>
         );
       })}
     </div>
   );
 
+  const orderUrl = getOrderUrl();
   const orderBtn = (
     <a
-      href={CATERING_ORDER_URL}
-      target={HAS_ORDER_URL ? '_blank' : undefined}
-      rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
+      href={orderUrl ?? STORE.phoneHref}
+      target={orderUrl ? '_blank' : undefined}
+      rel={orderUrl ? 'noopener noreferrer' : undefined}
       data-dd-action-name={`catering_order:${name}:${chosen?.id ?? 'na'}`}
-      className="inline-flex w-full items-center justify-center gap-2 h-11 rounded-xl bg-ember hover:bg-ember-hover text-white text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+      className="inline-flex w-full items-center justify-center gap-2 h-11 rounded-xl bg-ember hover:bg-block-gold text-on-orange hover:text-on-gold text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-deep"
     >
-      {HAS_ORDER_URL ? `${t.order}${chosen ? ` · ${chosen.label} $${chosen.price.toFixed(2)}` : ''}` : 'Call to order'}
+      {orderUrl
+        ? `${t.order}${chosen ? ` · ${chosen.label} $${chosen.price.toFixed(2)}` : ''}`
+        : (lang === 'es' ? 'Llamar para ordenar' : 'Call to order')}
     </a>
   );
 
   return (
     <>
-      <article className="h-full flex flex-col rounded-2xl border border-panel-border bg-panel p-5">
-        <h4 className="font-display text-xl font-semibold leading-tight text-cream">{name}</h4>
-        <p className="mt-1.5 text-sm text-stone line-clamp-2">{desc || t.fallback}</p>
+      <article className="ds-card border-t-4 border-t-block-gold h-full flex flex-col p-5">
+        <div className="flex items-start justify-between gap-2 mb-1">
+          <h4 className="type-h4 text-ink-deep">{name}</h4>
+          <span className="ds-badge shrink-0">Tray</span>
+        </div>
+        <p className="mt-1 type-small text-stone line-clamp-2">{desc || t.fallback}</p>
         <div className="mt-4">{optionGrid('card')}</div>
         <div className="mt-4 space-y-2 mt-auto pt-4">
           {orderBtn}
           <button
             type="button"
             onClick={() => { setMounted(true); setOpenTick((n) => n + 1); }}
-            className="w-full min-h-[44px] text-xs font-semibold text-gold hover:text-gold-bright cursor-pointer"
+            className="w-full min-h-[44px] text-xs font-bold text-gold hover:text-ink-deep cursor-pointer transition-colors"
           >
             {t.details}
           </button>
@@ -134,7 +140,7 @@ export default function CateringItemCard({
         <dialog
           ref={ref}
           onClick={(e) => { if (e.target === ref.current) ref.current?.close(); }}
-          className="m-auto w-[min(100vw-1.5rem,32rem)] p-0 rounded-3xl bg-panel text-cream border border-panel-border shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+          className="surface-milk m-auto w-[min(100vw-1.5rem,32rem)] p-0 rounded-3xl bg-panel text-cream border border-panel-border shadow-2xl backdrop:bg-ink-deep/70 backdrop:backdrop-blur-sm"
         >
           <div className="relative p-6 sm:p-8">
             <button type="button" onClick={() => ref.current?.close()} aria-label={t.close} className="absolute top-4 right-4 w-10 h-10 grid place-items-center rounded-full border border-panel-border text-stone hover:text-cream cursor-pointer">

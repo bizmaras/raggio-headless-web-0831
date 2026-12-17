@@ -7,7 +7,17 @@
 
 import { TOAST_ORDER_URL } from './toast';
 
-export const HAS_ORDER_URL = TOAST_ORDER_URL.length > 0;
+export const IS_LAUNCHED = process.env.NEXT_PUBLIC_IS_LAUNCHED === 'true';
+
+/**
+ * Returns the Toast ordering URL when NEXT_PUBLIC_TOAST_ORDER_URL is configured;
+ * otherwise returns null so UI buttons fall back to STORE.phoneHref ("Call to order").
+ */
+export function getOrderUrl(): string | null {
+  return TOAST_ORDER_URL.length > 0 ? TOAST_ORDER_URL : null;
+}
+
+export const HAS_ORDER_URL = getOrderUrl() !== null;
 
 export const STORE = {
   phoneDisplay: '(302) 775-7777',
@@ -37,7 +47,7 @@ export const SOCIAL = {
   facebook: 'https://www.facebook.com/sovranokitchen',
 } as const;
 
-export const ORDER_URL = HAS_ORDER_URL ? TOAST_ORDER_URL : STORE.phoneHref;
+export const ORDER_URL = getOrderUrl() ?? '';
 
 export const ORDER_LINKS = {
   root: ORDER_URL,

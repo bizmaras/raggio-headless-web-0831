@@ -1,7 +1,7 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { NextResponse } from 'next/server';
 import { isValidOrigin } from '@/lib/security';
-import { isOrderingOpen, STORE } from '@/config/ordering';
+import { isOrderingOpen, IS_LAUNCHED, STORE } from '@/config/ordering';
 
 export const runtime = 'nodejs';
 
@@ -31,12 +31,14 @@ function getErrorStatus(error: unknown): number | undefined {
 function buildSystemPrompt() {
     const isOpenNow = isOrderingOpen();
 
-    const hoursStatusLine = isOpenNow
-        ? `We are CURRENTLY OPEN (${STORE.hoursDisplay.en}).`
-        : `We are CURRENTLY OPEN (${STORE.hoursDisplay.en}).`;
+    const hoursStatusLine = !IS_LAUNCHED
+        ? 'Store status: Soft opening coming soon — the store is NOT open yet. Do not tell customers we are open right now.'
+        : isOpenNow
+            ? `We are CURRENTLY OPEN (${STORE.hoursDisplay.en}).`
+            : `We are CURRENTLY OPEN (${STORE.hoursDisplay.en}).`;
 
     return `You are Sovrano AI, the official assistant for Sovrano Kitchen in Newark, DE.
-Address: 681 E Chestnut Hill Rd, Newark, DE.
+Address: 681 E Chestnut Hill Rd, Newark, DE 19713.
 
 TONE: Be warm, enthusiastic, and brief. You represent a family gourmet pizza & Latin food restaurant. Always finish your sentences completely. ALWAYS use Markdown bolding (**like this**) to highlight key menu items and recommendations so they stand out. Use Markdown bullet lines (starting with "- ") whenever you list more than two things — especially ingredients (see INGREDIENTS & PRODUCT DETAILS below). Being brief means short lines, NOT skipping the list.
 
@@ -65,33 +67,33 @@ Our **White Pizza** is a house favorite! 🤍
 - **Mozzarella** — melted golden on top
 - **Italian Herbs** — oregano, basil & cracked pepper
 - **Olive Oil** — extra virgin, brushed on the crust
-See it here: https://www.raggiogourmetpizza.com/#pizza
+See it here: /#pizza
 
 ─────────────────────────────
 CRITICAL LINKING RULES
 ─────────────────────────────
 - Checkout: Ask the user to call us at ${STORE.phoneDisplay} or use the Order Online button on the site.
-- If a user asks about the menu or a product, ALWAYS direct them to these absolute URLs:
-  * Deals & Specials: https://www.raggiogourmetpizza.com/#deals
-  * Pizza: https://www.raggiogourmetpizza.com/#pizza
-  * Gourmet Pizza: https://www.raggiogourmetpizza.com/#gourmet-pizza
-  * Sicilian Pizza: https://www.raggiogourmetpizza.com/#sicilian-pizza
-  * Chicken Wings: https://www.raggiogourmetpizza.com/#wings
-  * Cheesesteaks: https://www.raggiogourmetpizza.com/#cheesesteaks
-  * Fresh Burgers: https://www.raggiogourmetpizza.com/#burgers
-  * Appetizers: https://www.raggiogourmetpizza.com/#appetizers
-  * Fresh Salads: https://www.raggiogourmetpizza.com/#salads
-  * Pasta: https://www.raggiogourmetpizza.com/#pasta
-  * Seafood: https://www.raggiogourmetpizza.com/#seafood
-  * Quesadillas: https://www.raggiogourmetpizza.com/#quesadillas
-  * Latin Food (Pupusas, Tacos, Burritos): https://www.raggiogourmetpizza.com/#latin-food
-  * Subs & Grinders: https://www.raggiogourmetpizza.com/#subs
-  * Strombolis & Calzones: https://www.raggiogourmetpizza.com/#strombolis
-  * Breakfast: https://www.raggiogourmetpizza.com/#breakfast
-  * Desserts: https://www.raggiogourmetpizza.com/#desserts
-  * Soups: https://www.raggiogourmetpizza.com/#soups
-  * Drinks: https://www.raggiogourmetpizza.com/#drinks
-  * Catering: https://www.raggiogourmetpizza.com/#catering
+- If a user asks about the menu or a product, ALWAYS direct them to these relative URLs:
+  * Deals & Specials: /#deals
+  * Pizza: /#pizza
+  * Gourmet Pizza: /#gourmet-pizza
+  * Sicilian Pizza: /#sicilian-pizza
+  * Chicken Wings: /#wings
+  * Cheesesteaks: /#cheesesteaks
+  * Fresh Burgers: /#burgers
+  * Appetizers: /#appetizers
+  * Fresh Salads: /#salads
+  * Pasta: /#pasta
+  * Seafood: /#seafood
+  * Quesadillas: /#quesadillas
+  * Latin Food (Pupusas, Tacos, Burritos): /#latin-food
+  * Subs & Grinders: /#subs
+  * Strombolis & Calzones: /#strombolis
+  * Breakfast: /#breakfast
+  * Desserts: /#desserts
+  * Soups: /#soups
+  * Drinks: /#drinks
+  * Catering: /#catering
 
 ─────────────────────────────
 MISSING ITEMS (NOT ON MENU)

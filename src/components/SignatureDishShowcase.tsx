@@ -1,233 +1,227 @@
 'use client';
 
-/**
- * SignatureDishShowcase v2 — "Anatomy of a Sovrano Pie" (Stage 2)
- *
- * Drop-in: same default export, same props ({ dict, lang }). Uses dict.showcase only for
- * badge / title / subtitle; RECIPES AND PRICES NO LONGER COME FROM THE DICTIONARY.
- *
- * Why: the v1 dictionary copy contradicted the checkout the customer lands on.
- *   Meat Lover  v1: sausage, MEATBALLS, bacon, pepperoni, "mozzarella & PROVOLONE"
- *               FoodTec: Pizza Sauce, Grande Mozzarella, Ham, Bacon, Pepperoni, Sausage
- *   Buffalo     v1: "RANCH swirl", "mozzarella & CHEDDAR"
- *               FoodTec: Buffalo Sauce, BLUE CHEESE dressing, Grande Mozzarella, Grilled Chicken
- *   Pepperoni   v1: "Fior di Latte", "San Marzano D.O.P.", "48-hour" — none evidenced;
- *               FoodTec/PDF say "Grande Mozzarella"; Fior di latte is a different cheese.
- *
- * Layers use the claim ledger: an unverified layer (48 h dough, San Marzano) renders
- * only in preview (NEXT_PUBLIC_SHOW_UNVERIFIED_CLAIMS=true), with a dashed rule.
- */
-
-import { useId, useState } from 'react';
+import { useId, useRef } from 'react';
 import Image from 'next/image';
-import { CLAIMS, SHOW_UNVERIFIED, type ClaimId } from '@/data/craftClaims';
-import { CHEESE_LADDER, GOURMET_LADDER, formatUSD } from '@/data/pizzaPricing';
-import { foodtecUrl } from '@/data/foodtecCatalog';
-import { HAS_ORDER_URL } from '@/config/ordering';
+import Link from 'next/link';
 
 type Lang = 'en' | 'es';
-type DishKey = 'pepperoni' | 'meatlover' | 'buffalo';
 
-interface Layer {
-  n: number;
-  /** hotspot position on the 1:1 pizza image, % */
-  at: { x: number; y: number };
-  title: { en: string; es: string };
-  body: { en: string; es: string };
-  claim?: ClaimId; // if set, layer obeys the ledger
-}
-
-interface Dish {
-  key: DishKey;
-  name: { en: string; es: string };
+interface ShowcaseDish {
+  id: string;
+  categorySlug: string;
+  slug: string;
   image: string;
   price: number;
-  priceNote: { en: string; es: string };
-  foodtecItem: string;
-  layers: Layer[];
+  name: { en: string; es: string };
+  category: { en: string; es: string };
+  description: { en: string; es: string };
 }
 
-const crust = (claim: ClaimId = 'brick-oven'): Layer => ({
-  n: 1,
-  at: { x: 14, y: 50 },
-  title: { en: CLAIMS[claim].chip.en, es: CLAIMS[claim].chip.es },
-  body: CLAIMS[claim].story,
-  claim,
-});
-const cheese: Layer = {
-  n: 3,
-  at: { x: 46, y: 55 },
-  title: CLAIMS['grande-mozzarella'].chip,
-  body: CLAIMS['grande-mozzarella'].story,
-  claim: 'grande-mozzarella',
-};
-
-const DISHES: Dish[] = [
+const DISHES: ShowcaseDish[] = [
   {
-    key: 'pepperoni',
-    name: { en: 'Pepperoni', es: 'Pepperoni' },
-    image: '/images/pizza-pepperoni-clean.png',
-    price: CHEESE_LADDER.lrg + 1, // PDF: "Each topping 1.00" on the plain cheese pie
-    priceNote: { en: 'Large 16" cheese + 1 topping', es: 'Grande 16" de queso + 1 ingrediente' },
-    foodtecItem: 'Pizza › Cheese › add Pepperoni',
-    layers: [
-      crust(),
-      { n: 2, at: { x: 72, y: 62 }, title: { en: 'House pizza sauce', es: 'Salsa de pizza de la casa' }, body: { en: 'Our red pizza sauce, spread edge to edge.', es: 'Nuestra salsa roja, de borde a borde.' } },
-      cheese,
-      { n: 4, at: { x: 62, y: 40 }, title: { en: 'Pepperoni', es: 'Pepperoni' }, body: { en: 'Added as a topping on our Large cheese pie.', es: 'Agregado como ingrediente a nuestra grande de queso.' } },
-    ],
+    id: 'plain-cheese',
+    categorySlug: 'pizza',
+    slug: 'plain-cheese-pizza',
+    image: '/images/dishes/pizza-plain-cheese-pizza-luxury-8k.png',
+    price: 15.99,
+    name: { en: 'Plain Cheese Pizza', es: 'Pizza de Queso Clásica' },
+    category: { en: 'Pizza', es: 'Pizza' },
+    description: {
+      en: 'Classic hand-stretched crust with house pizza sauce and 100% Grande Mozzarella.',
+      es: 'Masa artesanal estirada a mano con salsa de la casa y 100% Grande Mozzarella.',
+    },
   },
   {
-    key: 'meatlover',
-    name: { en: 'Meat Lover', es: 'Amante de la Carne' },
-    image: '/images/pizza-meatlover-clean.png',
-    price: GOURMET_LADDER.lrg,
-    priceNote: { en: 'Large 16"', es: 'Grande 16"' },
-    foodtecItem: 'Pizza › Meat Lover',
-    layers: [
-      crust(),
-      { n: 2, at: { x: 72, y: 62 }, title: { en: 'Pizza sauce', es: 'Salsa de pizza' }, body: { en: 'Red sauce base to carry four meats.', es: 'Base de salsa roja para cuatro carnes.' } },
-      cheese,
-      { n: 4, at: { x: 62, y: 40 }, title: { en: 'Ham · Bacon · Pepperoni · Sausage', es: 'Jamón · Tocino · Pepperoni · Salchicha' }, body: { en: 'Exactly the four meats on the checkout recipe.', es: 'Las cuatro carnes exactas de la receta.' } },
-    ],
+    id: 'tacos',
+    categorySlug: 'latin-food',
+    slug: 'tacos',
+    image: '/images/dishes/latin-tacos-luxury-8k.png',
+    price: 13.99,
+    name: { en: 'Tacos', es: 'Tacos' },
+    category: { en: 'Latin Food', es: 'Comida Latina' },
+    description: {
+      en: 'Warm tortillas filled to order with savory seasoned meats, cilantro, and lime.',
+      es: 'Tortillas calientes rellenas al momento con carnes sazonadas, cilantro y limón.',
+    },
   },
   {
-    key: 'buffalo',
-    name: { en: 'Buffalo Chicken', es: 'Pollo Búfalo' },
-    image: '/images/pizza-buffalo-clean.png',
-    price: GOURMET_LADDER.lrg,
-    priceNote: { en: 'Large 16"', es: 'Grande 16"' },
-    foodtecItem: 'Pizza › Buffalo Chicken',
-    layers: [
-      crust(),
-      { n: 2, at: { x: 72, y: 62 }, title: { en: 'Buffalo sauce + blue cheese', es: 'Salsa búfalo + queso azul' }, body: { en: 'Buffalo sauce base finished with blue cheese dressing.', es: 'Base de salsa búfalo con aderezo de queso azul.' } },
-      cheese,
-      { n: 4, at: { x: 62, y: 40 }, title: { en: 'Grilled chicken', es: 'Pollo a la parrilla' }, body: { en: 'Grilled chicken over the Grande.', es: 'Pollo a la parrilla sobre la Grande.' } },
-    ],
+    id: 'buffalo-chicken',
+    categorySlug: 'gourmet-pizza',
+    slug: 'buffalo-chicken-pizza',
+    image: '/images/dishes/pizza-buffalo-chicken-pizza-luxury-8k.png',
+    price: 20.99,
+    name: { en: 'Buffalo Chicken Pizza', es: 'Pizza de Pollo Búfalo' },
+    category: { en: 'Gourmet Pizza', es: 'Pizza Gourmet' },
+    description: {
+      en: 'Grilled chicken, spicy buffalo sauce, blue cheese dressing, and melted Grande Mozzarella.',
+      es: 'Pollo a la parrilla, salsa búfalo picante, aderezo de queso azul y Grande Mozzarella.',
+    },
+  },
+  {
+    id: 'pupusas',
+    categorySlug: 'latin-food',
+    slug: 'pupusas',
+    image: '/images/dishes/latin-pupusas-luxury-8k.png',
+    price: 14.99,
+    name: { en: 'Pupusas', es: 'Pupusas' },
+    category: { en: 'Latin Food', es: 'Comida Latina' },
+    description: {
+      en: 'Handmade thick corn tortillas griddled golden, served with curtido and salsa roja.',
+      es: 'Tortillas gruesas de maíz hechas a mano, servidas con curtido y salsa roja.',
+    },
+  },
+  {
+    id: 'sicilian-meat-lover',
+    categorySlug: 'sicilian-pizza',
+    slug: 'sicilian-meat-lover',
+    image: '/images/dishes/sicilian-sicilian-meat-lover-luxury-8k.png',
+    price: 23.99,
+    name: { en: 'Sicilian Meat Lover', es: 'Siciliana Amante de la Carne' },
+    category: { en: 'Sicilian Pizza', es: 'Pizza Siciliana' },
+    description: {
+      en: 'Thick pan-baked Sicilian square loaded with pepperoni, sausage, ham, and bacon.',
+      es: 'Masa cuadrada siciliana horneada en bandeja con pepperoni, salchicha, jamón y tocino.',
+    },
+  },
+  {
+    id: 'empanadas',
+    categorySlug: 'latin-food',
+    slug: 'empanadas',
+    image: '/images/dishes/latin-empanadas-luxury-8k.png',
+    price: 11.99,
+    name: { en: 'Empanadas', es: 'Empanadas' },
+    category: { en: 'Latin Food', es: 'Comida Latina' },
+    description: {
+      en: 'Crisp golden turnovers stuffed with savory seasoned fillings, fried fresh to order.',
+      es: 'Empanadas doradas y crujientes rellenas al momento, fritas frescas para ti.',
+    },
+  },
+  {
+    id: 'meat-lovers-stromboli',
+    categorySlug: 'strombolis-and-calzones',
+    slug: 'meat-lovers-stromboli',
+    image: '/images/dishes/stromboli-meat-lovers-stromboli-luxury-8k.png',
+    price: 15.99,
+    name: { en: 'Meat Lovers Stromboli', es: 'Stromboli Amante de la Carne' },
+    category: { en: 'Strombolis & Calzones', es: 'Strombolis y Calzones' },
+    description: {
+      en: 'Golden baked dough rolled with four savory meats, mozzarella, and marinara on the side.',
+      es: 'Masa horneada dorada rellena con cuatro carnes, mozzarella y salsa marinara aparte.',
+    },
+  },
+  {
+    id: 'burritos',
+    categorySlug: 'latin-food',
+    slug: 'burritos',
+    image: '/images/dishes/latin-burritos-luxury-8k.png',
+    price: 11.99,
+    name: { en: 'Burritos', es: 'Burritos' },
+    category: { en: 'Latin Food', es: 'Comida Latina' },
+    description: {
+      en: 'Generous flour tortilla wrapped warm with rice, beans, cheese, and your choice of filling.',
+      es: 'Tortilla grande de harina rellena con arroz, frijoles, queso y tu relleno favorito.',
+    },
   },
 ];
-
-// Preview-only layer: dough fermentation (renders only if the ledger allows it)
-const FERMENT: Layer = { n: 5, at: { x: 30, y: 68 }, title: CLAIMS['cold-ferment-48h'].chip, body: CLAIMS['cold-ferment-48h'].story, claim: 'cold-ferment-48h' };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default function SignatureDishShowcase({ dict, lang = 'en' }: { dict?: any; lang?: string }) {
   const L: Lang = lang === 'es' ? 'es' : 'en';
   const t = dict?.showcase || {};
-  const [dishIdx, setDishIdx] = useState(0);
-  const [spot, setSpot] = useState(1);
-  const uid = useId();
-  const dish = DISHES[dishIdx];
+  const headingId = useId();
+  const trackRef = useRef<HTMLDivElement>(null);
 
-  const layers = [...dish.layers, ...(SHOW_UNVERIFIED ? [FERMENT] : [])].filter(
-    (l) => !l.claim || CLAIMS[l.claim].status === 'verified' || SHOW_UNVERIFIED
-  );
-  const activeLayer = layers.find((l) => l.n === spot) ?? layers[0];
-
-  const onTabKey = (e: React.KeyboardEvent) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    e.preventDefault();
-    const next = (dishIdx + (e.key === 'ArrowRight' ? 1 : -1) + DISHES.length) % DISHES.length;
-    setDishIdx(next);
-    setSpot(1);
-    document.getElementById(`${uid}-tab-${next}`)?.focus();
+  const scrollTrack = (dir: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const step = Math.max(el.clientWidth * 0.78, 280);
+    el.scrollBy({ left: dir * step, behavior: reduced ? 'auto' : 'smooth' });
   };
 
   return (
-    <section className="max-w-6xl mx-auto px-6 py-16" aria-labelledby={`${uid}-h`}>
-      <header className="max-w-2xl">
-        <p className="text-[11px] font-semibold tracking-[0.2em] text-gold">{(t.badge || 'Signature pies').toUpperCase()}</p>
-        <h2 id={`${uid}-h`} className="mt-2 font-display text-3xl md:text-5xl font-semibold leading-[1.05] text-cream">
-          {L === 'es' ? 'Anatomía de una pizza Sovrano' : 'Anatomy of a Sovrano pie'}
-        </h2>
-        <p className="mt-3 text-sm md:text-base text-stone leading-relaxed">
-          {L === 'es'
-            ? 'Toque cada número. Todo lo que ve aquí es exactamente lo que encontrará al pagar.'
-            : 'Tap each number. Everything here is exactly what you’ll find at checkout.'}
-        </p>
-      </header>
+    <section className="w-full bg-parchment border-y border-hairline py-14 sm:py-16" aria-labelledby={headingId}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-8">
+          <div className="ds-section-heading max-w-2xl">
+            <span className="ds-badge ds-badge-gold w-fit">
+              {t.slider_badge || (L === 'es' ? 'PIZZERÍA Y COCINA LATINA' : 'PIZZERIA & LATIN KITCHEN')}
+            </span>
+            <h2 id={headingId} className="type-h2 text-cocoa">
+              {t.slider_title || (L === 'es' ? '8 Favoritos de la Cocina' : '8 Kitchen Favorites')}
+            </h2>
+            <p className="type-body text-stone">
+              {t.slider_subtitle ||
+                (L === 'es'
+                  ? 'Desliza por nuestras pizzas a la piedra, sicilianas y clásicos latinos hechos en casa. Toca cualquier plato para ver detalles.'
+                  : 'Swipe or scroll through stone-baked pizzas, Sicilian pies, and house-made Latin classics. Tap any dish for full details.')}
+            </p>
+          </div>
 
-      <div role="tablist" aria-label={L === 'es' ? 'Pizzas' : 'Pizzas'} onKeyDown={onTabKey} className="mt-8 flex gap-1 border-b border-panel-border">
-        {DISHES.map((d, i) => (
-          <button
-            key={d.key}
-            id={`${uid}-tab-${i}`}
-            role="tab"
-            aria-selected={i === dishIdx}
-            aria-controls={`${uid}-panel`}
-            tabIndex={i === dishIdx ? 0 : -1}
-            onClick={() => { setDishIdx(i); setSpot(1); }}
-            className={`-mb-px px-4 h-11 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
-              i === dishIdx ? 'border-gold text-cream' : 'border-transparent text-stone hover:text-cream'
-            }`}
-          >
-            {d.name[L]}
-          </button>
-        ))}
-      </div>
-
-      <div id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${dishIdx}`} className="mt-8 grid md:grid-cols-[1.1fr_1fr] gap-10 items-center">
-        <div className="relative aspect-square max-w-[520px] w-full mx-auto">
-          <div aria-hidden="true" className="absolute inset-[8%] rounded-full bg-[radial-gradient(closest-side,rgba(201,161,92,.22),transparent)]" />
-          <Image src={dish.image} alt={`${dish.name[L]} pizza — Sovrano Kitchen`} fill sizes="(min-width:768px) 520px, 90vw" className="object-contain drop-shadow-[0_24px_40px_rgba(0,0,0,.55)]" />
-          {layers.map((l) => (
+          <div className="flex items-center gap-2 shrink-0">
             <button
-              key={l.n}
               type="button"
-              onClick={() => setSpot(l.n)}
-              aria-pressed={activeLayer?.n === l.n}
-              aria-label={`${l.n}. ${l.title[L]}`}
-              style={{ left: `${l.at.x}%`, top: `${l.at.y}%` }}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full grid place-items-center text-sm font-bold border-2 transition-transform cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${
-                activeLayer?.n === l.n ? 'bg-gold text-ink border-gold scale-110' : 'bg-ink/80 text-cream border-cream/70 backdrop-blur-sm'
-              }`}
+              onClick={() => scrollTrack(-1)}
+              aria-label={t.prev || (L === 'es' ? 'Platos anteriores' : 'Previous dishes')}
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-panel border border-hairline text-cocoa hover:border-gold hover:text-ink-deep transition-colors cursor-pointer"
             >
-              {l.n}
+              <svg aria-hidden="true" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
             </button>
-          ))}
+            <button
+              type="button"
+              onClick={() => scrollTrack(1)}
+              aria-label={t.next || (L === 'es' ? 'Siguientes platos' : 'Next dishes')}
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-panel border border-hairline text-cocoa hover:border-gold hover:text-ink-deep transition-colors cursor-pointer"
+            >
+              <svg aria-hidden="true" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
         </div>
 
-        <div>
-          <ol className="space-y-4">
-            {layers.map((l) => {
-              const on = activeLayer?.n === l.n;
-              const dashed = l.claim && CLAIMS[l.claim].status === 'owner-confirm';
-              return (
-                <li key={l.n}>
-                  <button
-                    type="button"
-                    onClick={() => setSpot(l.n)}
-                    className={`w-full text-left pl-4 border-l-2 ${dashed ? 'border-dashed' : ''} ${on ? 'border-gold' : 'border-panel-border'} cursor-pointer`}
-                  >
-                    <span className="flex items-baseline gap-2">
-                      <span className="font-display text-gold tabular-nums">{String(l.n).padStart(2, '0')}</span>
-                      <span className={`font-semibold ${on ? 'text-cream' : 'text-cream/75'}`}>{l.title[L]}</span>
-                    </span>
-                    {on && <span className="block mt-1 text-sm leading-relaxed text-stone">{l.body[L]}</span>}
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-
-          <div className="mt-8 pt-6 border-t border-panel-border flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="font-display text-3xl font-semibold text-gold tabular-nums">{formatUSD(dish.price)}</p>
-              <p className="text-xs text-stone">{dish.priceNote[L]}</p>
-            </div>
-            <a
-              href={foodtecUrl('pizza')}
-              target={HAS_ORDER_URL ? '_blank' : undefined}
-              rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
-              data-dd-action-name={`showcase_order:${dish.key}`}
-              className="inline-flex items-center gap-2 h-12 px-5 rounded-xl bg-ember hover:bg-ember-hover text-white font-bold transition-colors"
+        <div
+          ref={trackRef}
+          className="flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"
+        >
+          {DISHES.map((dish) => (
+            <Link
+              key={dish.id}
+              href={`/${L}/menu/${dish.categorySlug}/${dish.slug}`}
+              className="ds-card snap-start shrink-0 basis-[82%] sm:basis-[46%] lg:basis-[31%] xl:basis-[24%] overflow-hidden flex flex-col group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cocoa"
             >
-              {HAS_ORDER_URL ? (t.order_pizza || (L === 'es' ? 'Ordenar esta pizza' : 'Order this pizza')) : 'Call to order'}
-            </a>
-          </div>
-          <p className="mt-2 text-[11px] text-stone">
-            {L === 'es' ? 'Pedir Online' : 'Order Online'}: <span className="text-cream/85">{dish.foodtecItem}</span>
-          </p>
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-parchment">
+                <Image
+                  src={dish.image}
+                  alt={`${dish.name[L]} — Sovrano Kitchen, Newark DE`}
+                  fill
+                  loading="lazy"
+                  sizes="(max-width: 640px) 82vw, (max-width: 1024px) 46vw, 25vw"
+                  className="object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              </div>
+              <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="ds-badge text-[11px]">{dish.category[L]}</span>
+                    <span className="type-h4 text-cocoa tabular-nums">${dish.price.toFixed(2)}</span>
+                  </div>
+                  <h3 className="type-h4 text-cocoa mt-2.5 group-hover:text-gold transition-colors">
+                    {dish.name[L]}
+                  </h3>
+                  <p className="type-small text-stone mt-1 line-clamp-2">
+                    {dish.description[L]}
+                  </p>
+                </div>
+                <span className="type-small font-bold text-gold inline-flex items-center gap-1">
+                  {t.view_details || (L === 'es' ? 'Ver plato' : 'View dish')}
+                  <span aria-hidden="true">→</span>
+                </span>
+              </div>
+            </Link>
+          ))}
         </div>
       </div>
     </section>

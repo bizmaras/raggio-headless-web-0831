@@ -28,11 +28,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { SizeVariant } from '@/data/sizePricing';
-import { resolveCatalogEntry, foodtecUrl, FOODTEC_CATEGORY } from '@/data/foodtecCatalog';
+import { resolveCatalogEntry, FOODTEC_CATEGORY } from '@/data/foodtecCatalog';
 import { claimsFor, type CraftClaim } from '@/data/craftClaims';
 import { imageMeta, isBlocked } from '@/data/dishImages';
 import { optimizeContentfulImage } from '@/lib/contentful';
-import { HAS_ORDER_URL, ORDER_LINKS, STORE } from '@/config/ordering';
+import { getOrderUrl, STORE } from '@/config/ordering';
 import { useMenuViewMode } from '@/hooks/useMenuViewMode';
 import SizeSelector from './menu/SizeSelector';
 import DishPlate from './menu/DishPlate';
@@ -146,8 +146,7 @@ export default function MenuItemCard(props: MenuItemCardProps) {
   const active = sizes ? sizes[sizeIdx] ?? sizes[0] : null;
   const unitPrice = active ? active.price : entry.price ?? toNumber(props.price ?? props.item?.price);
 
-  const orderUrl =
-    props.orderUrl || props.item?.orderUrl || (category ? foodtecUrl(entry.foodtecCategory) : ORDER_LINKS.root);
+  const orderUrl = getOrderUrl();
   const checkoutPath = entry.foodtecItem
     ? `${FOODTEC_CATEGORY[entry.foodtecCategory]} › ${entry.foodtecItem}`
     : FOODTEC_CATEGORY[entry.foodtecCategory];
@@ -185,25 +184,27 @@ export default function MenuItemCard(props: MenuItemCardProps) {
   const orderLabel = `${t.order}${active ? ` · ${active.label}` : ''} ${money(unitPrice)}`;
   const orderAnalytics = { 'data-dd-action-name': `order_click:${slug || name}:${active?.id ?? 'one'}` };
 
-  const orderButton = (compact: boolean) => (
-    <a
-      href={orderUrl}
-      target={HAS_ORDER_URL ? '_blank' : undefined}
-      rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
-      {...orderAnalytics}
-      aria-label={HAS_ORDER_URL ? `${orderLabel} — ${name} (${t.onCheckout}: ${checkoutPath})` : `Call to order — ${name}`}
-      className={
-        compact
-          ? 'shrink-0 inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-3 rounded-lg bg-ember hover:bg-ember-hover text-white text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold'
-          : 'inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-ember hover:bg-ember-hover text-white text-sm font-bold tracking-wide transition-colors shadow-[0_6px_18px_-6px_rgba(184,69,43,.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold'
-      }
-    >
-      <span>{HAS_ORDER_URL ? (compact ? t.order : orderLabel) : 'Call to order'}</span>
-      <svg aria-hidden="true" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M7 17 17 7M9 7h8v8" />
-      </svg>
-    </a>
-  );
+  const orderButton = (compact: boolean) => {
+    const cls = compact
+      ? 'shrink-0 inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-3 rounded-lg bg-ember hover:bg-block-gold text-on-orange hover:text-on-gold text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-deep'
+      : 'inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-ember hover:bg-block-gold text-on-orange hover:text-on-gold text-sm font-bold tracking-wide transition-colors shadow-[0_6px_18px_-6px_rgba(242,102,34,.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-deep';
+
+    return (
+      <a
+        href={orderUrl ?? STORE.phoneHref}
+        target={orderUrl ? '_blank' : undefined}
+        rel={orderUrl ? 'noopener noreferrer' : undefined}
+        {...orderAnalytics}
+        aria-label={orderUrl ? `${orderLabel} — ${name} (${t.onCheckout}: ${checkoutPath})` : `Call to order — ${name}`}
+        className={cls}
+      >
+        <span>{orderUrl ? (compact ? t.order : orderLabel) : (lang === 'es' ? 'Llamar' : 'Call to order')}</span>
+        <svg aria-hidden="true" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M7 17 17 7M9 7h8v8" />
+        </svg>
+      </a>
+    );
+  };
 
   const claimChips = (list: CraftClaim[], max: number) =>
     list.length ? (
@@ -347,7 +348,7 @@ export default function MenuItemCard(props: MenuItemCardProps) {
         ref={dialogRef}
         aria-labelledby={`dlg-${slug || name}`}
         onClick={(e) => { if (e.target === dialogRef.current) close(); }}
-        className="m-auto w-[min(100vw-1.5rem,56rem)] max-h-[90dvh] p-0 rounded-3xl bg-panel text-cream border border-panel-border shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm overflow-hidden"
+        className="m-auto w-[min(100vw-1.5rem,56rem)] max-h-[90dvh] p-0 rounded-3xl bg-panel text-cream border border-panel-border shadow-2xl backdrop:bg-ink-deep/70 backdrop:backdrop-blur-sm overflow-hidden"
       >
         <div className="grid md:grid-cols-2 max-h-[90dvh]">
           <div className="relative aspect-[4/3] md:aspect-auto md:min-h-full bg-ink-2">

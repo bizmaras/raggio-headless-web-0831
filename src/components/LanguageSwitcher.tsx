@@ -24,15 +24,15 @@ export default function LanguageSwitcher({ currentLang }: LanguageSwitcherProps)
   };
 
   return (
-    <div className="inline-flex items-center p-1 rounded-xl bg-[#14181d] border border-panel-border text-xs font-bold text-stone shadow-inner">
+    <div className="inline-flex items-center p-0.5 sm:p-1 rounded-xl bg-parchment border border-hairline text-xs font-bold text-cocoa shadow-inner">
       <button
         type="button"
         onClick={() => handleSwitch('en')}
         aria-label="Switch to English"
-        className={`inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-2.5 rounded-lg transition-all cursor-pointer ${
+        className={`inline-flex items-center justify-center min-h-[44px] min-w-[38px] sm:min-w-[44px] px-2 sm:px-2.5 rounded-lg transition-all cursor-pointer ${
           currentLang === 'en'
-            ? 'bg-gold text-ink font-extrabold shadow-sm'
-            : 'text-stone hover:text-cream hover:bg-panel'
+            ? 'bg-block-olive text-milk font-extrabold shadow-sm'
+            : 'text-cocoa hover:text-gold hover:bg-milk/70'
         }`}
       >
         EN
@@ -41,10 +41,10 @@ export default function LanguageSwitcher({ currentLang }: LanguageSwitcherProps)
         type="button"
         onClick={() => handleSwitch('es')}
         aria-label="Cambiar a Español"
-        className={`inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-2.5 rounded-lg transition-all cursor-pointer ${
+        className={`inline-flex items-center justify-center min-h-[44px] min-w-[38px] sm:min-w-[44px] px-2 sm:px-2.5 rounded-lg transition-all cursor-pointer ${
           currentLang === 'es'
-            ? 'bg-gold text-ink font-extrabold shadow-sm'
-            : 'text-stone hover:text-cream hover:bg-panel'
+            ? 'bg-block-olive text-milk font-extrabold shadow-sm'
+            : 'text-cocoa hover:text-gold hover:bg-milk/70'
         }`}
       >
         ES

@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { MessageSquare, X, Send, Bot, ThumbsUp, ThumbsDown, ExternalLink } from 'lucide-react';
-import { ORDER_LINKS } from '@/config/ordering';
+import { getOrderUrl } from '@/config/ordering';
 
 interface Message {
     sender: 'user' | 'bot';
@@ -10,7 +10,7 @@ interface Message {
     feedback?: 'up' | 'down' | null;
 }
 
-const ORDER_URL = ORDER_LINKS.root;
+const ORDER_URL = getOrderUrl();
 const SESSION_KEY = 'sovrano_chat_history';
 
 const QUICK_REPLIES_EN = [
@@ -165,7 +165,7 @@ export default function AIChatBot() {
                         target={isInternal ? "_self" : "_blank"}
                         rel="noopener noreferrer"
                         onClick={(e) => isInternal ? handleLinkClick(e, url) : undefined}
-                        className="font-bold underline text-[#c9a15c] hover:text-white transition-colors cursor-pointer break-words"
+                        className="font-bold underline text-gold hover:text-ink-deep transition-colors cursor-pointer break-words"
                     >
                         {linkText}
                     </a>
@@ -183,7 +183,7 @@ export default function AIChatBot() {
                         target={isInternal ? "_self" : "_blank"}
                         rel="noopener noreferrer"
                         onClick={(e) => isInternal ? handleLinkClick(e, url) : undefined}
-                        className="font-bold underline text-[#c9a15c] hover:text-white transition-colors break-all cursor-pointer"
+                        className="font-bold underline text-gold hover:text-ink-deep transition-colors break-all cursor-pointer"
                     >
                         {url}
                     </a>
@@ -193,7 +193,7 @@ export default function AIChatBot() {
             // Kalın Yazı **Formatı** - sarı vurgu + biraz daha büyük punto
             if (part.startsWith('**') && part.endsWith('**')) {
                 return (
-                    <strong key={index} className="text-[#ffd54a] font-bold text-[1.08em]">
+                    <strong key={index} className="text-ink-deep font-bold text-[1.04em]">
                         {part.slice(2, -2)}
                     </strong>
                 );
@@ -210,7 +210,7 @@ export default function AIChatBot() {
                 <div className="fixed bottom-24 right-4 sm:bottom-6 sm:right-6 z-40">
                     <button
                         onClick={() => setIsOpen(true)}
-                        className="flex h-12 w-12 items-center justify-center rounded-full bg-[#14181d] border border-gold text-gold shadow-[0_0_15px_rgba(212,175,55,0.25)] transition-all duration-300 ease-in-out touch-manipulation hover:scale-105 active:scale-90 active:bg-gold/20 cursor-pointer"
+                        className="flex h-12 w-12 items-center justify-center rounded-full bg-ink border border-gold text-gold shadow-[0_0_15px_rgba(252,184,21,0.28)] transition-all duration-300 ease-in-out touch-manipulation hover:scale-105 active:scale-90 active:bg-gold/20 cursor-pointer"
                         aria-label="Open Chat"
                     >
                         <MessageSquare className="h-5 w-5 text-gold" />
@@ -219,29 +219,31 @@ export default function AIChatBot() {
             )}
 
             {isOpen && (
-                <div className="fixed inset-0 z-50 flex flex-col bg-[#1c2127] h-[100dvh] sm:h-[80vh] sm:bottom-6 sm:right-6 sm:inset-auto sm:max-h-[760px] sm:min-h-[520px] sm:w-[450px] md:w-[470px] sm:rounded-2xl sm:border sm:border-[#252b34] sm:shadow-2xl overflow-hidden animate-in fade-in sm:zoom-in-95 duration-200">
-                    <div className="flex items-center justify-between border-b border-[#252b34] bg-[#14181d] px-4 py-3.5 sm:px-5 sm:py-4 text-[#f8f6f0] shrink-0">
+                <div className="fixed inset-0 z-50 flex flex-col bg-ink h-[100dvh] sm:h-[80vh] sm:bottom-6 sm:right-6 sm:inset-auto sm:max-h-[760px] sm:min-h-[520px] sm:w-[450px] md:w-[470px] sm:rounded-2xl sm:border sm:border-panel-border sm:shadow-2xl overflow-hidden animate-in fade-in sm:zoom-in-95 duration-200">
+                    <div className="flex items-center justify-between border-b border-panel-border bg-panel px-4 py-3.5 sm:px-5 sm:py-4 text-cream shrink-0">
                         <div className="flex items-center gap-3">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[#c9a15c] bg-[#232932]">
-                                <Bot className="h-5 w-5 text-[#c9a15c]" />
+                            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-gold bg-ink">
+                                <Bot className="h-5 w-5 text-gold" />
                             </div>
                             <div>
-                                <p className="font-semibold text-base text-[#f8f6f0] leading-tight">Sovrano AI</p>
-                                <p className="text-xs text-[#9e9b93]">{isEs ? 'Asistente Gourmet' : 'Gourmet Assistant'}</p>
+                                <p className="font-semibold text-base text-cream leading-tight">Sovrano AI</p>
+                                <p className="text-xs text-stone">{isEs ? 'Asistente Gourmet' : 'Gourmet Assistant'}</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-2.5">
-                            <a
-                                href={ORDER_URL}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center gap-1.5 rounded-lg border border-[#c9a15c] px-3 py-1.5 text-xs font-semibold text-[#c9a15c] hover:bg-[#c9a15c] hover:text-[#14181d] transition-colors"
-                            >
-                                {isEs ? 'Ordenar' : 'Order Now'} <ExternalLink className="h-3 w-3" />
-                            </a>
+                            {ORDER_URL && (
+                                <a
+                                    href={ORDER_URL}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center gap-1.5 rounded-lg border border-gold px-3 py-1.5 text-xs font-semibold text-gold hover:bg-block-orange hover:text-on-orange hover:border-block-orange transition-colors"
+                                >
+                                    {isEs ? 'Ordenar' : 'Order Now'} <ExternalLink className="h-3 w-3" />
+                                </a>
+                            )}
                             <button
                                 onClick={() => setIsOpen(false)}
-                                className="p-1 text-[#9e9b93] hover:text-[#f8f6f0] transition-colors rounded-lg hover:bg-[#252b34]"
+                                className="p-1 text-stone hover:text-ink-deep transition-colors rounded-lg hover:bg-parchment cursor-pointer"
                                 aria-label={isEs ? 'Cerrar Chat' : 'Close Chat'}
                             >
                                 <X className="h-6 w-6" />
@@ -249,18 +251,18 @@ export default function AIChatBot() {
                         </div>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-5 space-y-4 [scrollbar-width:thin] [scrollbar-color:#38414e_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#38414e] [&::-webkit-scrollbar-thumb]:rounded-full">
+                    <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-5 space-y-4">
                         {messages.map((msg, idx) => (
                             <div key={idx} className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
                                 <div
-                                    className={`max-w-[92%] sm:max-w-[88%] rounded-2xl p-3.5 sm:p-4 text-[14.5px] sm:text-[15px] leading-relaxed break-words whitespace-pre-wrap ${msg.sender === 'user' ? 'bg-[#c9a15c] text-[#14181d] font-medium rounded-tr-sm' : 'bg-[#232932] text-[#f8f6f0] border border-[#38414e] rounded-tl-sm'}`}
+                                    className={`max-w-[92%] sm:max-w-[88%] rounded-2xl p-3.5 sm:p-4 text-[14.5px] sm:text-[15px] leading-relaxed break-words whitespace-pre-wrap ${msg.sender === 'user' ? 'bg-block-olive text-milk font-medium rounded-tr-sm' : 'bg-panel text-cocoa border border-hairline rounded-tl-sm shadow-sm'}`}
                                 >
                                     {formatMessage(msg.text)}
                                 </div>
                                 {msg.sender === 'bot' && idx !== 0 && (
                                     <div className="mt-1 flex items-center gap-1 px-1">
-                                        <button onClick={() => handleFeedback(idx, 'up')} className={`rounded p-1 transition-colors ${msg.feedback === 'up' ? 'text-[#c9a15c]' : 'text-[#5a6270] hover:text-[#9e9b93]'}`}><ThumbsUp className="h-3.5 w-3.5" /></button>
-                                        <button onClick={() => handleFeedback(idx, 'down')} className={`rounded p-1 transition-colors ${msg.feedback === 'down' ? 'text-[#c9a15c]' : 'text-[#5a6270] hover:text-[#9e9b93]'}`}><ThumbsDown className="h-3.5 w-3.5" /></button>
+                                        <button onClick={() => handleFeedback(idx, 'up')} className={`rounded p-1 transition-colors cursor-pointer ${msg.feedback === 'up' ? 'text-gold' : 'text-stone hover:text-ink-deep'}`}><ThumbsUp className="h-3.5 w-3.5" /></button>
+                                        <button onClick={() => handleFeedback(idx, 'down')} className={`rounded p-1 transition-colors cursor-pointer ${msg.feedback === 'down' ? 'text-gold' : 'text-stone hover:text-ink-deep'}`}><ThumbsDown className="h-3.5 w-3.5" /></button>
                                     </div>
                                 )}
                             </div>
@@ -271,7 +273,7 @@ export default function AIChatBot() {
                                     <button
                                         key={qr.label}
                                         onClick={() => handleQuickReply(qr.message)}
-                                        className="rounded-full border border-[#38414e] bg-[#232932] px-3 py-1.5 text-xs font-medium text-[#f8f6f0] hover:border-[#c9a15c] hover:text-[#c9a15c] transition-colors text-left"
+                                        className="rounded-full border border-hairline bg-panel px-3 py-1.5 text-xs font-semibold text-cocoa hover:border-ember hover:text-gold transition-colors text-left cursor-pointer"
                                     >
                                         {qr.label}
                                     </button>
@@ -280,17 +282,17 @@ export default function AIChatBot() {
                         )}
                         {loading && (
                             <div className="flex justify-start">
-                                <div className="flex items-center gap-1.5 rounded-2xl bg-[#232932] px-4 py-3 border border-[#38414e] rounded-tl-sm">
-                                    <span className="h-2 w-2 rounded-full bg-[#c9a15c] animate-bounce [animation-delay:-0.3s]" />
-                                    <span className="h-2 w-2 rounded-full bg-[#c9a15c] animate-bounce [animation-delay:-0.15s]" />
-                                    <span className="h-2 w-2 rounded-full bg-[#c9a15c] animate-bounce" />
+                                <div className="flex items-center gap-1.5 rounded-2xl bg-panel px-4 py-3 border border-hairline rounded-tl-sm">
+                                    <span className="h-2 w-2 rounded-full bg-ember animate-bounce [animation-delay:-0.3s]" />
+                                    <span className="h-2 w-2 rounded-full bg-ember animate-bounce [animation-delay:-0.15s]" />
+                                    <span className="h-2 w-2 rounded-full bg-ember animate-bounce" />
                                 </div>
                             </div>
                         )}
                         <div ref={chatEndRef} />
                     </div>
 
-                    <div className="border-t border-[#252b34] bg-[#14181d] p-3.5 sm:p-4 shrink-0 pb-safe">
+                    <div className="border-t border-hairline bg-parchment p-3.5 sm:p-4 shrink-0 pb-safe">
                         <form onSubmit={(e) => { e.preventDefault(); handleSend(); }} className="flex items-center gap-2.5">
                             <input
                                 ref={inputRef}
@@ -298,9 +300,9 @@ export default function AIChatBot() {
                                 value={input}
                                 onChange={(e) => setInput(e.target.value)}
                                 placeholder={isEs ? 'Pregunta sobre el menú, ofertas...' : 'Ask about menu, specials...'}
-                                className="flex-1 rounded-xl border border-[#38414e] bg-[#232932] px-4 py-3 text-base sm:text-[15px] text-[#f8f6f0] placeholder-[#9e9b93] focus:border-[#c9a15c] focus:outline-none transition-colors"
+                                className="flex-1 rounded-xl border border-hairline bg-panel px-4 py-3 text-base sm:text-[15px] text-ink-deep placeholder:text-stone focus:border-ember focus:outline-none transition-colors"
                             />
-                            <button type="submit" disabled={loading || !input.trim()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#c9a15c] text-[#14181d] transition-transform hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100">
+                            <button type="submit" disabled={loading || !input.trim()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-block-orange text-on-orange hover:bg-block-gold hover:text-on-gold transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100 cursor-pointer">
                                 <Send className="h-5 w-5" />
                             </button>
                         </form>

@@ -1,12 +1,23 @@
 import { MetadataRoute } from 'next';
+import { IS_LAUNCHED } from '@/config/ordering';
+import { SITE_URL } from '@/lib/site';
 
 export default function robots(): MetadataRoute.Robots {
+  if (!IS_LAUNCHED) {
+    return {
+      rules: {
+        userAgent: '*',
+        disallow: '/',
+      },
+    };
+  }
+
   return {
     rules: {
       userAgent: '*',
       allow: '/',
       disallow: ['/api/'],
     },
-    sitemap: 'https://www.raggiogourmetpizza.com/sitemap.xml',
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

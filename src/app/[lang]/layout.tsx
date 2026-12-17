@@ -4,6 +4,8 @@ import { hasLocale, getDictionary, supportedLocales } from "./dictionaries";
 import type { Locale } from "./dictionaries";
 import DatadogInit from "@/components/DatadogInit";
 import RestaurantJsonLd from "@/components/RestaurantJsonLd";
+import { SITE_URL } from "@/lib/site";
+import { IS_LAUNCHED } from "@/config/ordering";
 import "../globals.css";
 import { Fraunces } from "next/font/google";
 
@@ -16,7 +18,7 @@ const display = Fraunces({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#1e1b17",
+  themeColor: "#f9f6ea",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -43,7 +45,7 @@ export async function generateMetadata({
     : "Order fresh artisan stone-baked pizzas, calzones, Philly cheesesteaks, and catering in Newark, DE. Fast local delivery & pickup.";
 
   return {
-    metadataBase: new URL("https://raggiogourmetpizza.com"),
+    metadataBase: new URL(SITE_URL),
     title,
     description,
     keywords: [
@@ -60,15 +62,24 @@ export async function generateMetadata({
     authors: [{ name: "Sovrano Kitchen" }],
     creator: "Sovrano Kitchen",
     publisher: "Sovrano Kitchen",
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-image-preview": "large",
-      },
-    },
+    robots: IS_LAUNCHED
+      ? {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            "max-image-preview": "large",
+          },
+        }
+      : {
+          index: false,
+          follow: false,
+          googleBot: {
+            index: false,
+            follow: false,
+          },
+        },
     alternates: {
       canonical: `/${lang}`,
       languages: { en: "/en", es: "/es" },
@@ -76,13 +87,13 @@ export async function generateMetadata({
     openGraph: {
       title,
       description,
-      url: `https://raggiogourmetpizza.com/${lang}`,
+      url: `${SITE_URL}/${lang}`,
       siteName: "Sovrano Kitchen",
       locale: isEs ? "es_US" : "en_US",
       type: "website",
       images: [
         {
-          url: "https://raggiogourmetpizza.com/window.svg",
+          url: `${SITE_URL}/images/hero-pepperoni.jpg`,
           width: 1200,
           height: 630,
           alt: "Sovrano Kitchen Newark DE",
@@ -93,7 +104,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title,
       description,
-      images: ["https://raggiogourmetpizza.com/window.svg"],
+      images: [`${SITE_URL}/images/hero-pepperoni.jpg`],
     },
     icons: {
       icon: [
@@ -130,7 +141,7 @@ export default async function LangLayout({
       className={`${display.variable} scroll-smooth overflow-x-clip w-full max-w-full`}
     >
       <body className="bg-ink text-cream antialiased overflow-x-clip w-full max-w-full relative">
-        <RestaurantJsonLd />
+        {IS_LAUNCHED && <RestaurantJsonLd />}
         <DatadogInit />
         {children}
       </body>

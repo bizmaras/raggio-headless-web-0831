@@ -1,7 +1,7 @@
 'use client';
 
 import { X, Utensils, ExternalLink } from 'lucide-react';
-import { HAS_ORDER_URL, ORDER_LINKS } from '@/config/ordering';
+import { getOrderUrl, STORE } from '@/config/ordering';
 
 interface ItemDetailModalProps {
   isOpen: boolean;
@@ -90,15 +90,20 @@ export default function ItemDetailModal({
             </div>
 
             {/* Direct Order CTA */}
-            <a
-              href={ORDER_LINKS.root}
-              target={HAS_ORDER_URL ? '_blank' : undefined}
-              rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
-              className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-br from-gold-bright via-gold to-gold-deep text-[#1c1408] font-extrabold text-sm py-3 rounded-xl shadow-lg hover:shadow-gold/30 hover:scale-[1.02] transition-all duration-200 cursor-pointer"
-            >
-              {HAS_ORDER_URL ? 'Order Online' : 'Call to order'}
-              <ExternalLink className="w-4 h-4" />
-            </a>
+            {(() => {
+              const orderUrl = getOrderUrl();
+              return (
+                <a
+                  href={orderUrl ?? STORE.phoneHref}
+                  target={orderUrl ? '_blank' : undefined}
+                  rel={orderUrl ? 'noopener noreferrer' : undefined}
+                  className="w-full btn-gold text-sm py-3 rounded-xl"
+                >
+                  {orderUrl ? 'Order Online' : 'Call to order'}
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              );
+            })()}
           </div>
         </div>
       </div>

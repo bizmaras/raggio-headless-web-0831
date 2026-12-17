@@ -19,16 +19,19 @@
  */
 
 import { useCallback } from 'react';
+import { IS_LAUNCHED } from '@/config/ordering';
+import enDict from '../../messages/en.json';
+import esDict from '../../messages/es.json';
 
 const STORAGE_KEY = 'sovrano_offer_bar_dismissed_v1';
 
 const COPY = {
   en: {
-    label: 'Sovrano Kitchen — opening soon in Newark, DE',
+    label: 'Philly Style Express Pizza is now Sovrano Kitchen — Newark, DE',
     dismiss: 'Dismiss announcement',
   },
   es: {
-    label: 'Sovrano Kitchen — apertura próximamente en Newark, DE',
+    label: 'Philly Style Express Pizza ahora es Sovrano Kitchen — Newark, DE',
     dismiss: 'Cerrar aviso',
   },
 } as const;
@@ -56,7 +59,7 @@ export default function AnnouncementBar({ lang = 'en' }: { lang?: string }) {
       <div
         role="region"
         aria-label={t.label}
-        className="offer-bar relative z-[60] w-full bg-sand text-espresso border-b border-hairline"
+        className="offer-bar relative z-[60] w-full surface-gold border-b border-ink-deep/15"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-10 py-2 pl-3 pr-11 sm:px-12 flex items-center justify-center gap-3 text-[13px] sm:text-sm leading-snug">
           <p className="text-center font-medium">
@@ -66,7 +69,7 @@ export default function AnnouncementBar({ lang = 'en' }: { lang?: string }) {
             type="button"
             onClick={dismiss}
             aria-label={t.dismiss}
-            className="absolute right-1 sm:right-4 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-cocoa hover:text-espresso hover:bg-parchment transition-colors cursor-pointer"
+            className="absolute right-1 sm:right-4 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-ink-deep/80 hover:text-ink-deep hover:bg-ink-deep/10 transition-colors cursor-pointer"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.2}>
               <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />

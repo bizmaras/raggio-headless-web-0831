@@ -115,7 +115,7 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
       aria-label="Install Sovrano Kitchen App Guide"
     >
       <div
-        className="bg-[#12151a] border border-[#d4af62]/40 rounded-3xl p-6 sm:p-7 max-w-sm sm:max-w-md w-full shadow-[0_25px_60px_rgba(0,0,0,0.9)] relative text-left my-auto animate-in fade-in zoom-in-95 duration-200"
+        className="surface-milk bg-panel border border-hairline rounded-3xl p-6 sm:p-7 max-w-sm sm:max-w-md w-full shadow-2xl relative text-left my-auto animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
         onTouchMove={(e) => e.stopPropagation()}
       >
@@ -123,24 +123,24 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
           type="button"
           onClick={() => setShowModal(false)}
           aria-label={isTr ? 'Kapat' : isEs ? 'Cerrar' : 'Close'}
-          className="absolute top-4 right-4 text-stone hover:text-white w-8 h-8 flex items-center justify-center rounded-full bg-white/5 border border-white/10 hover:border-[#d4af62]/50 cursor-pointer transition-colors"
+          className="absolute top-4 right-4 text-stone hover:text-ink-deep w-8 h-8 flex items-center justify-center rounded-full bg-parchment border border-hairline hover:border-ember cursor-pointer transition-colors"
         >
           ✕
         </button>
 
         {/* App Branding */}
         <div className="flex items-center gap-3.5 mb-5 pr-8">
-          <div className="w-12 h-12 rounded-2xl border border-[#d4af62] bg-[#101216] p-1 flex items-center justify-center shadow-[0_0_15px_rgba(212,175,98,0.3)] shrink-0 overflow-hidden">
+          <div className="w-12 h-12 rounded-2xl border border-hairline bg-milk p-1 flex items-center justify-center shadow-sm shrink-0 overflow-hidden">
             <img src="/icons/icon-192.png" alt="Sovrano Kitchen Logo" className="w-full h-full object-contain rounded-xl" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-extrabold text-white text-base leading-tight">Sovrano Kitchen App</h3>
-              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-[#d4af62]/15 text-[#ebd092] border border-[#d4af62]/30">
+              <h3 className="font-extrabold text-ink-deep text-base leading-tight">Sovrano Kitchen App</h3>
+              <span className="ds-badge ds-badge-gold text-[10px]">
                 PWA
               </span>
             </div>
-            <p className="text-xs text-[#d4af62] font-medium mt-0.5">
+            <p className="text-xs text-stone font-medium mt-0.5">
               {isTr ? 'Kurulum Rehberi (3 Kolay Adım)' : isEs ? 'Guía de Instalación (3 Pasos)' : 'Installation Guide (3 Simple Steps)'}
             </p>
           </div>
@@ -165,15 +165,15 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
 
             {/* Step 1 */}
             <div className="flex items-start gap-3 p-3 rounded-2xl bg-white/[0.04] border border-white/10 text-cream">
-              <div className="w-7 h-7 rounded-lg bg-[#d4af62]/15 border border-[#d4af62]/30 flex items-center justify-center shrink-0 text-[#d4af62] font-bold text-xs">
+              <div className="w-7 h-7 rounded-lg bg-gold-wash border border-hairline flex items-center justify-center shrink-0 text-ink-deep font-bold text-xs">
                 1
               </div>
               <div className="pt-0.5 leading-snug">
                 {isChromeIOS ? (
                   isTr ? (
                     <>
-                      En üstteki adres çubuğunun sağındaki <strong className="text-white">Paylaş</strong> simgesine veya en sağ alttaki <strong className="text-white">[ ··· ]</strong> menüsüne dokunun:
-                      <span className="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 rounded bg-white/10 text-[#ebd092] font-medium align-middle">
+                      En üstteki adres çubuğunun sağındaki <strong className="text-ink-deep">Paylaş</strong> simgesine veya en sağ alttaki <strong className="text-ink-deep">[ ··· ]</strong> menüsüne dokunun:
+                      <span className="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 rounded bg-parchment text-ink-deep font-semibold align-middle border border-hairline">
                         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                         </svg>
@@ -182,8 +182,8 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
                     </>
                   ) : isEs ? (
                     <>
-                      Toque el icono <strong className="text-white">Compartir</strong> a la derecha de la barra superior o el menú <strong className="text-white">[ ··· ]</strong> abajo:
-                      <span className="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 rounded bg-white/10 text-[#ebd092] font-medium align-middle">
+                      Toque el icono <strong className="text-ink-deep">Compartir</strong> a la derecha de la barra superior o el menú <strong className="text-ink-deep">[ ··· ]</strong> abajo:
+                      <span className="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 rounded bg-parchment text-ink-deep font-semibold align-middle border border-hairline">
                         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                         </svg>
@@ -192,8 +192,8 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
                     </>
                   ) : (
                     <>
-                      Tap the <strong className="text-white">Share</strong> icon at the top right of address bar (or the <strong className="text-white">[ ··· ]</strong> menu at bottom right):
-                      <span className="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 rounded bg-white/10 text-[#ebd092] font-medium align-middle">
+                      Tap the <strong className="text-ink-deep">Share</strong> icon at the top right of address bar (or the <strong className="text-ink-deep">[ ··· ]</strong> menu at bottom right):
+                      <span className="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 rounded bg-parchment text-ink-deep font-semibold align-middle border border-hairline">
                         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                         </svg>
@@ -204,8 +204,8 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
                 ) : (
                   isTr ? (
                     <>
-                      Safari ekranının en altındaki <strong className="text-white">Paylaş</strong> simgesine dokunun:
-                      <span className="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 rounded bg-white/10 text-[#ebd092] font-medium align-middle">
+                      Safari ekranının en altındaki <strong className="text-ink-deep">Paylaş</strong> simgesine dokunun:
+                      <span className="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 rounded bg-parchment text-ink-deep font-semibold align-middle border border-hairline">
                         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                         </svg>
@@ -214,8 +214,8 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
                     </>
                   ) : isEs ? (
                     <>
-                      Toque el botón <strong className="text-white">Compartir</strong> en la barra inferior de Safari:
-                      <span className="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 rounded bg-white/10 text-[#ebd092] font-medium align-middle">
+                      Toque el botón <strong className="text-ink-deep">Compartir</strong> en la barra inferior de Safari:
+                      <span className="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 rounded bg-parchment text-ink-deep font-semibold align-middle border border-hairline">
                         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                         </svg>
@@ -224,8 +224,8 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
                     </>
                   ) : (
                     <>
-                      Tap the <strong className="text-white">Share</strong> button in Safari's bottom toolbar:
-                      <span className="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 rounded bg-white/10 text-[#ebd092] font-medium align-middle">
+                      Tap the <strong className="text-ink-deep">Share</strong> button in Safari's bottom toolbar:
+                      <span className="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 rounded bg-parchment text-ink-deep font-semibold align-middle border border-hairline">
                         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                         </svg>
@@ -239,21 +239,21 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
 
             {/* Step 2 */}
             <div className="flex items-start gap-3 p-3 rounded-2xl bg-white/[0.04] border border-white/10 text-cream">
-              <div className="w-7 h-7 rounded-lg bg-[#d4af62]/15 border border-[#d4af62]/30 flex items-center justify-center shrink-0 text-[#d4af62] font-bold text-xs">
+              <div className="w-7 h-7 rounded-lg bg-gold-wash border border-hairline flex items-center justify-center shrink-0 text-ink-deep font-bold text-xs">
                 2
               </div>
               <div className="pt-0.5 leading-snug">
                 {isTr ? (
                   <>
-                    Açılan menüde aşağı kaydırıp <strong className="text-[#ebd092]">"Ana Ekrana Ekle"</strong> seçeneğini seçin.
+                    Açılan menüde aşağı kaydırıp <strong className="text-ink-deep">"Ana Ekrana Ekle"</strong> seçeneğini seçin.
                   </>
                 ) : isEs ? (
                   <>
-                    Desplácese y seleccione <strong className="text-[#ebd092]">"Agregar a pantalla de inicio"</strong>.
+                    Desplácese y seleccione <strong className="text-ink-deep">"Agregar a pantalla de inicio"</strong>.
                   </>
                 ) : (
                   <>
-                    Scroll down and tap <strong className="text-[#ebd092]">"Add to Home Screen"</strong>.
+                    Scroll down and tap <strong className="text-ink-deep">"Add to Home Screen"</strong>.
                   </>
                 )}
               </div>
@@ -261,28 +261,28 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
 
             {/* Step 3 */}
             <div className="flex items-start gap-3 p-3 rounded-2xl bg-white/[0.04] border border-white/10 text-cream">
-              <div className="w-7 h-7 rounded-lg bg-[#d4af62]/15 border border-[#d4af62]/30 flex items-center justify-center shrink-0 text-[#d4af62] font-bold text-xs">
+              <div className="w-7 h-7 rounded-lg bg-gold-wash border border-hairline flex items-center justify-center shrink-0 text-ink-deep font-bold text-xs">
                 3
               </div>
               <div className="pt-0.5 leading-snug">
                 {isTr ? (
                   <>
-                    Sağ üst köşedeki <strong className="text-white">"Ekle"</strong> butonuna basın. Sovrano Kitchen App ana ekranınıza eklendi!
+                    Sağ üst köşedeki <strong className="text-ink-deep">"Ekle"</strong> butonuna basın. Sovrano Kitchen App ana ekranınıza eklendi!
                   </>
                 ) : isEs ? (
                   <>
-                    Toque <strong className="text-white">"Agregar"</strong> en la esquina superior. ¡Disfrute su App!
+                    Toque <strong className="text-ink-deep">"Agregar"</strong> en la esquina superior. ¡Disfrute su App!
                   </>
                 ) : (
                   <>
-                    Tap <strong className="text-white">"Add"</strong> in top right. Enjoy full-screen VIP ordering!
+                    Tap <strong className="text-ink-deep">"Add"</strong> in top right. Enjoy full-screen VIP ordering!
                   </>
                 )}
               </div>
             </div>
 
             {/* Visual Pointer Hint */}
-            <div className="pt-2 pb-1 flex items-center justify-center gap-2 text-[#ebd092] text-[11px] font-semibold animate-pulse">
+            <div className="pt-2 pb-1 flex items-center justify-center gap-2 text-ink-deep text-[11px] font-semibold animate-pulse">
               <span>{isChromeIOS ? '⬆️' : '⬇️'}</span>
               <span>
                 {isChromeIOS
@@ -309,30 +309,30 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
                 : 'In Google Chrome or Microsoft Edge:'}
             </p>
             <div className="flex items-start gap-3 p-3 rounded-2xl bg-white/[0.04] border border-white/10 text-cream">
-              <div className="w-7 h-7 rounded-lg bg-[#d4af62]/15 border border-[#d4af62]/30 flex items-center justify-center shrink-0 text-[#d4af62] font-bold text-xs">
+              <div className="w-7 h-7 rounded-lg bg-gold-wash border border-hairline flex items-center justify-center shrink-0 text-ink-deep font-bold text-xs">
                 1
               </div>
               <div className="pt-0.5 leading-snug">
                 {isTr ? (
-                  <>Adres çubuğundaki <strong className="text-[#ebd092]">"Uygulamayı Yükle"</strong> simgesine tıklayın.</>
+                  <>Adres çubuğundaki <strong className="text-ink-deep">"Uygulamayı Yükle"</strong> simgesine tıklayın.</>
                 ) : isEs ? (
-                  <>Haga clic en el icono <strong className="text-[#ebd092]">"Instalar aplicación"</strong> en la barra de direcciones.</>
+                  <>Haga clic en el icono <strong className="text-ink-deep">"Instalar aplicación"</strong> en la barra de direcciones.</>
                 ) : (
-                  <>Click the <strong className="text-[#ebd092]">"Install App"</strong> icon in your browser address bar.</>
+                  <>Click the <strong className="text-ink-deep">"Install App"</strong> icon in your browser address bar.</>
                 )}
               </div>
             </div>
             <div className="flex items-start gap-3 p-3 rounded-2xl bg-white/[0.04] border border-white/10 text-cream">
-              <div className="w-7 h-7 rounded-lg bg-[#d4af62]/15 border border-[#d4af62]/30 flex items-center justify-center shrink-0 text-[#d4af62] font-bold text-xs">
+              <div className="w-7 h-7 rounded-lg bg-gold-wash border border-hairline flex items-center justify-center shrink-0 text-ink-deep font-bold text-xs">
                 2
               </div>
               <div className="pt-0.5 leading-snug">
                 {isTr ? (
-                  <>Çıkan onay penceresinde <strong className="text-white">"Yükle"</strong> butonuna basın.</>
+                  <>Çıkan onay penceresinde <strong className="text-ink-deep">"Yükle"</strong> butonuna basın.</>
                 ) : isEs ? (
-                  <>Haga clic en <strong className="text-white">"Instalar"</strong> para confirmar.</>
+                  <>Haga clic en <strong className="text-ink-deep">"Instalar"</strong> para confirmar.</>
                 ) : (
-                  <>Click <strong className="text-white">"Install"</strong> to confirm.</>
+                  <>Click <strong className="text-ink-deep">"Install"</strong> to confirm.</>
                 )}
               </div>
             </div>
@@ -342,7 +342,7 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
         <button
           type="button"
           onClick={() => setShowModal(false)}
-          className="mt-6 w-full py-3 rounded-xl bg-[#d4af62] text-[#131518] font-extrabold text-xs uppercase tracking-wider hover:bg-[#ebd092] transition-all cursor-pointer shadow-md active:scale-98"
+          className="mt-6 w-full btn-primary text-xs uppercase tracking-wider"
         >
           {isTr ? 'Anladım, Kapat' : isEs ? 'Entendido, Cerrar' : 'Got It, Close'}
         </button>
@@ -363,9 +363,9 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
           type="button"
           onClick={handleInstallClick}
           aria-label="Install Sovrano Kitchen App"
-          className={'inline-flex items-center gap-2 bg-[#181c22] border border-[#d4af62]/60 text-[#ebd092] hover:bg-[#d4af62] hover:text-[#1c1408] font-bold text-xs px-5 py-2.5 rounded-full transition-all duration-200 cursor-pointer shadow-sm active:scale-95 ' + className}
+          className={'inline-flex items-center gap-2 bg-panel border border-gold/60 text-gold-bright hover:bg-gold hover:text-ink font-bold text-xs px-5 py-2.5 rounded-full transition-all duration-200 cursor-pointer shadow-sm active:scale-95 ' + className}
         >
-          <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 shrink-0 text-[#d4af62]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
+          <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 shrink-0 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
             <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
           <span>{buttonLabel}</span>

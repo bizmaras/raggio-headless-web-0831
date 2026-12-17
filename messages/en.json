@@ -1,6 +1,7 @@
 {
   "announcement": {
-    "banner": "Sovrano Kitchen — opening soon in Newark, DE"
+    "banner": "Philly Style Express Pizza is now Sovrano Kitchen — same great food, open 24/7 in Newark, DE",
+    "soft_opening": "Soft opening coming soon. Newark, DE."
   },
   "nav": {
     "menu": "Menu",
@@ -8,14 +9,26 @@
     "reviews": "Reviews",
     "catering": "Catering",
     "hours_location": "Hours & Location",
-    "order": "Order Now"
+    "order": "Order Now",
+    "coming_soon": "Coming soon"
   },
   "hero": {
     "tagline": "Authentic Gourmet Pizza",
     "subtitle": "Handcrafted with passion, baked to perfection",
     "cta": "View Menu",
     "cta_order": "Order Online",
-    "badge": "100% Fresh Mozzarella • 48h Fermented Dough • Newark, DE",
+    "coming_soon": "Coming soon",
+    "eyebrow": "Sovrano Kitchen · Newark, DE",
+    "headline": "Stone-Baked Pies & Latin Soul",
+    "subheadline": "Hand-stretched dough, 100% Grande Mozzarella, Philly cheesesteaks, and fresh Latin classics crafted to order.",
+    "directions": "Get directions",
+    "carousel_label": "Featured dishes",
+    "pause": "Pause slideshow",
+    "play": "Play slideshow",
+    "prev_slide": "Previous slide",
+    "next_slide": "Next slide",
+    "slide_label": "Slide",
+    "badge": "100% Fresh Mozzarella • Newark, DE",
     "slides": [
       {
         "tag": "SPECIALTY PIZZA",
@@ -49,8 +62,6 @@
   },
   "categories": {
     "Deals & Specials": "Deals & Specials",
-    "⭐ Reviews (4.2)": "⭐ Reviews (4.2)",
-    "Reviews 4.2": "Reviews 4.2",
     "Pizza": "Pizza",
     "Gourmet Pizza": "Gourmet Pizza",
     "Sicilian Pizza": "Sicilian Pizza",
@@ -200,13 +211,9 @@
     "order_online": "Order Online"
   },
   "reviews": {
-    "badge": "VERIFIED GOOGLE REVIEWS",
-    "title": "Loved by Newark Locals",
-    "subtitle": "Real feedback from our neighbors, families, and university students across Delaware.",
+    "title": "Share Your Experience",
     "view_on_google": "View on Google Maps",
-    "write_review": "Write a Review",
-    "based_on": "Based on 211+ verified Google reviews",
-    "verified_customer": "Verified Customer"
+    "write_review": "Share your experience on Google"
   },
   "common": {
     "add_to_cart": "Add to Cart",
@@ -221,6 +228,12 @@
     "badge": "SIGNATURE ARTISANAL PIZZAS",
     "title": "Crafted with Passion, Stone-Baked to Perfection",
     "subtitle": "Explore our signature pizzas in detail. Hover or tap the markers to discover our authentic Italian ingredients and craftsmanship.",
+    "slider_badge": "PIZZERIA & LATIN KITCHEN",
+    "slider_title": "8 Kitchen Favorites",
+    "slider_subtitle": "Swipe or scroll through stone-baked pizzas, Sicilian pies, and house-made Latin classics. Tap any dish for full details.",
+    "prev": "Previous dishes",
+    "next": "Next dishes",
+    "view_details": "View dish",
     "size_label": "Large 16\" Stone-Baked",
     "order_pizza": "Order This Pizza",
     "secret_badge": "Chef's Secret",

@@ -24,7 +24,7 @@ import {
   SLICES_PER_LG,
   SELF_SERVE_MAX_GUESTS,
 } from '@/data/cateringEngine';
-import { HAS_ORDER_URL, ORDER_LINKS, STORE } from '@/config/ordering';
+import { getOrderUrl, STORE } from '@/config/ordering';
 
 type Lang = 'en' | 'es';
 
@@ -212,7 +212,7 @@ export default function CateringCalculator({ lang = 'en', dict }: { lang?: strin
     <section
       id="catering-planner"
       aria-labelledby={`${uid}-title`}
-      className="relative mb-14 overflow-hidden rounded-[28px] border border-panel-border bg-panel shadow-[0_1px_0_rgba(43,38,32,0.04),0_24px_60px_-30px_rgba(43,38,32,0.35)]"
+      className="surface-milk relative mb-14 overflow-hidden rounded-[28px] border border-panel-border bg-panel shadow-[0_1px_0_rgba(43,38,32,0.04),0_24px_60px_-30px_rgba(43,38,32,0.35)]"
     >
       {/* Editorial masthead */}
       <header className="grid gap-6 border-b border-panel-border px-6 pb-8 pt-9 md:grid-cols-[1.4fr_1fr] md:px-12">
@@ -421,20 +421,27 @@ export default function CateringCalculator({ lang = 'en', dict }: { lang?: strin
             <button type="button" onClick={onCopy} className="btn-gold w-full justify-center rounded-full py-3.5 text-sm font-semibold">
               {copied ? t.copied : t.copy}
             </button>
-            <a
-              href={ORDER_LINKS.catering}
-              target={HAS_ORDER_URL ? '_blank' : undefined}
-              rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
-              onClick={() => { void onCopy(); }}
-              className="btn-charcoal w-full rounded-full border py-3.5 text-center text-sm font-semibold"
-            >
-              {HAS_ORDER_URL ? `${t.openCatering} ↗` : 'Call to order'}
-            </a>
-            {hasPizza && HAS_ORDER_URL && (
-              <a href={ORDER_LINKS.pizza} target="_blank" rel="noopener noreferrer" className="text-center text-xs text-stone underline underline-offset-4 hover:text-cream">
-                {t.openPizza} ↗
-              </a>
-            )}
+            {(() => {
+              const orderUrl = getOrderUrl();
+              return orderUrl ? (
+                <>
+                  <a
+                    href={orderUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => { void onCopy(); }}
+                    className="btn-charcoal w-full rounded-full border py-3.5 text-center text-sm font-semibold"
+                  >
+                    {t.openCatering} ↗
+                  </a>
+                  {hasPizza && (
+                    <a href={orderUrl} target="_blank" rel="noopener noreferrer" className="text-center text-xs text-stone underline underline-offset-4 hover:text-cream">
+                      {t.openPizza} ↗
+                    </a>
+                  )}
+                </>
+              ) : null;
+            })()}
             <a href={STORE.phoneHref} className="text-center text-xs text-stone hover:text-cream">
               {t.call}: <span className="text-cream">{STORE.phoneDisplay}</span>
             </a>

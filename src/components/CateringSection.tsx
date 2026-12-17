@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import CateringItemCard from './CateringItemCard';
 import * as cateringModule from '../data/cateringData';
 import { getLocalizedCateringItem } from '../data/cateringTranslations';
-import { HAS_ORDER_URL, ORDER_LINKS, STORE } from '@/config/ordering';
+import { getOrderUrl, STORE } from '@/config/ordering';
 import CateringCalculator from './CateringCalculator';
 
 interface CateringSectionProps {
@@ -51,7 +51,9 @@ export default function CateringSection({ dict, lang = 'en' }: CateringSectionPr
 
   const isEs = lang === 'es';
 
+  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [activeSubcat, setActiveSubcat] = useState<{ name: string; count: number } | null>(null);
+  const visibleCategories = selectedCategory === 'ALL' ? categories : categories.filter((c) => c === selectedCategory);
 
   // Track active subcategory as user scrolls through catering items
   useEffect(() => {
@@ -91,86 +93,85 @@ export default function CateringSection({ dict, lang = 'en' }: CateringSectionPr
       className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-14 scroll-mt-[150px] md:scroll-mt-[270px]"
       style={{ scrollMarginTop: 'calc(var(--sticky-category-top, 250px) + 20px)' }}
     >
-      {/* Pure Native Sticky Main Catering Header with Dynamic Subcategory Pill */}
-      <div
-        style={{ top: 'var(--sticky-category-top, 136px)' }}
-        className="sticky z-30 bg-ink pt-3.5 pb-3 mb-6 border-b border-panel-border flex flex-wrap items-center justify-between gap-3 shadow-sm isolate"
-      >
-        <div className="flex items-center flex-wrap gap-2.5 min-w-0">
-          <div>
-            <div className="flex items-center gap-1.5 text-gold opacity-90 mb-0.5">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3">
-                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
-              <span className="text-[10px] font-bold tracking-widest uppercase">{locationBadge}</span>
-            </div>
-            <h2 className="text-xl md:text-2xl font-extrabold text-gold-bright tracking-wide shrink-0 leading-tight">
-              {sectionTitle}
-            </h2>
-          </div>
-
-          {/* Dynamic Morphing Subcategory Dock */}
-          {activeSubcat && (
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-panel border border-gold/40 text-xs sm:text-sm font-bold text-cream shadow-sm transition-all animate-in fade-in duration-200">
-              <span className="text-gold">›</span>
-              <span>{activeSubcat.name}</span>
-              <span className="text-[11px] text-gold font-normal">({activeSubcat.count})</span>
-            </div>
-          )}
+      {/* Clean Section Header (non-sticky, compact) */}
+      <div className="mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <span className="ds-badge ds-badge-gold mb-2 w-fit">{locationBadge}</span>
+          <h2 className="type-h2 text-ink-deep">
+            {sectionTitle}
+          </h2>
+          <p className="type-body text-stone mt-1 max-w-2xl">
+            {sectionSubtitle}
+          </p>
         </div>
 
         {/* Portion Guide & Quick Call Pill */}
-        <div className="flex items-center flex-wrap gap-2 sm:gap-3 shrink-0">
-          <div className="hidden sm:flex items-center gap-2.5 text-xs bg-panel border border-panel-border px-3.5 py-1.5 rounded-full text-stone shadow-sm">
-            <span className="font-semibold text-cream">
-              <span className="text-gold font-bold">{halfLabel}:</span> 8–10 {isEs ? 'personas' : 'guests'}
+        <div className="flex items-center flex-wrap gap-2.5 shrink-0">
+          <div className="flex items-center gap-2.5 text-xs bg-panel border border-hairline px-3.5 py-2 rounded-full text-cocoa shadow-sm">
+            <span className="font-semibold">
+              <strong className="text-gold">{halfLabel}:</strong> 8–10 {isEs ? 'personas' : 'guests'}
             </span>
-            <span className="text-panel-border">|</span>
-            <span className="font-semibold text-cream">
-              <span className="text-gold font-bold">{fullLabel}:</span> 15–20 {isEs ? 'personas' : 'guests'}
+            <span className="text-hairline">|</span>
+            <span className="font-semibold">
+              <strong className="text-gold">{fullLabel}:</strong> 15–20 {isEs ? 'personas' : 'guests'}
             </span>
           </div>
 
           <a
             href={STORE.phoneHref}
-            className="btn-gold py-1.5 px-3.5 text-xs font-bold shrink-0"
+            className="btn-primary py-2 px-4 text-sm"
             aria-label={`Call Sovrano Kitchen for Catering: ${STORE.phoneDisplay}`}
           >
-            <span>📞</span>
+            <svg aria-hidden="true" className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
             <span>{STORE.phoneDisplay}</span>
           </a>
-        </div>
-      </div>
-
-      {/* Top Info Notice Bar */}
-      <div className="bg-panel border border-panel-border rounded-2xl p-4 sm:p-5 mb-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-md">
-        <div className="flex items-start gap-3">
-          <span className="text-2xl shrink-0 mt-0.5">🥘</span>
-          <div>
-            <p className="text-xs sm:text-sm text-cream font-medium leading-relaxed">
-              {sectionSubtitle}
-            </p>
-            <p className="text-[11px] sm:text-xs text-stone mt-1">
-              {isEs
-                ? '¿Necesitas pizzas gourmet, bebidas o alitas del menú regular? Podemos agregarlas a cualquier pedido de catering.'
-                : 'Need gourmet pizzas, wings, or canned sodas from our regular menu added? Any main menu items can be bundled with your catering order.'}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex sm:hidden items-center gap-2 text-xs bg-ink-2 border border-panel-border px-3 py-1.5 rounded-xl text-stone w-full justify-around mt-1">
-          <span><strong className="text-gold">{halfLabel}:</strong> 8–10</span>
-          <span className="text-panel-border">•</span>
-          <span><strong className="text-gold">{fullLabel}:</strong> 15–20</span>
         </div>
       </div>
 
       {/* Stage 3: planner sits above the full tray catalog */}
       <CateringCalculator lang={lang} />
 
+      {/* Interactive Category Filter Pills */}
+      <div className="mb-8 flex flex-wrap items-center gap-2" role="tablist" aria-label={isEs ? 'Categorías de catering' : 'Catering categories'}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={selectedCategory === 'ALL'}
+          onClick={() => setSelectedCategory('ALL')}
+          className={`min-h-[44px] px-4 rounded-full text-sm font-bold border transition-colors cursor-pointer ${
+            selectedCategory === 'ALL'
+              ? 'bg-block-gold text-on-gold border-ink-deep/25 shadow-sm'
+              : 'bg-panel text-cocoa border-hairline hover:border-ember'
+          }`}
+        >
+          {isEs ? 'Todos' : 'All'} ({Object.values(categoriesMap).reduce((sum, arr) => sum + arr.length, 0)})
+        </button>
+        {categories.map((cat) => {
+          const displayCat = dict?.categories?.[cat] || cat;
+          const active = selectedCategory === cat;
+          return (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setSelectedCategory(cat)}
+              className={`min-h-[44px] px-4 rounded-full text-sm font-bold border transition-colors cursor-pointer ${
+                active
+                  ? 'bg-block-gold text-on-gold border-ink-deep/25 shadow-sm'
+                  : 'bg-panel text-cocoa border-hairline hover:border-ember'
+              }`}
+            >
+              {displayCat} ({categoriesMap[cat].length})
+            </button>
+          );
+        })}
+      </div>
+
       {/* Category Sections & Tray Items */}
-      {categories.map((categoryName) => {
+      {visibleCategories.map((categoryName) => {
         const items = categoriesMap[categoryName];
         const displayCategoryName = dict?.categories?.[categoryName] || categoryName;
 
@@ -179,11 +180,11 @@ export default function CateringSection({ dict, lang = 'en' }: CateringSectionPr
             key={categoryName}
             id={`cat-sec-${categoryName}`}
             data-catering-cat={categoryName}
-            className="mb-16 scroll-mt-[210px]"
+            className="mb-12 scroll-mt-[210px]"
           >
-            <h3 className="pt-2 pb-3 mb-6 border-b border-panel-border text-gold-bright flex items-center justify-between text-xl md:text-2xl font-bold tracking-wide">
+            <h3 className="pt-2 pb-3 mb-6 border-b border-hairline text-ink-deep flex items-center justify-between type-h3">
               <span>{displayCategoryName}</span>
-              <span className="text-xs sm:text-sm font-normal text-cream/80 md:text-gold-bright tracking-normal">
+              <span className="ds-badge">
                 {items.length} {itemsCountLabel}
               </span>
             </h3>
@@ -217,8 +218,8 @@ export default function CateringSection({ dict, lang = 'en' }: CateringSectionPr
         );
       })}
 
-      {/* Bottom Event Booking & Inquiry Card */}
-      <div className="bg-gradient-to-br from-panel to-ink-2 border border-panel-border rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden mt-8 text-center md:text-left">
+      {/* Bottom Event Booking & Inquiry Card (single dark olive CTA block) */}
+      <div className="surface-olive border border-panel-border rounded-3xl p-6 sm:p-10 shadow-xl relative overflow-hidden mt-8 text-center md:text-left">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="max-w-xl">
             <span className="text-xs font-bold text-gold uppercase tracking-wider block mb-1">
@@ -239,17 +240,24 @@ export default function CateringSection({ dict, lang = 'en' }: CateringSectionPr
               href={STORE.phoneHref}
               className="btn-gold w-full sm:w-auto py-3 px-6 text-sm font-bold shadow-lg"
             >
-              <span>📞</span>
+              <svg aria-hidden="true" className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+              </svg>
               <span>{isEs ? `Llamar: ${STORE.phoneDisplay}` : `Call: ${STORE.phoneDisplay}`}</span>
             </a>
-            <a
-              href={ORDER_LINKS.catering}
-              target={HAS_ORDER_URL ? '_blank' : undefined}
-              rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
-              className="w-full sm:w-auto py-3 px-6 rounded-full border border-panel-border bg-panel text-cream hover:border-gold/60 text-sm font-bold text-center transition-all"
-            >
-              {HAS_ORDER_URL ? (isEs ? 'Pedir Online' : 'Order Online') : 'Call to order'}
-            </a>
+            {(() => {
+              const orderUrl = getOrderUrl();
+              return (
+                <a
+                  href={orderUrl ?? STORE.phoneHref}
+                  target={orderUrl ? '_blank' : undefined}
+                  rel={orderUrl ? 'noopener noreferrer' : undefined}
+                  className="w-full sm:w-auto py-3 px-6 rounded-full border border-panel-border bg-panel text-cream hover:border-gold/60 text-sm font-bold text-center transition-all"
+                >
+                  {orderUrl ? (isEs ? 'Pedir Online' : 'Order Online') : (isEs ? 'Llamar para ordenar' : 'Call to order')}
+                </a>
+              );
+            })()}
           </div>
         </div>
       </div>

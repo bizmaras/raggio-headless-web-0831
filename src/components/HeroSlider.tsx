@@ -1,363 +1,344 @@
 'use client';
 
-/**
- * HeroSlider v2 — "The Oven Pass"
- * Drop-in replacement: same default export, same props ({ dict, lang }).
- *
- * What changed vs v1 and why:
- * 1. NO AUTO-ROTATION. v1 advanced every 6.5s with no pause control, which fails
- *    WCAG 2.2.2 (Pause, Stop, Hide) and hides each pizza ~75% of the time.
- *    v2 is a user-driven pizza picker (ARIA tabs, arrow-key + swipe support).
- * 2. VISIBLE H1. v1's only H1 was sr-only. v2 shows a real headline.
- * 3. HONEST PRICE ON THE CTA. Each pizza shows its FoodTec Large 16" price, derived
- *    from src/data/pizzaPricing.ts — never a hard-coded string.
- * 4. RECIPES MATCH FOODTEC. Buffalo uses Blue Cheese Dressing (FoodTec recipe),
- *    not "ranch drizzle"; unverifiable claims (San Marzano D.O.P., basil, garlic-
- *    infused oil) are removed until the owner confirms them.
- * 5. DEEP LINK. CTAs go straight to FoodTec's Pizza menu (the old root URL
- *    redirects to an "intro" screen first).
- * 6. LIGHTER DARK. Warm obsidian with gold/ember light pools instead of a
- *    blue-black box with an 85%-black drop shadow.
- */
-
-import { useCallback, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Image from 'next/image';
-import { HAS_ORDER_URL, ORDER_LINKS, STORE } from '@/config/ordering';
-import { CHEESE_LADDER, GOURMET_LADDER, GOURMET_EXCEPTIONS, formatUSD } from '@/data/pizzaPricing';
+import { getOrderUrl, STORE } from '@/config/ordering';
 
-interface HeroSliderProps {
-  lang?: string;
-  dict?: {
-    hero?: {
-      tagline?: string;
-      subtitle?: string;
-      cta?: string;
-      cta_order?: string;
-      badge?: string;
-    };
-  };
-}
+type Lang = 'en' | 'es';
 
-type Loc = 'en' | 'es';
-
-interface Pizza {
+interface HeroSlide {
   id: string;
   image: string;
-  glow: string;
-  /** Price label for the Large 16" — derived, never typed by hand. */
-  largePrice: string;
-  copy: Record<Loc, { name: string; tag: string; description: string; notes: [string, string]; alt: string }>;
+  shortName: { en: string; es: string };
+  tag: { en: string; es: string };
+  title: { en: string; es: string };
+  description: { en: string; es: string };
+  notes: [{ en: string; es: string }, { en: string; es: string }];
+  alt: { en: string; es: string };
 }
 
-const PIZZAS: Pizza[] = [
-  {
-    id: 'meat-lover',
-    image: '/images/pizza-meatlover-clean.png',
-    glow: 'rgba(201, 161, 92, 0.30)',
-    largePrice: formatUSD(GOURMET_LADDER.lrg),
-    copy: {
-      en: {
-        name: 'Meat Lover',
-        tag: 'Gourmet pizza',
-        description: 'Ham, bacon, pepperoni and sausage over pizza sauce and Grande Mozzarella, stone-baked until the edges crackle.',
-        notes: ['4 meats', 'Grande Mozzarella'],
-        alt: 'Meat Lover pizza with ham, bacon, pepperoni and sausage — Sovrano Kitchen, Newark DE',
-      },
-      es: {
-        name: 'Meat Lover',
-        tag: 'Pizza gourmet',
-        description: 'Jamón, tocino, pepperoni y salchicha sobre salsa de pizza y Grande Mozzarella, horneada en piedra.',
-        notes: ['4 carnes', 'Grande Mozzarella'],
-        alt: 'Pizza Meat Lover con jamón, tocino, pepperoni y salchicha — Sovrano Kitchen, Newark DE',
-      },
-    },
-  },
-  {
-    id: 'buffalo-chicken',
-    image: '/images/pizza-buffalo-clean.png',
-    glow: 'rgba(184, 69, 43, 0.26)',
-    largePrice: formatUSD(GOURMET_LADDER.lrg),
-    copy: {
-      en: {
-        name: 'Buffalo Chicken',
-        tag: 'House favorite',
-        description: 'Grilled chicken in buffalo sauce with blue cheese dressing and Grande Mozzarella.',
-        notes: ['Buffalo sauce', 'Blue cheese dressing'],
-        alt: 'Buffalo Chicken pizza with grilled chicken and blue cheese dressing — Sovrano Kitchen, Newark DE',
-      },
-      es: {
-        name: 'Buffalo Chicken',
-        tag: 'Favorito de la casa',
-        description: 'Pollo a la parrilla en salsa búfalo con aderezo de queso azul y Grande Mozzarella.',
-        notes: ['Salsa búfalo', 'Queso azul'],
-        alt: 'Pizza Buffalo Chicken con pollo y aderezo de queso azul — Sovrano Kitchen, Newark DE',
-      },
-    },
-  },
+const SLIDES: HeroSlide[] = [
   {
     id: 'pepperoni',
-    image: '/images/pizza-pepperoni-clean.png',
-    glow: 'rgba(184, 69, 43, 0.22)',
-    // Pepperoni = Cheese pizza + 1 topping on FoodTec. Topping price is added at checkout.
-    largePrice: `${formatUSD(CHEESE_LADDER.lrg)} + topping`,
-    copy: {
-      en: {
-        name: 'Pepperoni',
-        tag: 'The classic',
-        description: 'Our cheese pie — pizza sauce and Grande Mozzarella — with pepperoni that cups and crisps in the oven.',
-        notes: ['Crisp-edged pepperoni', 'Grande Mozzarella'],
-        alt: 'Pepperoni pizza with Grande Mozzarella — Sovrano Kitchen, Newark DE',
-      },
-      es: {
-        name: 'Pepperoni',
-        tag: 'El clásico',
-        description: 'Nuestra pizza de queso — salsa de pizza y Grande Mozzarella — con pepperoni que se dora en el horno.',
-        notes: ['Pepperoni crujiente', 'Grande Mozzarella'],
-        alt: 'Pizza de pepperoni con Grande Mozzarella — Sovrano Kitchen, Newark DE',
-      },
+    image: '/images/hero-pepperoni.webp',
+    shortName: { en: 'Pepperoni', es: 'Pepperoni' },
+    tag: { en: 'Stone-Baked Classic', es: 'Clásica a la Piedra' },
+    title: { en: 'Crisp Pepperoni & Grande Mozzarella', es: 'Pepperoni Crujiente y Grande Mozzarella' },
+    description: {
+      en: 'Cupped beef pepperoni, 100% Grande Mozzarella, and house tomato sauce on hand-stretched crust.',
+      es: 'Pepperoni crujiente, 100% Grande Mozzarella y salsa de tomate de la casa sobre masa artesanal.',
+    },
+    notes: [
+      { en: '100% Grande Mozzarella', es: '100% Grande Mozzarella' },
+      { en: 'Stone-Baked Crust', es: 'Horneada a la Piedra' },
+    ],
+    alt: {
+      en: 'Stone-baked pepperoni pizza with melted Grande Mozzarella at Sovrano Kitchen in Newark, DE',
+      es: 'Pizza de pepperoni horneada a la piedra con Grande Mozzarella en Sovrano Kitchen, Newark, DE',
     },
   },
   {
-    id: 'spinach-white',
-    image: '/images/pizza-spinach-clean.png',
-    glow: 'rgba(120, 150, 90, 0.22)',
-    largePrice: formatUSD(GOURMET_EXCEPTIONS['spinach white'].lrg),
-    copy: {
-      en: {
-        name: 'Spinach White',
-        tag: 'No red sauce',
-        description: 'Garlic white sauce, spinach, ricotta and tomatoes under Grande Mozzarella.',
-        notes: ['Ricotta', 'Garlic white sauce'],
-        alt: 'Spinach White pizza with ricotta and tomatoes — Sovrano Kitchen, Newark DE',
-      },
-      es: {
-        name: 'Spinach White',
-        tag: 'Sin salsa roja',
-        description: 'Salsa blanca de ajo, espinaca, ricotta y tomate bajo Grande Mozzarella.',
-        notes: ['Ricotta', 'Salsa blanca de ajo'],
-        alt: 'Pizza blanca de espinaca con ricotta y tomate — Sovrano Kitchen, Newark DE',
-      },
+    id: 'buffalo',
+    image: '/images/hero-buffalo.webp',
+    shortName: { en: 'Buffalo Chicken', es: 'Pollo Búfalo' },
+    tag: { en: 'House Favorite', es: 'Favorita de la Casa' },
+    title: { en: 'Buffalo Chicken Pizza', es: 'Pizza de Pollo Búfalo' },
+    description: {
+      en: 'Grilled chicken tossed in spicy buffalo sauce, finished with blue cheese dressing and mozzarella.',
+      es: 'Pollo a la parrilla con salsa búfalo picante, aderezo de queso azul y mozzarella derretida.',
+    },
+    notes: [
+      { en: 'Grilled Chicken', es: 'Pollo a la Parrilla' },
+      { en: 'Blue Cheese + Buffalo', es: 'Queso Azul + Búfalo' },
+    ],
+    alt: {
+      en: 'Buffalo chicken pizza drizzled with house sauce at Sovrano Kitchen in Newark, DE',
+      es: 'Pizza de pollo búfalo con salsa de la casa en Sovrano Kitchen, Newark, DE',
+    },
+  },
+  {
+    id: 'meatlover',
+    image: '/images/hero-meatlover.webp',
+    shortName: { en: "Meat Lover's", es: "Meat Lover's" },
+    tag: { en: 'Loaded Specialty', es: 'Especialidad de la Casa' },
+    title: { en: 'Signature Meat Lover’s', es: 'Meat Lover’s Exclusiva' },
+    description: {
+      en: 'Four savory meats—ham, bacon, pepperoni, and Italian sausage—baked golden over red sauce.',
+      es: 'Cuatro carnes: jamón, tocino, pepperoni y salchicha italiana horneadas sobre salsa roja.',
+    },
+    notes: [
+      { en: '4 Savory Meats', es: '4 Carnes Selectas' },
+      { en: 'Hand-Stretched', es: 'Estirada a Mano' },
+    ],
+    alt: {
+      en: 'Meat Lovers pizza topped with pepperoni, sausage, ham, and bacon at Sovrano Kitchen',
+      es: 'Pizza Meat Lovers con pepperoni, salchicha, jamón y tocino en Sovrano Kitchen',
     },
   },
 ];
 
-const UI = {
-  en: {
-    eyebrow: 'Newark, DE · Pickup & delivery',
-    h1a: 'Stone-baked gourmet pizza',
-    h1b: '& catering, made to order.',
-    large: 'Large 16"',
-    order: 'Order',
-    catering: 'Catering for a group',
-    menu: 'See the full menu',
-    picker: 'Choose a pizza',
-    prev: 'Previous pizza',
-    next: 'Next pizza',
-  },
-  es: {
-    eyebrow: 'Newark, DE · Para llevar y entrega',
-    h1a: 'Pizza gourmet horneada en piedra',
-    h1b: 'y catering, hecha al momento.',
-    large: 'Grande 16"',
-    order: 'Ordenar',
-    catering: 'Catering para grupos',
-    menu: 'Ver el menú completo',
-    picker: 'Elige una pizza',
-    prev: 'Pizza anterior',
-    next: 'Pizza siguiente',
-  },
-} as const;
-
-export default function HeroSlider({ lang = 'en' }: HeroSliderProps) {
-  const loc: Loc = lang === 'es' ? 'es' : 'en';
-  const ui = UI[loc];
-  const [current, setCurrent] = useState(0);
-  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const touchX = useRef<number | null>(null);
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export default function HeroSlider({ dict, lang = 'en' }: { dict?: any; lang?: string }) {
+  const loc: Lang = lang === 'es' ? 'es' : 'en';
+  const h = dict?.hero || {};
   const baseId = useId();
 
-  const pizza = PIZZAS[current];
-  const c = pizza.copy[loc];
+  const [current, setCurrent] = useState(0);
+  const [userPaused, setUserPaused] = useState(false);
+  const [hoverOrFocusPaused, setHoverOrFocusPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const touchX = useRef<number | null>(null);
 
-  const go = useCallback((i: number, focus = false) => {
-    const n = (i + PIZZAS.length) % PIZZAS.length;
-    setCurrent(n);
-    if (focus) tabRefs.current[n]?.focus();
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReducedMotion(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
   }, []);
 
-  const onTabKey = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1, true); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1, true); }
-    if (e.key === 'Home') { e.preventDefault(); go(0, true); }
-    if (e.key === 'End') { e.preventDefault(); go(PIZZAS.length - 1, true); }
+  const isAutoPlaying = !userPaused && !hoverOrFocusPaused && !reducedMotion;
+
+  useEffect(() => {
+    if (!isAutoPlaying) return;
+    const timer = window.setInterval(() => {
+      setCurrent((prev) => (prev + 1) % SLIDES.length);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [isAutoPlaying]);
+
+  const go = (idx: number) => {
+    setCurrent((idx + SLIDES.length) % SLIDES.length);
   };
+
+  const orderUrl = getOrderUrl();
+  const activeSlide = SLIDES[current];
+
+  const eyebrow = h.eyebrow || 'Sovrano Kitchen · Newark, DE';
+  const headline = h.headline || (loc === 'es' ? 'Pizzas a la Piedra y Sabor Latino' : 'Stone-Baked Pies & Latin Soul');
+  const subheadline =
+    h.subheadline ||
+    (loc === 'es'
+      ? 'Masa artesanal, 100% Grande Mozzarella, Philly cheesesteaks y clásicos latinos preparados al momento.'
+      : 'Hand-stretched dough, 100% Grande Mozzarella, Philly cheesesteaks, and fresh Latin classics crafted to order.');
+  const viewMenuText = h.cta || (loc === 'es' ? 'Ver menú' : 'View Menu');
+  const comingSoonText = h.coming_soon || (loc === 'es' ? 'Muy pronto' : 'Coming soon');
+  const orderOnlineText = h.cta_order || (loc === 'es' ? 'Ordenar en Línea' : 'Order Online');
+  const directionsText = h.directions || (loc === 'es' ? 'Cómo llegar' : 'Get directions');
 
   return (
     <section
-      aria-labelledby={`${baseId}-h1`}
-      className="relative w-full surface-oven text-cream overflow-hidden"
-      onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
+      aria-roledescription="carousel"
+      aria-label={h.carousel_label || (loc === 'es' ? 'Platos destacados' : 'Featured dishes')}
+      className="relative w-full overflow-hidden surface-oven border-b border-hairline/70"
+      onMouseEnter={() => setHoverOrFocusPaused(true)}
+      onMouseLeave={() => setHoverOrFocusPaused(false)}
+      onFocusCapture={() => setHoverOrFocusPaused(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setHoverOrFocusPaused(false);
+        }
+      }}
+      onTouchStart={(e) => {
+        setHoverOrFocusPaused(true);
+        touchX.current = e.touches[0].clientX;
+      }}
       onTouchEnd={(e) => {
-        if (touchX.current == null) return;
-        const dx = e.changedTouches[0].clientX - touchX.current;
-        if (Math.abs(dx) > 48) go(current + (dx < 0 ? 1 : -1));
-        touchX.current = null;
+        if (touchX.current != null) {
+          const dx = e.changedTouches[0].clientX - touchX.current;
+          if (Math.abs(dx) > 48) go(current + (dx < 0 ? 1 : -1));
+          touchX.current = null;
+        }
+        setHoverOrFocusPaused(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowLeft') go(current - 1);
+        else if (e.key === 'ArrowRight') go(current + 1);
       }}
     >
-      <div className="max-w-7xl 2xl:max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-12 lg:pt-16 pb-10 sm:pb-14 lg:pb-16">
-        {/* Grid areas — mobile: headline → pizza → panel; desktop: headline+panel left, pizza right */}
-        <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_auto] gap-x-4 gap-y-5 sm:gap-y-6 items-center">
-
-          {/* HEADLINE */}
-          <div className="order-1 lg:order-none relative z-10 lg:col-start-1 lg:row-start-1 lg:self-end">
-            <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-gold">
-              {ui.eyebrow}
-            </p>
-
-            <h1
-              id={`${baseId}-h1`}
-              className="font-display mt-2 sm:mt-3 text-[1.85rem] leading-[1.06] sm:text-5xl lg:text-[3.6rem] font-semibold tracking-tight text-cream"
-            >
-              {ui.h1a}
-              <span className="block text-gold-bright italic font-normal">{ui.h1b}</span>
-            </h1>
-          </div>
-
-          {/* PANEL */}
-          <div className="order-3 lg:order-none relative z-10 lg:col-start-1 lg:row-start-2 lg:self-start">
-            <div
-              role="tabpanel"
-              id={`${baseId}-panel`}
-              aria-labelledby={`${baseId}-tab-${current}`}
-              aria-live="polite"
-              className="rounded-2xl border border-panel-border bg-ink-2/70 p-4 sm:p-5 max-w-xl"
-            >
-              <div className="flex items-baseline justify-between gap-4">
-                <div>
-                  <p className="text-[11px] uppercase tracking-[0.14em] text-stone">{c.tag}</p>
-                  <h2 className="text-xl sm:text-2xl font-semibold text-cream mt-0.5">{c.name}</h2>
-                </div>
-                <p className="text-right shrink-0">
-                  <span className="block text-[11px] uppercase tracking-[0.14em] text-stone">{ui.large}</span>
-                  <span className="block text-xl sm:text-2xl font-semibold text-gold-bright tabular-nums">{pizza.largePrice}</span>
-                </p>
-              </div>
-              <p className="text-sm sm:text-[15px] leading-relaxed text-stone mt-2">{c.description}</p>
-
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <a
-                  href={ORDER_LINKS.pizza}
-                  target={HAS_ORDER_URL ? '_blank' : undefined}
-                  rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
-                  className="btn-gold px-6 py-3 text-sm sm:text-base"
-                >
-                  {HAS_ORDER_URL ? `${ui.order} ${c.name}` : 'Call to order'}
-                  <svg aria-hidden="true" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M7 17L17 7M17 7H8M17 7v9" />
-                  </svg>
-                </a>
-                <a href="#catering" className="btn-charcoal px-5 py-3 text-sm sm:text-base">
-                  {ui.catering}
-                </a>
-              </div>
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-12">
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-7 lg:gap-12 items-center">
+          {/* LEFT: Crisp Editorial Copy & Primary CTAs */}
+          <div className="order-2 lg:order-1 space-y-4 sm:space-y-5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="ds-badge ds-badge-gold">{activeSlide.tag[loc]}</span>
+              <span className="type-small text-stone font-semibold">{eyebrow}</span>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-stone">
+            <h1 id={`${baseId}-h1`} className="type-h1 text-ink-deep">
+              {headline}
+            </h1>
+
+            <p className="type-body text-cocoa max-w-xl">
+              {activeSlide.description[loc]}
+            </p>
+
+            {/* Interactive Dish Switcher */}
+            <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label={h.carousel_label || 'Featured dishes'}>
+              {SLIDES.map((s, idx) => {
+                const active = idx === current;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => go(idx)}
+                    className={`min-h-[44px] px-4 rounded-full text-sm font-bold border transition-all cursor-pointer ${
+                      active
+                        ? 'bg-block-olive text-milk border-block-olive shadow-sm'
+                        : 'bg-panel text-cocoa border-hairline hover:border-ember'
+                    }`}
+                  >
+                    {s.shortName[loc]}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Primary & Secondary CTAs */}
+            <div className="pt-1 flex flex-wrap items-center gap-3">
+              <a
+                href={orderUrl ?? STORE.phoneHref}
+                target={orderUrl ? '_blank' : undefined}
+                rel={orderUrl ? 'noopener noreferrer' : undefined}
+                className="btn-primary"
+              >
+                {orderUrl ? orderOnlineText : (loc === 'es' ? 'Llamar para ordenar' : 'Call to order')}
+              </a>
+              <a href="#menu" className="btn-secondary">
+                {viewMenuText}
+              </a>
+            </div>
+
+            <div className="pt-1 flex flex-wrap items-center gap-x-3 gap-y-1 type-small text-stone">
               <span>{STORE.address}</span>
-              <span aria-hidden="true" className="text-panel-border">·</span>
-              <span>{STORE.hoursDisplay[loc]}</span>
-              <span aria-hidden="true" className="text-panel-border">·</span>
+              <span aria-hidden="true">·</span>
               <a
                 href="https://maps.google.com/?q=681+E+Chestnut+Hill+Rd,+Newark,+DE+19713"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-gold-bright underline underline-offset-4 decoration-gold/40 hover:text-cream"
+                className="font-bold text-gold underline underline-offset-4 hover:text-ink-deep"
               >
-                {loc === 'es' ? 'Cómo llegar' : 'Get directions'}
+                {directionsText}
               </a>
             </div>
-
-            <a
-              href="#menu"
-              className="inline-block mt-4 text-sm font-medium text-stone underline underline-offset-4 decoration-gold/40 hover:text-cream hover:decoration-gold"
-            >
-              {ui.menu} ↓
-            </a>
           </div>
 
-          {/* RIGHT — product */}
-          <div className="order-2 lg:order-none relative lg:col-start-2 lg:row-start-1 lg:row-span-2">
-            <div
-              aria-hidden="true"
-              className="absolute inset-[-10%] rounded-full blur-3xl transition-[background] duration-700"
-              style={{ background: `radial-gradient(circle at 50% 55%, ${pizza.glow} 0%, transparent 62%)` }}
-            />
-            <div className="relative w-full aspect-[16/10] sm:aspect-[16/11] max-w-[360px] sm:max-w-[560px] lg:max-w-[760px] mx-auto">
-              {/* Ingredient notes (desktop) */}
-              <span className="hidden sm:inline-flex absolute z-10 top-[12%] left-[6%] items-center gap-1.5 rounded-full border border-panel-border bg-ink/80 backdrop-blur px-3 py-1 text-[11px] font-medium text-cream">
-                <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-gold" />{c.notes[0]}
-              </span>
-              <span className="hidden sm:inline-flex absolute z-10 bottom-[14%] right-[6%] items-center gap-1.5 rounded-full border border-panel-border bg-ink/80 backdrop-blur px-3 py-1 text-[11px] font-medium text-cream">
-                <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-gold" />{c.notes[1]}
-              </span>
+          {/* RIGHT: Vivid Unobscured .webp Photography Frame + Controls Below */}
+          <div className="order-1 lg:order-2 space-y-3">
+            <div className="relative w-full aspect-[16/10] sm:aspect-[16/11] rounded-3xl overflow-hidden border border-panel-border/40 bg-parchment shadow-xl">
+              {SLIDES.map((slide, idx) => {
+                const active = idx === current;
+                return (
+                  <div
+                    key={slide.id}
+                    role="group"
+                    aria-roledescription="slide"
+                    aria-label={`${h.slide_label || (loc === 'es' ? 'Diapositiva' : 'Slide')} ${idx + 1} / ${SLIDES.length}: ${slide.title[loc]}`}
+                    aria-hidden={!active}
+                    className={`absolute inset-0 transition-opacity duration-700 ease-out ${
+                      active ? 'opacity-100 z-0' : 'opacity-0 z-0 pointer-events-none'
+                    }`}
+                  >
+                    <Image
+                      src={slide.image}
+                      alt={slide.alt[loc]}
+                      fill
+                      priority={idx === 0}
+                      loading={idx === 0 ? undefined : 'lazy'}
+                      quality={85}
+                      sizes="(max-width: 1024px) 100vw, 55vw"
+                      className="object-cover object-[50%_78%]"
+                    />
+                  </div>
+                );
+              })}
 
-              <Image
-                key={pizza.id}
-                src={pizza.image}
-                alt={c.alt}
-                fill
-                priority={current === 0}
-                quality={85}
-                sizes="(max-width: 640px) 92vw, (max-width: 1024px) 80vw, 720px"
-                className="object-contain drop-shadow-[0_24px_32px_rgba(20,14,8,0.55)] motion-safe:animate-[heroFade_420ms_ease-out]"
-              />
+              {/* Interactive ingredient badges */}
+              <span className="hidden sm:inline-flex absolute top-3 left-3 z-10 items-center gap-1.5 rounded-full bg-milk/95 backdrop-blur-md border border-hairline px-3 py-1 text-xs font-bold text-ink-deep shadow-sm">
+                <span aria-hidden="true" className="w-2 h-2 rounded-full bg-block-orange" />
+                {activeSlide.notes[0][loc]}
+              </span>
+              <span className="hidden sm:inline-flex absolute top-3 right-3 z-10 items-center gap-1.5 rounded-full bg-milk/95 backdrop-blur-md border border-hairline px-3 py-1 text-xs font-bold text-ink-deep shadow-sm">
+                <span aria-hidden="true" className="w-2 h-2 rounded-full bg-block-gold" />
+                {activeSlide.notes[1][loc]}
+              </span>
             </div>
 
-            {/* Picker */}
-            <div className="mt-2 flex items-center justify-center gap-2">
-              <button
-                type="button"
-                onClick={() => go(current - 1)}
-                aria-label={ui.prev}
-                className="hidden sm:inline-flex p-2 rounded-full border border-panel-border text-stone hover:text-cream hover:border-gold/60 cursor-pointer"
-              >
-                <svg aria-hidden="true" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
-              </button>
+            {/* Clean caption & slide controls below the photo (never covers the food) */}
+            <div className="flex items-center justify-between gap-3 px-1">
+              <span className="type-small font-bold text-ink-deep truncate">
+                {activeSlide.title[loc]}
+              </span>
 
-              <div role="tablist" aria-label={ui.picker} className="flex flex-wrap justify-center gap-1.5 sm:gap-2" onKeyDown={onTabKey}>
-                {PIZZAS.map((p, i) => {
-                  const selected = i === current;
-                  return (
-                    <button
-                      key={p.id}
-                      ref={(el) => { tabRefs.current[i] = el; }}
-                      id={`${baseId}-tab-${i}`}
-                      role="tab"
-                      type="button"
-                      aria-selected={selected}
-                      aria-controls={`${baseId}-panel`}
-                      tabIndex={selected ? 0 : -1}
-                      onClick={() => go(i)}
-                      className={`px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer border ${
-                        selected
-                          ? 'bg-gold text-[#1e1b17] border-gold'
-                          : 'bg-transparent text-stone border-panel-border hover:text-cream hover:border-gold/50'
-                      }`}
-                    >
-                      {p.copy[loc].name}
-                    </button>
-                  );
-                })}
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => go(current - 1)}
+                  aria-label={h.prev_slide || (loc === 'es' ? 'Diapositiva anterior' : 'Previous slide')}
+                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-panel border border-hairline text-ink-deep hover:border-ember transition-colors cursor-pointer"
+                >
+                  <svg aria-hidden="true" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+
+                <div className="hidden sm:flex items-center gap-1 px-1">
+                  {SLIDES.map((s, idx) => {
+                    const active = idx === current;
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => go(idx)}
+                        aria-label={`${h.slide_label || (loc === 'es' ? 'Diapositiva' : 'Slide')} ${idx + 1}: ${s.title[loc]}`}
+                        aria-current={active ? 'true' : undefined}
+                        className="min-h-[44px] min-w-[28px] inline-flex items-center justify-center cursor-pointer"
+                      >
+                        <span
+                          className={`block h-2.5 rounded-full transition-all ${
+                            active ? 'w-6 bg-block-orange' : 'w-2.5 bg-panel-border/60 hover:bg-ink-deep'
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => go(current + 1)}
+                  aria-label={h.next_slide || (loc === 'es' ? 'Siguiente diapositiva' : 'Next slide')}
+                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-panel border border-hairline text-ink-deep hover:border-ember transition-colors cursor-pointer"
+                >
+                  <svg aria-hidden="true" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setUserPaused((p) => !p)}
+                  aria-pressed={userPaused}
+                  aria-label={
+                    userPaused
+                      ? (h.play || (loc === 'es' ? 'Reproducir presentación' : 'Play slideshow'))
+                      : (h.pause || (loc === 'es' ? 'Pausar presentación' : 'Pause slideshow'))
+                  }
+                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-parchment border border-hairline text-ink-deep hover:bg-block-gold transition-colors cursor-pointer"
+                >
+                  {userPaused ? (
+                    <svg aria-hidden="true" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  ) : (
+                    <svg aria-hidden="true" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+                    </svg>
+                  )}
+                </button>
               </div>
-
-              <button
-                type="button"
-                onClick={() => go(current + 1)}
-                aria-label={ui.next}
-                className="hidden sm:inline-flex p-2 rounded-full border border-panel-border text-stone hover:text-cream hover:border-gold/60 cursor-pointer"
-              >
-                <svg aria-hidden="true" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
-              </button>
             </div>
           </div>
         </div>

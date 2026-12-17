@@ -5,6 +5,8 @@ import { getMenuItems } from "@/lib/menu";
 import { getLocalizedMenuItem } from "@/data/menuTranslations";
 import { getSizeVariants } from "@/data/sizePricing";
 import { categoryToSlug, slugToCategory, productToSlug } from "@/lib/slug";
+import { SITE_URL } from "@/lib/site";
+import { IS_LAUNCHED } from "@/config/ordering";
 import { hasLocale, getDictionary, supportedLocales } from "../../dictionaries";
 import type { Locale } from "../../dictionaries";
 import Header from "@/components/Header";
@@ -65,6 +67,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   return {
     title,
     description,
+    ...(IS_LAUNCHED ? {} : { robots: { index: false, follow: false } }),
     keywords: [
       `${matchedCategory} Newark DE`,
       `${matchedCategory} near me`,
@@ -81,11 +84,11 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     openGraph: {
       title,
       description,
-      url: `https://raggiogourmetpizza.com/${lang}/menu/${categorySlug}`,
+      url: `${SITE_URL}/${lang}/menu/${categorySlug}`,
       siteName: "Sovrano Kitchen",
       images: [
         {
-          url: "https://raggiogourmetpizza.com/images/hero-pizza.png",
+          url: `${SITE_URL}/images/hero-pepperoni.jpg`,
           width: 1200,
           height: 630,
           alt: `${displayCategory} - Sovrano Kitchen`,
