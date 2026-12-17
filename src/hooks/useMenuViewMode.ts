@@ -13,8 +13,8 @@ import { useCallback, useSyncExternalStore } from 'react';
 
 export type MenuViewMode = 'editorial' | 'list';
 
-const KEY = 'raggio:menu-view';
-const EVT = 'raggio:menu-view-change';
+const KEY = 'sovrano:menu-view';
+const EVT = 'sovrano:menu-view-change';
 
 function read(): MenuViewMode {
   if (typeof window === 'undefined') return 'editorial';

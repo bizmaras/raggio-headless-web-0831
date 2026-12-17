@@ -1,15 +1,17 @@
+import { STORE, SOCIAL } from '@/config/ordering';
+
 export default function RestaurantJsonLd() {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Restaurant',
     '@id': 'https://raggiogourmetpizza.com/#restaurant',
-    name: 'Raggio Gourmet & Pizza',
+    name: 'Sovrano Kitchen',
     image: [
       'https://raggiogourmetpizza.com/images/raggio-logo.png',
       'https://raggiogourmetpizza.com/window.svg',
     ],
     url: 'https://raggiogourmetpizza.com',
-    telephone: '+1-302-369-0553',
+    telephone: STORE.phoneJsonLd,
     priceRange: '$$',
     menu: 'https://raggiogourmetpizza.com/en#menu',
     servesCuisine: [
@@ -39,18 +41,13 @@ export default function RestaurantJsonLd() {
     openingHoursSpecification: [
       {
         '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
-        opens: '09:00',
-        closes: '21:00',
-      },
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Friday', 'Saturday'],
-        opens: '09:00',
-        closes: '22:00',
+        dayOfWeek: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        opens: STORE.hours[0].open,
+        closes: STORE.hours[0].close,
       },
     ],
     hasMap: 'https://maps.google.com/?q=681+E+Chestnut+Hill+Rd,+Newark,+DE+19713',
+    sameAs: Object.values(SOCIAL),
     potentialAction: {
       '@type': 'OrderAction',
       target: {

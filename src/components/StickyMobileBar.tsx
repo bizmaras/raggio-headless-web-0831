@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { ORDER_LINKS } from '@/config/ordering';
+import { HAS_ORDER_URL, ORDER_LINKS, STORE } from '@/config/ordering';
 
 interface StickyMobileBarProps {
   dict?: {
@@ -16,7 +16,7 @@ export default function StickyMobileBar({ dict }: StickyMobileBarProps) {
   const [isVisible, setIsVisible] = useState(false);
 
   const orderOnlineText = dict?.sticky_bar?.order_online || 'Order Online';
-  const phoneText = dict?.sticky_bar?.call || '(302) 369-0553';
+  const phoneText = dict?.sticky_bar?.call || STORE.phoneDisplay;
 
   useEffect(() => {
     let lastState = false;
@@ -49,9 +49,9 @@ export default function StickyMobileBar({ dict }: StickyMobileBarProps) {
     >
       <div className="flex items-center justify-between gap-3 max-w-lg mx-auto">
         <a
-          href="tel:3023690553"
+          href={STORE.phoneHref}
           className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl btn-ember text-white font-bold text-sm active:scale-95 transition-all shadow-md"
-          aria-label="Call Raggio Gourmet Pizza at (302) 369-0553"
+          aria-label={`Call Sovrano Kitchen at ${STORE.phoneDisplay}`}
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -72,12 +72,12 @@ export default function StickyMobileBar({ dict }: StickyMobileBarProps) {
 
         <a
           href={ORDER_LINKS.root}
-          target="_blank"
-          rel="noopener noreferrer"
+          target={HAS_ORDER_URL ? '_blank' : undefined}
+          rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
           className="flex-1 btn-gold py-2.5 px-4 text-sm"
-          aria-label="Order Online via FoodTec"
+          aria-label={HAS_ORDER_URL ? 'Order Online' : 'Call to order'}
         >
-          <span>{orderOnlineText}</span>
+          <span>{HAS_ORDER_URL ? orderOnlineText : 'Call to order'}</span>
           <svg
             className="w-4 h-4 text-ink shrink-0"
             fill="none"

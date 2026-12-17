@@ -4,9 +4,8 @@ import React, { useState, useEffect } from 'react';
 import CateringItemCard from './CateringItemCard';
 import * as cateringModule from '../data/cateringData';
 import { getLocalizedCateringItem } from '../data/cateringTranslations';
-import { ORDER_LINKS, STORE } from '@/config/ordering';
+import { HAS_ORDER_URL, ORDER_LINKS, STORE } from '@/config/ordering';
 import CateringCalculator from './CateringCalculator';
-import CorporateInvoicingPanel from './CorporateInvoicingPanel';
 
 interface CateringSectionProps {
   lang?: string;
@@ -43,7 +42,7 @@ export default function CateringSection({ dict, lang = 'en' }: CateringSectionPr
 
   const categories = Object.keys(categoriesMap);
 
-  const sectionTitle = dict?.catering?.title || 'Catering by Raggio';
+  const sectionTitle = dict?.catering?.title || 'Catering by Sovrano Kitchen';
   const locationBadge = dict?.catering?.location_badge || 'Newark, Delaware';
   const sectionSubtitle = dict?.catering?.subtitle || 'Feeding a crowd in Newark? All catering trays are available in Half or Full sizes.';
   const itemsCountLabel = dict?.catering?.items_count || 'items';
@@ -136,10 +135,10 @@ export default function CateringSection({ dict, lang = 'en' }: CateringSectionPr
           <a
             href={STORE.phoneHref}
             className="btn-gold py-1.5 px-3.5 text-xs font-bold shrink-0"
-            aria-label="Call Raggio for Catering: (302) 369-0553"
+            aria-label={`Call Sovrano Kitchen for Catering: ${STORE.phoneDisplay}`}
           >
             <span>📞</span>
-            <span>(302) 369-0553</span>
+            <span>{STORE.phoneDisplay}</span>
           </a>
         </div>
       </div>
@@ -167,9 +166,8 @@ export default function CateringSection({ dict, lang = 'en' }: CateringSectionPr
         </div>
       </div>
 
-      {/* Stage 3: planner + B2B invoicing sit above the full tray catalog */}
+      {/* Stage 3: planner sits above the full tray catalog */}
       <CateringCalculator lang={lang} />
-      <CorporateInvoicingPanel lang={lang} />
 
       {/* Category Sections & Tray Items */}
       {categories.map((categoryName) => {
@@ -242,15 +240,15 @@ export default function CateringSection({ dict, lang = 'en' }: CateringSectionPr
               className="btn-gold w-full sm:w-auto py-3 px-6 text-sm font-bold shadow-lg"
             >
               <span>📞</span>
-              <span>{isEs ? 'Llamar: (302) 369-0553' : 'Call: (302) 369-0553'}</span>
+              <span>{isEs ? `Llamar: ${STORE.phoneDisplay}` : `Call: ${STORE.phoneDisplay}`}</span>
             </a>
             <a
               href={ORDER_LINKS.catering}
-              target="_blank"
-              rel="noopener noreferrer"
+              target={HAS_ORDER_URL ? '_blank' : undefined}
+              rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
               className="w-full sm:w-auto py-3 px-6 rounded-full border border-panel-border bg-panel text-cream hover:border-gold/60 text-sm font-bold text-center transition-all"
             >
-              {isEs ? 'Pedir Online' : 'Order Online'}
+              {HAS_ORDER_URL ? (isEs ? 'Pedir Online' : 'Order Online') : 'Call to order'}
             </a>
           </div>
         </div>

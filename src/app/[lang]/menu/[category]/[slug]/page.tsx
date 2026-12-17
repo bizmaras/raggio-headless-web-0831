@@ -68,8 +68,8 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const itemDesc = localizedItem.Description || "Prepared fresh to order with premium Grande Mozzarella.";
   const price = parseFloat(matchedItem.Price) || 0;
 
-  const title = `${itemName} | Raggio Gourmet & Pizza Newark, DE`;
-  const description = `${itemDesc} Order ${itemName} ($${price.toFixed(2)}) fresh from Raggio Gourmet & Pizza in Newark, DE. Fast local delivery & takeout.`;
+  const title = `${itemName} | Sovrano Kitchen Newark, DE`;
+  const description = `${itemDesc} Order ${itemName} ($${price.toFixed(2)}) fresh from Sovrano Kitchen in Newark, DE. Fast local delivery & takeout.`;
 
   return {
     title,
@@ -78,7 +78,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
       itemName,
       `${itemName} Newark DE`,
       `${matchedCategory} Newark`,
-      "Raggio Gourmet & Pizza Newark Delaware",
+      "Sovrano Kitchen Newark Delaware",
     ],
     alternates: {
       canonical: `/${lang}/menu/${categorySlug}/${itemSlug}`,
@@ -91,7 +91,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
       title,
       description,
       url: `https://raggiogourmetpizza.com/${lang}/menu/${categorySlug}/${itemSlug}`,
-      siteName: "Raggio Gourmet & Pizza",
+      siteName: "Sovrano Kitchen",
       images: [
         {
           url: "https://raggiogourmetpizza.com/images/hero-pizza.png",

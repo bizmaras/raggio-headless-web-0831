@@ -6,12 +6,12 @@ const cspHeader = `
   style-src 'self' 'unsafe-inline';
   img-src 'self' data: blob: https://*.googleusercontent.com https://*.googleapis.com https://*.gstatic.com https://images.ctfassets.net https://raggiogourmetpizza.com;
   font-src 'self' data: https://fonts.gstatic.com;
-  connect-src 'self' https://*.datadoghq.com https://*.browser-intake-datadoghq.com https://places.googleapis.com https://*.googleapis.com https://*.google.com https://script.google.com https://*.foodtecsolutions.com https://raggiogourmetpizza.com;
+  connect-src 'self' https://*.datadoghq.com https://*.browser-intake-datadoghq.com https://*.googleapis.com https://*.google.com https://raggiogourmetpizza.com;
   frame-src 'self' https://www.google.com https://maps.google.com;
   frame-ancestors 'none';
   object-src 'none';
   base-uri 'self';
-  form-action 'self' https://*.foodtecsolutions.com;
+  form-action 'self';
   upgrade-insecure-requests;
 `.replace(/\s{2,}/g, ' ').trim();
 

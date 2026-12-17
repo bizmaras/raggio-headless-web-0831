@@ -1,4 +1,4 @@
-// Auto-generated Spanish Catering translations for Raggio Gourmet & Pizza
+// Auto-generated Spanish Catering translations for Sovrano Kitchen
 import type { CateringItem } from './cateringData';
 
 export interface CateringTranslation {

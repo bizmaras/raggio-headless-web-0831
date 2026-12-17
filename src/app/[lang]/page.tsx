@@ -25,19 +25,17 @@ import StickyMobileBar from "../../components/StickyMobileBar";
 
 import CateringSection from "../../components/CateringSection";
 import AnnouncementBar from "../../components/AnnouncementBar";
-import OrderTrustBadge from "../../components/OrderTrustBadge";
-import { ORDER_LINKS } from "../../config/ordering";
-const GoogleReviewsSection = dynamic(() => import("../../components/GoogleReviewsSection"));
-const DeferredWidgets = dynamic(() => import("../../components/DeferredWidgets"));
+import DeferredWidgets from "../../components/DeferredWidgets";
+import { ORDER_LINKS, SOCIAL, STORE } from "../../config/ordering";
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Restaurant",
-  name: "Raggio Gourmet & Pizza",
+  name: "Sovrano Kitchen",
   image: "https://www.raggiogourmetpizza.com/images/raggio-logo.png",
   "@id": "https://www.raggiogourmetpizza.com/#restaurant",
   url: "https://www.raggiogourmetpizza.com",
-  telephone: "+13023690553",
+  telephone: `+1${STORE.phoneDigits}`,
   priceRange: "$$",
   servesCuisine: ["Pizza", "Italian", "American", "Wings", "Latin American"],
   acceptsReservations: "false",
@@ -59,19 +57,14 @@ const jsonLd = {
   openingHoursSpecification: [
     {
       "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
-      opens: "09:00",
-      closes: "21:00",
-    },
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Friday", "Saturday"],
-      opens: "09:00",
-      closes: "22:00",
+      dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      opens: STORE.hours[0].open,
+      closes: STORE.hours[0].close,
     },
   ],
   menu: "https://www.raggiogourmetpizza.com/#menu",
   hasMenu: "https://www.raggiogourmetpizza.com/#menu",
+  sameAs: Object.values(SOCIAL),
   potentialAction: {
     "@type": "OrderAction",
     target: {
@@ -114,7 +107,6 @@ export default async function HomePage({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
         />
         <HeroSlider dict={dict} lang={lang} />
-        <OrderTrustBadge lang={lang} variant="panel" />
         <CategoryRail categoriesDict={dict.categories} lang={lang} />
 
         <ScrollReveal>
@@ -217,9 +209,6 @@ export default async function HomePage({
         <CateringSection dict={dict} lang={lang} />
         <ScrollReveal>
           <FAQ dict={dict} />
-        </ScrollReveal>
-        <ScrollReveal>
-          <GoogleReviewsSection dict={dict} />
         </ScrollReveal>
         </div>
       </main>

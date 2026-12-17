@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { MapPin, Phone, Clock } from 'lucide-react';
 import InstallAppButton from './InstallAppButton';
+import { STORE, SOCIAL } from '@/config/ordering';
 
 interface FooterProps {
   dict?: {
@@ -11,8 +12,7 @@ interface FooterProps {
       address?: string;
       phone?: string;
       store_hours?: string;
-      hours_week?: string;
-      hours_weekend?: string;
+      hours_text?: string;
       get_directions?: string;
       all_rights?: string;
       powered_by?: string;
@@ -25,11 +25,10 @@ export default function Footer({ dict, lang }: FooterProps) {
   const descriptionText = dict?.footer?.description ||
     'Serving Newark, Delaware with artisanal stone-baked pizzas, authentic Philly cheesesteaks, fresh pastas, and full-service event catering.';
   const storeHoursText = dict?.footer?.store_hours || 'Store Hours';
-  const hoursWeekText = dict?.footer?.hours_week || 'Sunday – Thursday: 9:00 AM – 9:00 PM';
-  const hoursWeekendText = dict?.footer?.hours_weekend || 'Friday – Saturday: 9:00 AM – 10:00 PM';
+  const hoursText = dict?.footer?.hours_text || (lang === 'es' ? STORE.hoursDisplay.es : STORE.hoursDisplay.en);
   const getDirectionsText = dict?.footer?.get_directions || 'Get Directions via Google Maps';
   const allRightsText = dict?.footer?.all_rights || 'All rights reserved.';
-  const poweredByText = dict?.footer?.powered_by || 'Online Ordering Powered by FoodTec Solutions';
+  const poweredByText = dict?.footer?.powered_by || 'Freshly prepared for pickup & local delivery';
 
   return (
     <footer
@@ -44,7 +43,7 @@ export default function Footer({ dict, lang }: FooterProps) {
             <div className="relative h-12 w-48">
               <Image
                 src="/images/raggio-logo.png"
-                alt="Raggio Gourmet & Pizza"
+                alt="Sovrano Kitchen"
                 fill
                 className="object-contain object-left"
               />
@@ -64,10 +63,10 @@ export default function Footer({ dict, lang }: FooterProps) {
             <div className="flex items-center gap-3">
               <Phone className="w-5 h-5 text-gold shrink-0" />
               <a
-                href="tel:+13023690553"
+                href={STORE.phoneHref}
                 className="hover:text-gold transition-colors font-semibold text-cream py-2.5 inline-flex items-center min-h-[44px]"
               >
-                (302) 369-0553
+                {STORE.phoneDisplay}
               </a>
             </div>
 
@@ -76,8 +75,7 @@ export default function Footer({ dict, lang }: FooterProps) {
               <Clock className="w-5 h-5 text-gold shrink-0 mt-0.5" />
               <div>
                 <p className="text-cream font-medium mb-1">{storeHoursText}</p>
-                <p className="text-xs text-stone font-medium">{hoursWeekText}</p>
-                <p className="text-xs text-stone font-medium">{hoursWeekendText}</p>
+                <p className="text-xs text-stone font-medium">{hoursText}</p>
               </div>
             </div>
           </div>
@@ -92,12 +90,38 @@ export default function Footer({ dict, lang }: FooterProps) {
               {getDirectionsText}
             </a>
             <InstallAppButton lang={lang} />
+            <div className="flex items-center gap-2">
+              <a
+                href={SOCIAL.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Sovrano Kitchen on Instagram"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-panel border border-panel-border text-stone hover:text-gold-bright hover:border-gold/60 transition-colors"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                </svg>
+              </a>
+              <a
+                href={SOCIAL.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Sovrano Kitchen on Facebook"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-panel border border-panel-border text-stone hover:text-gold-bright hover:border-gold/60 transition-colors"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                </svg>
+              </a>
+            </div>
           </div>
         </div>
 
         <div className="lg:col-span-7 h-[340px] rounded-2xl overflow-hidden border border-panel-border shadow-2xl relative bg-panel">
           <iframe
-            title="Raggio Gourmet & Pizza Location Map"
+            title="Sovrano Kitchen Location Map"
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3072.7663363071374!2d-75.72893522345598!3d39.63851087157648!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c703ec5e1b59ef%3A0x6b4f74f762a4d3f2!2s681%20E%20Chestnut%20Hill%20Rd%2C%20Newark%2C%20DE%2019713!5e0!3m2!1sen!2sus!4v1700000000000!5m2!1sen!2sus"
             width="100%"
             height="100%"
@@ -112,7 +136,7 @@ export default function Footer({ dict, lang }: FooterProps) {
 
       {/* Footer Bottom Bar */}
       <div className="max-w-7xl mx-auto pt-8 border-t border-panel-border/60 flex flex-col md:flex-row items-center justify-between text-xs text-stone font-medium gap-4">
-        <p>© {new Date().getFullYear()} Raggio Gourmet &amp; Pizza. {allRightsText}</p>
+        <p>© {new Date().getFullYear()} Sovrano Kitchen. {allRightsText}</p>
         <p>{poweredByText}</p>
       </div>
     </footer>

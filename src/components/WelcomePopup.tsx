@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { X, Gift, Pizza, CheckCircle2, AlertCircle } from 'lucide-react';
-import { ORDER_LINKS } from '@/config/ordering';
+import { HAS_ORDER_URL, ORDER_LINKS, STORE } from '@/config/ordering';
 
 export default function WelcomePopup() {
     const [isOpen, setIsOpen] = useState(false);
@@ -16,13 +16,13 @@ export default function WelcomePopup() {
     const [phone, setPhone] = useState('');
     const [isEs, setIsEs] = useState(false);
 
-    const FOODTEC_ORDER_URL = ORDER_LINKS.root;
+    const ORDER_URL = ORDER_LINKS.root;
 
     useEffect(() => {
         if (typeof window !== 'undefined') {
             setIsEs(window.location.pathname.startsWith('/es') || document.documentElement.lang === 'es');
         }
-        const hasSeenPopup = localStorage.getItem('raggio_welcome_seen');
+        const hasSeenPopup = localStorage.getItem('sovrano_welcome_seen');
         if (!hasSeenPopup) {
             const timer = setTimeout(() => setIsOpen(true), 3000);
             return () => clearTimeout(timer);
@@ -31,7 +31,7 @@ export default function WelcomePopup() {
 
     const handleClose = () => {
         setIsOpen(false);
-        localStorage.setItem('raggio_welcome_seen', 'true');
+        localStorage.setItem('sovrano_welcome_seen', 'true');
     };
 
     // Format phone to standard US (XXX) XXX-XXXX as user types
@@ -86,7 +86,7 @@ export default function WelcomePopup() {
                     setIsDuplicate(false);
                 }
                 setIsSubmitted(true);
-                localStorage.setItem('raggio_welcome_seen', 'true');
+                localStorage.setItem('sovrano_welcome_seen', 'true');
             } else {
                 setErrorMessage(result.error || 'Failed to submit registration. Please try again.');
             }
@@ -125,8 +125,8 @@ export default function WelcomePopup() {
                         </h2>
                         <p className="text-[#9e9b93] text-lg">
                             {isEs
-                                ? 'Únete a la familia Raggio hoy y obtén beneficios instantáneos en tu primer pedido.'
-                                : 'Join the Raggio family today and get instant perks on your first order.'}
+                                ? 'Únete a la familia Sovrano Kitchen hoy y obtén beneficios instantáneos en tu primer pedido.'
+                                : 'Join the Sovrano Kitchen family today and get instant perks on your first order.'}
                         </p>
                     </div>
                     <Pizza className="absolute -bottom-12 -left-12 w-64 h-64 text-[#c9a15c]/5 -rotate-12" aria-hidden="true" />
@@ -187,7 +187,7 @@ export default function WelcomePopup() {
                                 />
                                 <input
                                     type="tel"
-                                    placeholder={isEs ? 'Número de Teléfono (ej. 302-369-0553)' : 'Phone Number (e.g. 302-369-0553)'}
+                                    placeholder={isEs ? `Número de Teléfono (ej. ${STORE.phoneDisplay})` : `Phone Number (e.g. ${STORE.phoneDisplay})`}
                                     aria-label={isEs ? 'Número de Teléfono' : 'Phone Number'}
                                     required
                                     value={phone}
@@ -207,8 +207,8 @@ export default function WelcomePopup() {
 
                                 <p className="text-[11px] text-[#d1d5db] text-center leading-tight mt-3">
                                     {isEs
-                                        ? 'Al hacer clic en "Reclamar Mi 20% de Descuento", aceptas recibir correos promocionales y mensajes SMS de Raggio Gourmet Pizza. Puedes cancelar en cualquier momento.'
-                                        : 'By clicking \'Claim My 20% OFF\', you agree to receive promotional emails and SMS messages from Raggio Gourmet Pizza. You can opt out at any time.'}
+                                        ? 'Al hacer clic en "Reclamar Mi 20% de Descuento", aceptas recibir correos promocionales y mensajes SMS de Sovrano Kitchen. Puedes cancelar en cualquier momento.'
+                                        : 'By clicking \'Claim My 20% OFF\', you agree to receive promotional emails and SMS messages from Sovrano Kitchen. You can opt out at any time.'}
                                 </p>
                             </form>
                             <button
@@ -236,13 +236,13 @@ export default function WelcomePopup() {
                             </p>
 
                             <a
-                                href={FOODTEC_ORDER_URL}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                                href={ORDER_URL}
+                                target={HAS_ORDER_URL ? '_blank' : undefined}
+                                rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
                                 onClick={handleClose}
                                 className="inline-block w-full py-4 bg-[#c9a15c] text-[#14181d] font-bold text-lg rounded-xl hover:bg-[#b58e4e] hover:shadow-[0_0_20px_rgba(201,161,92,0.4)] transition-all mb-4 text-center cursor-pointer"
                             >
-                                {isEs ? 'Continuar al Portal de Pedidos' : 'Continue to Order Portal'}
+                                {HAS_ORDER_URL ? (isEs ? 'Continuar al Portal de Pedidos' : 'Continue to Order Portal') : 'Call to order'}
                             </a>
 
                             <button
@@ -273,13 +273,13 @@ export default function WelcomePopup() {
                             </p>
 
                             <a
-                                href={FOODTEC_ORDER_URL}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                                href={ORDER_URL}
+                                target={HAS_ORDER_URL ? '_blank' : undefined}
+                                rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
                                 onClick={handleClose}
                                 className="inline-block w-full py-4 bg-[#c9a15c] text-[#14181d] font-bold text-lg rounded-xl hover:bg-[#b58e4e] hover:shadow-[0_0_20px_rgba(201,161,92,0.4)] transition-all text-center cursor-pointer"
                             >
-                                {isEs ? 'Continuar al Portal de Pedidos' : 'Continue to Order Portal'}
+                                {HAS_ORDER_URL ? (isEs ? 'Continuar al Portal de Pedidos' : 'Continue to Order Portal') : 'Call to order'}
                             </a>
                         </div>
                     )}

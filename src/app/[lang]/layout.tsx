@@ -35,8 +35,8 @@ export async function generateMetadata({
   const isEs = lang === "es";
 
   const title = isEs
-    ? "Raggio Gourmet & Pizza | Pizza Autentica en Newark, DE"
-    : "Raggio Gourmet & Pizza | Authentic Pizza & Catering in Newark, DE";
+    ? "Sovrano Kitchen | Pizza Auténtica en Newark, DE"
+    : "Sovrano Kitchen | Authentic Pizza & Catering in Newark, DE";
 
   const description = isEs
     ? "Ordena pizzas gourmet frescas, strombolis, calzones, alitas y catering en línea. Entrega rápida en Newark, DE. 681 E Chestnut Hill Rd."
@@ -55,11 +55,11 @@ export async function generateMetadata({
       "Best pizza near University of Delaware",
       "Catering Newark DE",
       "Italian restaurant Newark DE",
-      "Raggio Pizza",
+      "Sovrano Kitchen",
     ],
-    authors: [{ name: "Raggio Gourmet & Pizza" }],
-    creator: "Raggio Gourmet & Pizza",
-    publisher: "Raggio Gourmet & Pizza",
+    authors: [{ name: "Sovrano Kitchen" }],
+    creator: "Sovrano Kitchen",
+    publisher: "Sovrano Kitchen",
     robots: {
       index: true,
       follow: true,
@@ -77,7 +77,7 @@ export async function generateMetadata({
       title,
       description,
       url: `https://raggiogourmetpizza.com/${lang}`,
-      siteName: "Raggio Gourmet & Pizza",
+      siteName: "Sovrano Kitchen",
       locale: isEs ? "es_US" : "en_US",
       type: "website",
       images: [
@@ -85,7 +85,7 @@ export async function generateMetadata({
           url: "https://raggiogourmetpizza.com/window.svg",
           width: 1200,
           height: 630,
-          alt: "Raggio Gourmet & Pizza Newark DE",
+          alt: "Sovrano Kitchen Newark DE",
         },
       ],
     },
@@ -107,7 +107,7 @@ export async function generateMetadata({
     appleWebApp: {
       capable: true,
       statusBarStyle: "black-translucent",
-      title: "Raggio Pizza",
+      title: "Sovrano Kitchen",
     },
     manifest: "/manifest.webmanifest",
   };

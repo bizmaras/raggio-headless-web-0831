@@ -112,7 +112,7 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
       onClick={() => setShowModal(false)}
       role="dialog"
       aria-modal="true"
-      aria-label="Install Raggio VIP App Guide"
+      aria-label="Install Sovrano Kitchen App Guide"
     >
       <div
         className="bg-[#12151a] border border-[#d4af62]/40 rounded-3xl p-6 sm:p-7 max-w-sm sm:max-w-md w-full shadow-[0_25px_60px_rgba(0,0,0,0.9)] relative text-left my-auto animate-in fade-in zoom-in-95 duration-200"
@@ -131,11 +131,11 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
         {/* App Branding */}
         <div className="flex items-center gap-3.5 mb-5 pr-8">
           <div className="w-12 h-12 rounded-2xl border border-[#d4af62] bg-[#101216] p-1 flex items-center justify-center shadow-[0_0_15px_rgba(212,175,98,0.3)] shrink-0 overflow-hidden">
-            <img src="/icons/icon-192.png" alt="Raggio Logo" className="w-full h-full object-contain rounded-xl" />
+            <img src="/icons/icon-192.png" alt="Sovrano Kitchen Logo" className="w-full h-full object-contain rounded-xl" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-extrabold text-white text-base leading-tight">Raggio VIP App</h3>
+              <h3 className="font-extrabold text-white text-base leading-tight">Sovrano Kitchen App</h3>
               <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-[#d4af62]/15 text-[#ebd092] border border-[#d4af62]/30">
                 PWA
               </span>
@@ -267,7 +267,7 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
               <div className="pt-0.5 leading-snug">
                 {isTr ? (
                   <>
-                    Sağ üst köşedeki <strong className="text-white">"Ekle"</strong> butonuna basın. Raggio VIP App ana ekranınıza eklendi!
+                    Sağ üst köşedeki <strong className="text-white">"Ekle"</strong> butonuna basın. Sovrano Kitchen App ana ekranınıza eklendi!
                   </>
                 ) : isEs ? (
                   <>
@@ -362,7 +362,7 @@ export default function InstallAppButton({ className = '', children, lang }: Ins
         <button
           type="button"
           onClick={handleInstallClick}
-          aria-label="Install Raggio VIP App"
+          aria-label="Install Sovrano Kitchen App"
           className={'inline-flex items-center gap-2 bg-[#181c22] border border-[#d4af62]/60 text-[#ebd092] hover:bg-[#d4af62] hover:text-[#1c1408] font-bold text-xs px-5 py-2.5 rounded-full transition-all duration-200 cursor-pointer shadow-sm active:scale-95 ' + className}
         >
           <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 shrink-0 text-[#d4af62]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">

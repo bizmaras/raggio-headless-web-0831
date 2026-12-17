@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { X, Plus, Minus, Trash2, ShoppingBag } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
-import { ORDER_LINKS } from '@/config/ordering';
+import { HAS_ORDER_URL, ORDER_LINKS } from '@/config/ordering';
 
 export default function CartDrawer() {
   const { cart, isCartOpen, closeCart, updateQuantity, removeFromCart, clearCart } = useCartStore();
@@ -118,23 +118,25 @@ export default function CartDrawer() {
               <div className="space-y-3">
                 <a
                   href={ORDER_LINKS.root}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target={HAS_ORDER_URL ? '_blank' : undefined}
+                  rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
                   onClick={closeCart}
                   className="block w-full py-3 bg-[#8D744E] hover:bg-[#735E3F] text-black font-extrabold rounded-xl transition-all cursor-pointer text-center"
                 >
-                  Checkout (Standard Menu)
+                  {HAS_ORDER_URL ? 'Checkout (Standard Menu)' : 'Call to order'}
                 </a>
 
-                <a
-                  href={ORDER_LINKS.catering}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={closeCart}
-                  className="block w-full py-3 border border-[#8D744E] text-[#8D744E] hover:bg-[#8D744E] hover:text-black font-extrabold rounded-xl transition-all cursor-pointer text-center"
-                >
-                  Checkout (Catering)
-                </a>
+                {HAS_ORDER_URL && (
+                  <a
+                    href={ORDER_LINKS.catering}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={closeCart}
+                    className="block w-full py-3 border border-[#8D744E] text-[#8D744E] hover:bg-[#8D744E] hover:text-black font-extrabold rounded-xl transition-all cursor-pointer text-center"
+                  >
+                    Checkout (Catering)
+                  </a>
+                )}
               </div>
 
               <button

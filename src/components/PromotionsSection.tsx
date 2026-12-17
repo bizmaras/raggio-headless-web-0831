@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { BookOpen } from 'lucide-react';
-import { ORDER_LINKS } from '@/config/ordering';
+import { HAS_ORDER_URL, ORDER_LINKS } from '@/config/ordering';
 
 interface PromoItem {
   id: string;
@@ -239,11 +239,11 @@ export default function PromotionsSection({ dict }: PromotionsSectionProps) {
 
               <a
                 href={promo.orderUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                target={HAS_ORDER_URL ? '_blank' : undefined}
+                rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
                 className="w-full btn-gold py-2.5 px-4 text-xs"
               >
-                {orderDealText}
+                {HAS_ORDER_URL ? orderDealText : 'Call to order'}
                 <span aria-hidden="true">&rarr;</span>
               </a>
             </div>
@@ -305,11 +305,11 @@ export default function PromotionsSection({ dict }: PromotionsSectionProps) {
 
             <a
               href={selectedPromo.orderUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              target={HAS_ORDER_URL ? '_blank' : undefined}
+              rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
               className="w-full btn-gold py-3 text-sm"
             >
-              {orderDealText} &rarr;
+              {HAS_ORDER_URL ? orderDealText : 'Call to order'} &rarr;
             </a>
           </div>
         </div>,

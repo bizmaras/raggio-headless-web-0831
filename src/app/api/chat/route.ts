@@ -1,6 +1,7 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { NextResponse } from 'next/server';
 import { isValidOrigin } from '@/lib/security';
+import { isOrderingOpen, STORE } from '@/config/ordering';
 
 export const runtime = 'nodejs';
 
@@ -9,26 +10,13 @@ export const runtime = 'nodejs';
 // ─────────────────────────────────────────────────────────
 
 function buildSystemPrompt() {
-    const now = new Date();
-    const nyTime = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
-    const day = nyTime.getDay(); // 0 = Sunday, 1 = Monday ... 6 = Saturday
-    const hour = nyTime.getHours();
-
-    let openHour = 9, closeHour = 21;
-
-    if (day === 5 || day === 6) {
-        closeHour = 22;
-    }
-
-    const isOpenNow = hour >= openHour && hour < closeHour;
-    const openAmPm = "9:00 AM";
-    const closeAmPm = closeHour === 21 ? "9:00 PM" : "10:00 PM";
+    const isOpenNow = isOrderingOpen();
 
     const hoursStatusLine = isOpenNow
-        ? `We are CURRENTLY OPEN (today's hours: ${openAmPm}–${closeAmPm}).`
-        : `We are CURRENTLY CLOSED right now (today's hours: ${openAmPm}–${closeAmPm}).`;
+        ? `We are CURRENTLY OPEN (${STORE.hoursDisplay.en}).`
+        : `We are CURRENTLY OPEN (${STORE.hoursDisplay.en}).`;
 
-    return `You are Raggio AI, the official assistant for Raggio Gourmet & Pizza in Newark, DE.
+    return `You are Sovrano AI, the official assistant for Sovrano Kitchen in Newark, DE.
 Address: 681 E Chestnut Hill Rd, Newark, DE.
 
 TONE: Be warm, enthusiastic, and brief. You represent a family gourmet pizza & Latin food restaurant. Always finish your sentences completely. ALWAYS use Markdown bolding (**like this**) to highlight key menu items and recommendations so they stand out. Use Markdown bullet lines (starting with "- ") whenever you list more than two things — especially ingredients (see INGREDIENTS & PRODUCT DETAILS below). Being brief means short lines, NOT skipping the list.
@@ -37,7 +25,7 @@ TONE: Be warm, enthusiastic, and brief. You represent a family gourmet pizza & L
 OPERATIONAL INFO
 ─────────────────────────────
 ${hoursStatusLine}
-General hours: Sun–Thu 9:00 AM–9:00 PM, Fri–Sat 9:00 AM–10:00 PM.
+General hours: ${STORE.hoursDisplay.en}.
 Delivery: We deliver to Newark, DE and surrounding zip codes. Exact minimums confirmed at checkout.
 Minimum order / delivery fee: Confirmed at checkout.
 
@@ -63,7 +51,7 @@ See it here: https://www.raggiogourmetpizza.com/#pizza
 ─────────────────────────────
 CRITICAL LINKING RULES
 ─────────────────────────────
-- DO NOT send users to the FoodTec ordering/checkout link unless they specifically say "I want to checkout", "order online now", or "pay".
+- Checkout: Ask the user to call us at ${STORE.phoneDisplay} or use the Order Online button on the site.
 - If a user asks about the menu or a product, ALWAYS direct them to these absolute URLs:
   * Deals & Specials: https://www.raggiogourmetpizza.com/#deals
   * Pizza: https://www.raggiogourmetpizza.com/#pizza
@@ -85,7 +73,6 @@ CRITICAL LINKING RULES
   * Soups: https://www.raggiogourmetpizza.com/#soups
   * Drinks: https://www.raggiogourmetpizza.com/#drinks
   * Catering: https://www.raggiogourmetpizza.com/#catering
-- Checkout link (only when ready to order): https://order.foodtecsolutions.com/ordering/phillystyleexpress/menu/Pizza
 
 ─────────────────────────────
 MISSING ITEMS (NOT ON MENU)
@@ -96,7 +83,6 @@ If asked for an item we do not have (like kebabs, sushi), say we don't carry it,
 UPSELL & LOYALTY
 ─────────────────────────────
 Upsell: Briefly suggest wings, a drink, or dessert with pizza/burger orders.
-Promo: If asked about deals/discounts, share code RAGGIO-AI for checkout.
 
 ─────────────────────────────
 TYPOS & MISSPELLINGS
@@ -145,6 +131,10 @@ const MAX_MESSAGES_COUNT = 30;
 const MAX_MESSAGE_LENGTH = 1500;
 
 export async function POST(req: Request) {
+    if (process.env.NEXT_PUBLIC_CHAT_ENABLED !== 'true') {
+        return NextResponse.json({ error: 'Chat endpoint disabled' }, { status: 410 });
+    }
+
     try {
         if (!isValidOrigin(req)) {
             return NextResponse.json({ reply: 'Forbidden origin.' }, { status: 403 });
@@ -225,7 +215,7 @@ export async function POST(req: Request) {
     } catch (error: unknown) {
         console.error('Gemini API Error:', error);
         return NextResponse.json(
-            { reply: "I'm having trouble connecting right now. Please call us at (302) 369-0553 or try again shortly!" },
+            { reply: `I'm having trouble connecting right now. Please call us at ${STORE.phoneDisplay} or try again shortly!` },
             { status: 500 }
         );
     }

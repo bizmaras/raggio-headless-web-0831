@@ -15,7 +15,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { ORDER_LINKS, STORE } from '@/config/ordering';
+import { HAS_ORDER_URL, ORDER_LINKS, STORE } from '@/config/ordering';
 
 interface CateringItemCardProps {
   name: string;
@@ -29,7 +29,7 @@ interface CateringItemCardProps {
   lang?: string;
 }
 
-const FOODTEC_URL = ORDER_LINKS.catering;
+const CATERING_ORDER_URL = ORDER_LINKS.catering;
 
 const parsePrice = (v?: string | number): number =>
   typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(/[^0-9.]/g, '')) || 0;
@@ -57,8 +57,8 @@ export default function CateringItemCard({
 }: CateringItemCardProps) {
   const es = lang ? lang === 'es' : halfLabel === 'MEDIANO'; // legacy fallback only
   const t = es
-    ? { guest: 'por invitado', serves: 'Sirve', people: 'personas', details: 'Ver porciones', order: 'Ordenar catering', close: 'Cerrar', tray: 'Bandeja', via: `Pago con ${STORE.checkoutBrand} · misma cocina`, fallback: 'Preparado al momento para sus eventos.' }
-    : { guest: 'per guest', serves: 'Serves', people: 'guests', details: 'Servings & details', order: 'Order catering', close: 'Close', tray: 'Tray', via: `Checkout by ${STORE.checkoutBrand} · same kitchen`, fallback: 'Made fresh to order for your event.' };
+    ? { guest: 'por invitado', serves: 'Sirve', people: 'personas', details: 'Ver porciones', order: 'Ordenar catering', close: 'Cerrar', tray: 'Bandeja', via: 'Preparado fresco en nuestra cocina', fallback: 'Preparado al momento para sus eventos.' }
+    : { guest: 'per guest', serves: 'Serves', people: 'guests', details: 'Servings & details', order: 'Order catering', close: 'Close', tray: 'Tray', via: 'Made fresh in our kitchen', fallback: 'Made fresh to order for your event.' };
 
   const options = [
     { id: 'half', label: halfLabel, price: parsePrice(half), serves: servesHalf },
@@ -102,13 +102,13 @@ export default function CateringItemCard({
 
   const orderBtn = (
     <a
-      href={FOODTEC_URL}
-      target="_blank"
-      rel="noopener noreferrer"
+      href={CATERING_ORDER_URL}
+      target={HAS_ORDER_URL ? '_blank' : undefined}
+      rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
       data-dd-action-name={`catering_order:${name}:${chosen?.id ?? 'na'}`}
       className="inline-flex w-full items-center justify-center gap-2 h-11 rounded-xl bg-ember hover:bg-ember-hover text-white text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
     >
-      {t.order}{chosen ? ` · ${chosen.label} $${chosen.price.toFixed(2)}` : ''}
+      {HAS_ORDER_URL ? `${t.order}${chosen ? ` · ${chosen.label} $${chosen.price.toFixed(2)}` : ''}` : 'Call to order'}
     </a>
   );
 

@@ -28,10 +28,9 @@
  */
 
 import { CHEESE_LADDER, GOURMET_LADDER, GOURMET_EXCEPTIONS } from './pizzaPricing';
+import { ORDER_URL } from '@/config/ordering';
 
 export const FOODTEC_VERIFIED_AT = '2026-09-25';
-
-const FOODTEC_BASE = 'https://order.foodtecsolutions.com/ordering/phillystyleexpress/menu';
 
 /** FoodTec category route names, exactly as FoodTec spells them. */
 export const FOODTEC_CATEGORY = {
@@ -67,8 +66,8 @@ export const FOODTEC_CATEGORY = {
 
 export type FoodTecCategoryKey = keyof typeof FOODTEC_CATEGORY;
 
-export function foodtecUrl(key: FoodTecCategoryKey): string {
-  return `${FOODTEC_BASE}/${encodeURIComponent(FOODTEC_CATEGORY[key]).replace(/%21/g, '!')}`;
+export function foodtecUrl(_key: FoodTecCategoryKey): string {
+  return ORDER_URL;
 }
 
 /** Website category (mockData "Category") → FoodTec category page. */

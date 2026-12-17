@@ -26,21 +26,21 @@
         "title": "Spicy Buffalo Chicken",
         "description": "Tender chicken tossed in fiery buffalo sauce with creamy ranch drizzle. A local favorite in Newark.",
         "ctaText": "Try Buffalo Chicken",
-        "seoAlt": "Spicy Buffalo Chicken Pizza - Raggio Gourmet Newark"
+        "seoAlt": "Spicy Buffalo Chicken Pizza - Sovrano Kitchen Newark"
       },
       {
         "tag": "CLASSIC SPECIALTY",
         "title": "Artisanal Pepperoni",
         "description": "Crispy cupped beef pepperoni, melted Grande Mozzarella, rich San Marzano tomato sauce, and fresh basil on stone-baked crust.",
         "ctaText": "Order Pepperoni",
-        "seoAlt": "Artisanal Pepperoni Pizza - Raggio Gourmet Newark DE"
+        "seoAlt": "Artisanal Pepperoni Pizza - Sovrano Kitchen Newark DE"
       },
       {
         "tag": "CHEF'S SIGNATURE",
         "title": "White Spinach & Ricotta",
         "description": "Fresh baby spinach, velvety whole-milk ricotta, garlic-infused olive oil, and melted mozzarella on stone-baked blistered crust.",
         "ctaText": "Try White Spinach",
-        "seoAlt": "White Spinach and Ricotta Pizza - Raggio Gourmet Newark DE"
+        "seoAlt": "White Spinach and Ricotta Pizza - Sovrano Kitchen Newark DE"
       }
     ]
   },
@@ -148,7 +148,7 @@
     "delivery": "Average Delivery"
   },
   "catering": {
-    "title": "Catering by Raggio",
+    "title": "Catering by Sovrano Kitchen",
     "location_badge": "Newark, Delaware",
     "subtitle": "Feeding a crowd in Newark? All catering trays are available in Half or Full sizes.",
     "items_count": "items",
@@ -162,7 +162,7 @@
     "questions": [
       {
         "question": "Do you deliver pizza in Newark, DE?",
-        "answer": "Yes, Raggio Gourmet Pizza offers fast and reliable delivery throughout Newark, Delaware. We deliver to residential neighborhoods, local businesses, and directly to the University of Delaware (UD) campus. You can easily order online or call us at (302) 369-0553."
+        "answer": "Yes, Sovrano Kitchen offers fast and reliable delivery throughout Newark, Delaware. We deliver to residential neighborhoods, local businesses, and directly to the University of Delaware (UD) campus. You can easily order online or call us at (302) 775-7777."
       },
       {
         "question": "What are your most popular menu items?",
@@ -173,8 +173,8 @@
         "answer": "Yes, we provide catering for events of all sizes. We can accommodate large bulk orders for UD tailgates, corporate lunches, office meetings, and family gatherings with our XL pizzas, wing platters, and hot sandwiches."
       },
       {
-        "question": "How do I order online from Raggio Gourmet Pizza?",
-        "answer": "You can place an order directly through our website for instant pickup or delivery. Please note that our secure online checkout is processed through our sister-system, Philly Style Express, so you are in the right place when you click to order!"
+        "question": "How do I order online from Sovrano Kitchen?",
+        "answer": "You can place an order directly through our website for instant pickup or delivery, or call us at (302) 775-7777."
       },
       {
         "question": "What are your current pizza specials?",
@@ -185,16 +185,15 @@
   "footer": {
     "description": "Serving Newark, Delaware with artisanal stone-baked pizzas, authentic Philly cheesesteaks, fresh pastas, and full-service event catering.",
     "address": "681 E Chestnut Hill Rd, Newark, DE 19713",
-    "phone": "(302) 369-0553",
+    "phone": "(302) 775-7777",
     "store_hours": "Store Hours",
-    "hours_week": "Sunday – Thursday: 9:00 AM – 9:00 PM",
-    "hours_weekend": "Friday – Saturday: 9:00 AM – 10:00 PM",
+    "hours_text": "Open 24 Hours, 7 Days a Week",
     "get_directions": "Get Directions via Google Maps",
     "all_rights": "All rights reserved.",
-    "powered_by": "Online Ordering Powered by FoodTec Solutions"
+    "powered_by": "Freshly prepared for pickup & local delivery"
   },
   "sticky_bar": {
-    "call": "(302) 369-0553",
+    "call": "(302) 775-7777",
     "order_online": "Order Online"
   },
   "reviews": {
@@ -228,7 +227,7 @@
     "topping_tab": "4. Topping",
     "dishes": {
       "pepperoni": {
-        "name": "Raggio Artisan Pepperoni",
+        "name": "Sovrano Artisan Pepperoni",
         "price": "$15.99 + topping",
         "topping_badge": "Crispy Cupped Pepperoni",
         "topping_sub": "Cup & Char",
@@ -248,7 +247,7 @@
         "topping_sub": "Sausage, Bacon, Meatballs",
         "crust_title": "48-Hour Cold-Fermented Dough",
         "crust_desc": "Heavy-duty stone-baked crust engineered to hold generous savory meat toppings with a crisp bite.",
-        "sauce_title": "Rich Raggio Signature Pizza Sauce",
+        "sauce_title": "Rich Sovrano Signature Pizza Sauce",
         "sauce_desc": "Balanced acidity and aromatic herbs designed to complement hearty meats without overwhelming them.",
         "cheese_title": "Double Layer Mozzarella & Provolone",
         "cheese_desc": "A double layer of whole-milk mozzarella binding the meats together with a velvety pull.",

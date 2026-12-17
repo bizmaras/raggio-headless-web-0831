@@ -1,7 +1,7 @@
 /**
  * Buffer Social Media Automation Library
  * Integrates with Buffer Publish API to schedule & publish social posts
- * for Raggio Gourmet & Pizza.
+ * for Sovrano Kitchen.
  */
 
 export interface BufferPostPayload {

@@ -24,8 +24,7 @@ import {
   SLICES_PER_LG,
   SELF_SERVE_MAX_GUESTS,
 } from '@/data/cateringEngine';
-import { ORDER_LINKS, STORE } from '@/config/ordering';
-import { B2B, UDEL_RULES } from '@/config/b2b';
+import { HAS_ORDER_URL, ORDER_LINKS, STORE } from '@/config/ordering';
 
 type Lang = 'en' | 'es';
 
@@ -33,7 +32,7 @@ const COPY = {
   en: {
     kicker: 'Catering Planner · Newark, DE',
     title: 'Build the order your event actually needs.',
-    lede: `Planned against the conservative end of our tray ranges — half tray ${HALF_SERVES}, full tray ${FULL_SERVES} portions — so you never run short. Prices are the live FoodTec catering menu.`,
+    lede: `Planned against the conservative end of our tray ranges — half tray ${HALF_SERVES}, full tray ${FULL_SERVES} portions — so you never run short.`,
     guests: 'Guests',
     guestsHint: '10 to 500+. Above 200 our catering manager confirms kitchen timing personally.',
     event: 'Occasion',
@@ -49,22 +48,21 @@ const COPY = {
     total: 'Estimated food total',
     taxLine: 'Delaware sales tax',
     taxZero: '$0.00 — Delaware has no sales tax',
-    delivery: 'Delivery / fees shown at FoodTec checkout',
+    delivery: 'Delivery / fees confirmed at checkout',
     copy: 'Copy order checklist',
-    copied: 'Copied — paste into FoodTec notes or your PO',
-    openCatering: 'Open FoodTec · Catering',
-    openPizza: 'Then add pizzas · FoodTec Pizza',
-    call: 'Call the catering concierge',
+    copied: 'Copied — paste into order notes or email',
+    openCatering: 'Order Catering Online',
+    openPizza: 'Add Pizzas Online',
+    call: 'Call the catering team',
     orgLabel: 'Organization (for the receipt)',
-    poLabel: 'PO / cost center / grant #',
+    poLabel: 'PO / cost center / reference #',
     toLabel: 'Deliver to (building & room)',
     whenLabel: 'Date & time',
-    howTo: 'How checkout works',
+    howTo: 'How ordering works',
     howSteps: [
-      'Copy the checklist — it lists every item with the exact FoodTec button name and size.',
-      'Open FoodTec · Catering, tap each item, choose HALF TRAY or FULL TRAY, and set the quantity.',
-      'Pizzas live in the FoodTec Pizza menu — same cart, same checkout.',
-      `Checkout is processed by ${STORE.checkoutBrand} (our sister kitchen at the same address). Schedule a future time if we are closed.`,
+      'Copy the checklist — it lists every item and size.',
+      'Use our online ordering link or call our catering team to confirm quantities.',
+      'Schedule a future time if we are currently closed.',
     ],
     diets: { standard: 'Main', veg: 'Vegetarian', gf: 'Gluten-free', halal: 'Halal/Kosher-friendly' } as Record<Diet, string>,
     courses: { main: 'Mains', protein: 'Proteins', handheld: 'Subs & wraps', salad: 'Salads', app: 'Starters', pizza: 'Pizza' } as Record<string, string>,
@@ -77,7 +75,7 @@ const COPY = {
   es: {
     kicker: 'Planificador de Catering · Newark, DE',
     title: 'Arme el pedido que su evento realmente necesita.',
-    lede: `Calculado con el extremo conservador de nuestras bandejas — media ${HALF_SERVES}, completa ${FULL_SERVES} porciones. Precios del menú de catering en FoodTec.`,
+    lede: `Calculado con el extremo conservador de nuestras bandejas — media ${HALF_SERVES}, completa ${FULL_SERVES} porciones.`,
     guests: 'Invitados',
     guestsHint: 'De 10 a 500+. Más de 200: nuestro gerente de catering confirma los tiempos personalmente.',
     event: 'Ocasión',
@@ -93,22 +91,21 @@ const COPY = {
     total: 'Total estimado de comida',
     taxLine: 'Impuesto de Delaware',
     taxZero: '$0.00 — Delaware no cobra impuesto sobre ventas',
-    delivery: 'Entrega / cargos en el pago de FoodTec',
+    delivery: 'Entrega / cargos confirmados al pagar',
     copy: 'Copiar lista del pedido',
-    copied: 'Copiado — péguelo en las notas de FoodTec o su orden de compra',
-    openCatering: 'Abrir FoodTec · Catering',
-    openPizza: 'Luego pizzas · FoodTec Pizza',
-    call: 'Llamar al concierge de catering',
+    copied: 'Copiado — péguelo en las notas del pedido o correo',
+    openCatering: 'Ordenar Catering en Línea',
+    openPizza: 'Agregar Pizzas en Línea',
+    call: 'Llamar al equipo de catering',
     orgLabel: 'Organización (para el recibo)',
-    poLabel: 'Orden de compra / centro de costo',
+    poLabel: 'Orden de compra / referencia',
     toLabel: 'Entregar en (edificio y sala)',
     whenLabel: 'Fecha y hora',
-    howTo: 'Cómo funciona el pago',
+    howTo: 'Cómo funciona el pedido',
     howSteps: [
-      'Copie la lista — incluye cada artículo con el nombre exacto del botón en FoodTec.',
-      'Abra FoodTec · Catering, elija HALF TRAY o FULL TRAY y la cantidad.',
-      'Las pizzas están en el menú Pizza de FoodTec — mismo carrito.',
-      `El pago lo procesa ${STORE.checkoutBrand} (nuestra cocina hermana, misma dirección). Programe una hora futura si estamos cerrados.`,
+      'Copie la lista — incluye cada artículo y tamaño.',
+      'Use nuestro enlace de pedido en línea o llame al equipo de catering para confirmar cantidades.',
+      'Programe una hora futura si estamos cerrados.',
     ],
     diets: { standard: 'Principal', veg: 'Vegetariano', gf: 'Sin gluten', halal: 'Apto Halal/Kosher' } as Record<Diet, string>,
     courses: { main: 'Platos', protein: 'Proteínas', handheld: 'Subs y wraps', salad: 'Ensaladas', app: 'Entradas', pizza: 'Pizza' } as Record<string, string>,
@@ -121,8 +118,8 @@ const COPY = {
 } as const;
 
 const EVENTS: { id: EventType; en: [string, string]; es: [string, string] }[] = [
-  { id: 'udel', en: ['UDel Academic Seminar', 'Lunch-weight, low-mess, P-Card ready'], es: ['Seminario UDel', 'Almuerzo ligero, listo para P-Card'] },
-  { id: 'hospital', en: ['Hospital Night Shift', 'Handhelds that hold and reheat'], es: ['Turno nocturno hospital', 'Comida que aguanta y se recalienta'] },
+  { id: 'udel', en: ['Academic Seminar', 'Lunch-weight, low-mess, itemized receipt'], es: ['Seminario Académico', 'Almuerzo ligero, recibo detallado'] },
+  { id: 'hospital', en: ['Late / Evening Shift', 'Handhelds that hold and reheat'], es: ['Turno Nocturno', 'Comida que aguanta y se recalienta'] },
   { id: 'corporate', en: ['Corporate Meeting', 'Balanced plate, pasta + salad'], es: ['Reunión corporativa', 'Plato balanceado, pasta + ensalada'] },
   { id: 'athletic', en: ['Athletic Team Banquet', 'Protein-forward, ×1.35 appetite'], es: ['Banquete deportivo', 'Más proteína, apetito ×1.35'] },
 ];
@@ -134,15 +131,6 @@ const TIERS: { id: BudgetTier; en: [string, string]; es: [string, string] }[] = 
 ];
 
 const QUICK = [15, 30, 60, 120, 250, 500];
-
-/** Store closing time for "today" in America/New_York, e.g. "9:00 PM". Client-only. */
-function closingTimeToday(now = new Date()): string {
-  const wd = new Intl.DateTimeFormat('en-US', { timeZone: STORE.timeZone, weekday: 'short' }).format(now);
-  const idx = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(wd);
-  const slot = STORE.hours[idx >= 0 ? idx : 0];
-  const [h, m] = slot.close.split(':').map(Number);
-  return new Date(2000, 0, 1, h, m).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-}
 
 export default function CateringCalculator({ lang = 'en' }: { lang?: string; dict?: unknown }) {
   const L: Lang = lang === 'es' ? 'es' : 'en';
@@ -156,9 +144,6 @@ export default function CateringCalculator({ lang = 'en' }: { lang?: string; dic
   const [includePizza, setIncludePizza] = useState(true);
   const [meta, setMeta] = useState({ org: '', po: '', deliverTo: '', when: '' });
   const [copied, setCopied] = useState(false);
-  // SSR always renders the default 'udel' event, so the time-zone-dependent
-  // hospital copy is only ever computed on the client → no hydration mismatch.
-  const closeAt = event === 'hospital' ? closingTimeToday() : '';
 
   const plan: Plan = useMemo(
     () => buildPlan({ guests, event, tier, split, includePizza }),
@@ -237,17 +222,9 @@ export default function CateringCalculator({ lang = 'en' }: { lang?: string; dic
         </div>
         <div className="flex flex-col justify-end gap-2 md:items-end md:text-right">
           <span className="text-[11px] uppercase tracking-[0.2em] text-stone">{t.call}</span>
-          <a href={B2B.concierge.phoneHref} className="font-display text-2xl text-cream underline decoration-[var(--color-gold)] decoration-1 underline-offset-[6px] hover:text-gold">
-            {B2B.concierge.phoneDisplay}
+          <a href={STORE.phoneHref} className="font-display text-2xl text-cream underline decoration-[var(--color-gold)] decoration-1 underline-offset-[6px] hover:text-gold">
+            {STORE.phoneDisplay}
           </a>
-          {B2B.concierge.managerName && (
-            <span className="text-xs text-stone">
-              {B2B.concierge.managerName}
-              {B2B.concierge.managerDirectDisplay && (
-                <> · <a className="underline" href={B2B.concierge.managerDirectHref}>{B2B.concierge.managerDirectDisplay}</a></>
-              )}
-            </span>
-          )}
         </div>
       </header>
 
@@ -422,28 +399,17 @@ export default function CateringCalculator({ lang = 'en' }: { lang?: string; dic
           <div className="mt-6 space-y-2 text-xs leading-relaxed">
             {plan.flags.splitClamped && <p className="rounded-xl border border-panel-border p-3 text-stone">{t.clamped}</p>}
             {plan.flags.concierge && <p className="rounded-xl border border-gold p-3 text-cream">{t.concierge}</p>}
-            {event === 'udel' && (
-              <p className={`rounded-xl border p-3 ${plan.flags.overPCardLimit ? 'border-[var(--color-ember)] text-cream' : 'border-panel-border text-stone'}`}>
-                {plan.flags.overPCardLimit
-                  ? L === 'es'
-                    ? `Supera el límite de ${usd(UDEL_RULES.singleTransactionLimit * 100)} por transacción de la UD Credit Card. La UD prohíbe dividir compras: use una orden en UDX.`
-                    : `Exceeds the ${usd(UDEL_RULES.singleTransactionLimit * 100)} UD Credit Card single-transaction limit. UD policy prohibits splitting a purchase — route this through a UDX purchase order.`
-                  : L === 'es'
-                    ? 'Listo para P-Card: recibirá un recibo detallado. Concur pedirá la lista de asistentes.'
-                    : 'P-Card ready: you will receive an itemized receipt. Concur will ask for your attendee list — see the P-Card guide below.'}
-              </p>
-            )}
             {event === 'hospital' && (
               <p className="rounded-xl border border-panel-border p-3 text-stone">
                 {L === 'es'
-                  ? `El turno nocturno empieza cuando nuestra cocina cierra (hoy ${closeAt}). Programe la entrega antes del cierre; pasta, tenders y pizza se recalientan bien.`
-                  : `Night shift starts as our kitchen closes (today ${closeAt}). Schedule delivery before close — pasta, tenders and pizza all reheat well for the 2 a.m. break.`}
+                  ? 'Abiertos 24/7: podemos entregar pedidos frescos de turno nocturno a cualquier hora. Pasta, tenders y pizza se mantienen y recalientan muy bien.'
+                  : 'Open 24/7: we can deliver fresh late-shift orders any time of night. Pasta, tenders and pizza all hold and reheat well.'}
               </p>
             )}
             {(plan.flags.gfNoPizza || plan.groups.veg + plan.groups.gf + plan.groups.halal > 0) && (
               <p className="rounded-xl border border-panel-border p-3 text-stone">{t.dietDisclaimer}</p>
             )}
-            {hasPlates && <p className="text-stone">{t.micro}: FoodTec › Pasta / Latin.</p>}
+            {hasPlates && <p className="text-stone">{t.micro}: Pasta / Latin.</p>}
           </div>
 
           {/* Actions */}
@@ -453,20 +419,20 @@ export default function CateringCalculator({ lang = 'en' }: { lang?: string; dic
             </button>
             <a
               href={ORDER_LINKS.catering}
-              target="_blank"
-              rel="noopener noreferrer"
+              target={HAS_ORDER_URL ? '_blank' : undefined}
+              rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
               onClick={() => { void onCopy(); }}
               className="btn-charcoal w-full rounded-full border py-3.5 text-center text-sm font-semibold"
             >
-              {t.openCatering} ↗
+              {HAS_ORDER_URL ? `${t.openCatering} ↗` : 'Call to order'}
             </a>
-            {hasPizza && (
+            {hasPizza && HAS_ORDER_URL && (
               <a href={ORDER_LINKS.pizza} target="_blank" rel="noopener noreferrer" className="text-center text-xs text-stone underline underline-offset-4 hover:text-cream">
                 {t.openPizza} ↗
               </a>
             )}
-            <a href={B2B.concierge.phoneHref} className="text-center text-xs text-stone hover:text-cream">
-              {t.call}: <span className="text-cream">{B2B.concierge.phoneDisplay}</span>
+            <a href={STORE.phoneHref} className="text-center text-xs text-stone hover:text-cream">
+              {t.call}: <span className="text-cream">{STORE.phoneDisplay}</span>
             </a>
           </div>
 

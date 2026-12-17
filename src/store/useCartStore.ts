@@ -51,7 +51,7 @@ export const useCartStore = create<CartState>()(
       closeCart: () => set({ isCartOpen: false }),
     }),
     {
-      name: 'raggio-cart-storage', // localStorage'da bu isimle kaydedilecek
+      name: 'sovrano-cart-storage', // localStorage'da bu isimle kaydedilecek
       partialize: (state) => ({ cart: state.cart }), // Sadece sepet içindekileri kaydet, çekmecenin açık/kapalı durumunu kaydetme
     }
   )

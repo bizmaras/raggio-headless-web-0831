@@ -19,9 +19,9 @@
  */
 
 import { useCallback } from 'react';
-import { ORDER_LINKS } from '@/config/ordering';
+import { HAS_ORDER_URL, ORDER_LINKS } from '@/config/ordering';
 
-const STORAGE_KEY = 'raggio_offer_bar_dismissed_v1';
+const STORAGE_KEY = 'sovrano_offer_bar_dismissed_v1';
 
 const COPY = {
   en: {
@@ -72,12 +72,12 @@ export default function AnnouncementBar({ lang = 'en' }: { lang?: string }) {
             <span className="text-cocoa">{t.how}</span>{' '}
             <a
               href={ORDER_LINKS.pizza}
-              target="_blank"
-              rel="noopener noreferrer"
+              target={HAS_ORDER_URL ? '_blank' : undefined}
+              rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
               onClick={dismiss}
               className="font-semibold underline decoration-gold-deep/50 underline-offset-4 hover:decoration-gold-deep whitespace-nowrap"
             >
-              {t.cta} →
+              {HAS_ORDER_URL ? t.cta : 'Call to order'} →
             </a>
           </p>
           <button

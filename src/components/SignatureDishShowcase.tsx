@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * SignatureDishShowcase v2 — "Anatomy of a Raggio Pie" (Stage 2)
+ * SignatureDishShowcase v2 — "Anatomy of a Sovrano Pie" (Stage 2)
  *
  * Drop-in: same default export, same props ({ dict, lang }). Uses dict.showcase only for
  * badge / title / subtitle; RECIPES AND PRICES NO LONGER COME FROM THE DICTIONARY.
@@ -23,6 +23,7 @@ import Image from 'next/image';
 import { CLAIMS, SHOW_UNVERIFIED, type ClaimId } from '@/data/craftClaims';
 import { CHEESE_LADDER, GOURMET_LADDER, formatUSD } from '@/data/pizzaPricing';
 import { foodtecUrl } from '@/data/foodtecCatalog';
+import { HAS_ORDER_URL } from '@/config/ordering';
 
 type Lang = 'en' | 'es';
 type DishKey = 'pepperoni' | 'meatlover' | 'buffalo';
@@ -137,7 +138,7 @@ export default function SignatureDishShowcase({ dict, lang = 'en' }: { dict?: an
       <header className="max-w-2xl">
         <p className="text-[11px] font-semibold tracking-[0.2em] text-gold">{(t.badge || 'Signature pies').toUpperCase()}</p>
         <h2 id={`${uid}-h`} className="mt-2 font-display text-3xl md:text-5xl font-semibold leading-[1.05] text-cream">
-          {L === 'es' ? 'Anatomía de una pizza Raggio' : 'Anatomy of a Raggio pie'}
+          {L === 'es' ? 'Anatomía de una pizza Sovrano' : 'Anatomy of a Sovrano pie'}
         </h2>
         <p className="mt-3 text-sm md:text-base text-stone leading-relaxed">
           {L === 'es'
@@ -168,7 +169,7 @@ export default function SignatureDishShowcase({ dict, lang = 'en' }: { dict?: an
       <div id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${dishIdx}`} className="mt-8 grid md:grid-cols-[1.1fr_1fr] gap-10 items-center">
         <div className="relative aspect-square max-w-[520px] w-full mx-auto">
           <div aria-hidden="true" className="absolute inset-[8%] rounded-full bg-[radial-gradient(closest-side,rgba(201,161,92,.22),transparent)]" />
-          <Image src={dish.image} alt={`${dish.name[L]} pizza — Raggio Gourmet & Pizza`} fill sizes="(min-width:768px) 520px, 90vw" className="object-contain drop-shadow-[0_24px_40px_rgba(0,0,0,.55)]" />
+          <Image src={dish.image} alt={`${dish.name[L]} pizza — Sovrano Kitchen`} fill sizes="(min-width:768px) 520px, 90vw" className="object-contain drop-shadow-[0_24px_40px_rgba(0,0,0,.55)]" />
           {layers.map((l) => (
             <button
               key={l.n}
@@ -216,12 +217,12 @@ export default function SignatureDishShowcase({ dict, lang = 'en' }: { dict?: an
             </div>
             <a
               href={foodtecUrl('pizza')}
-              target="_blank"
-              rel="noopener noreferrer"
+              target={HAS_ORDER_URL ? '_blank' : undefined}
+              rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
               data-dd-action-name={`showcase_order:${dish.key}`}
               className="inline-flex items-center gap-2 h-12 px-5 rounded-xl bg-ember hover:bg-ember-hover text-white font-bold transition-colors"
             >
-              {t.order_pizza || (L === 'es' ? 'Ordenar esta pizza' : 'Order this pizza')}
+              {HAS_ORDER_URL ? (t.order_pizza || (L === 'es' ? 'Ordenar esta pizza' : 'Order this pizza')) : 'Call to order'}
             </a>
           </div>
           <p className="mt-2 text-[11px] text-stone">

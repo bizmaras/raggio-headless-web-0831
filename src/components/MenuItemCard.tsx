@@ -32,7 +32,7 @@ import { resolveCatalogEntry, foodtecUrl, FOODTEC_CATEGORY } from '@/data/foodte
 import { claimsFor, type CraftClaim } from '@/data/craftClaims';
 import { imageMeta, isBlocked } from '@/data/dishImages';
 import { optimizeContentfulImage } from '@/lib/contentful';
-import { ORDER_LINKS, STORE } from '@/config/ordering';
+import { HAS_ORDER_URL, ORDER_LINKS, STORE } from '@/config/ordering';
 import { useMenuViewMode } from '@/hooks/useMenuViewMode';
 import SizeSelector from './menu/SizeSelector';
 import DishPlate from './menu/DishPlate';
@@ -78,7 +78,7 @@ const T = {
     close: 'Close',
     sizeFor: (n: string) => `Size for ${n}`,
     menuPrice: 'Price from our menu — confirm at checkout',
-    checkoutBy: `Checkout by ${STORE.checkoutBrand} · same kitchen`,
+    checkoutBy: 'Made fresh in our kitchen',
     ingredients: 'On this',
     from: 'from',
   },
@@ -90,7 +90,7 @@ const T = {
     close: 'Cerrar',
     sizeFor: (n: string) => `Tamaño de ${n}`,
     menuPrice: 'Precio del menú — confirme al pagar',
-    checkoutBy: `Pago con ${STORE.checkoutBrand} · misma cocina`,
+    checkoutBy: 'Preparado fresco en nuestra cocina',
     ingredients: 'Lleva',
     from: 'desde',
   },
@@ -158,7 +158,7 @@ export default function MenuItemCard(props: MenuItemCardProps) {
   const meta = imageMeta(slug);
   const isLocal = safeImage.startsWith('/');
   const imageSrc = isLocal ? safeImage : optimizeContentfulImage(safeImage, { width: 800, quality: 75, format: 'webp', fit: 'fill' }) || '';
-  const alt = `${name} — Raggio Gourmet & Pizza, Newark DE`;
+  const alt = `${name} — Sovrano Kitchen, Newark DE`;
 
   // ---------- claims ----------
   const claims = useMemo(() => claimsFor(category, slug), [category, slug]);
@@ -188,17 +188,17 @@ export default function MenuItemCard(props: MenuItemCardProps) {
   const orderButton = (compact: boolean) => (
     <a
       href={orderUrl}
-      target="_blank"
-      rel="noopener noreferrer"
+      target={HAS_ORDER_URL ? '_blank' : undefined}
+      rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
       {...orderAnalytics}
-      aria-label={`${orderLabel} — ${name} (${t.onCheckout}: ${checkoutPath})`}
+      aria-label={HAS_ORDER_URL ? `${orderLabel} — ${name} (${t.onCheckout}: ${checkoutPath})` : `Call to order — ${name}`}
       className={
         compact
           ? 'shrink-0 inline-flex items-center justify-center gap-1 h-10 min-w-10 px-3 rounded-lg bg-ember hover:bg-ember-hover text-white text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold'
           : 'inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-ember hover:bg-ember-hover text-white text-sm font-bold tracking-wide transition-colors shadow-[0_6px_18px_-6px_rgba(184,69,43,.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold'
       }
     >
-      <span>{compact ? t.order : orderLabel}</span>
+      <span>{HAS_ORDER_URL ? (compact ? t.order : orderLabel) : 'Call to order'}</span>
       <svg aria-hidden="true" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M7 17 17 7M9 7h8v8" />
       </svg>

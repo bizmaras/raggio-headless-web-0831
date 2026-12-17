@@ -55,12 +55,12 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   const isEs = lang === "es";
 
   const title = isEs
-    ? `${displayCategory} en Newark, DE | Raggio Gourmet & Pizza`
-    : `${displayCategory} in Newark, DE | Raggio Gourmet & Pizza`;
+    ? `${displayCategory} en Newark, DE | Sovrano Kitchen`
+    : `${displayCategory} in Newark, DE | Sovrano Kitchen`;
 
   const description = isEs
-    ? `Disfruta de ${displayCategory} fresco preparado con queso 100% Grande Mozzarella en Raggio Gourmet Newark, DE. Entrega rápida y para llevar.`
-    : `Explore delicious freshly prepared ${displayCategory} made with 100% Grande Mozzarella at Raggio Gourmet in Newark, DE. Fast delivery & takeout.`;
+    ? `Disfruta de ${displayCategory} fresco preparado con queso 100% Grande Mozzarella en Sovrano Kitchen Newark, DE. Entrega rápida y para llevar.`
+    : `Explore delicious freshly prepared ${displayCategory} made with 100% Grande Mozzarella at Sovrano Kitchen in Newark, DE. Fast delivery & takeout.`;
 
   return {
     title,
@@ -68,7 +68,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     keywords: [
       `${matchedCategory} Newark DE`,
       `${matchedCategory} near me`,
-      "Raggio Gourmet Pizza Newark",
+      "Sovrano Kitchen Newark",
       "Pizza Delivery Newark Delaware",
     ],
     alternates: {
@@ -82,13 +82,13 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
       title,
       description,
       url: `https://raggiogourmetpizza.com/${lang}/menu/${categorySlug}`,
-      siteName: "Raggio Gourmet & Pizza",
+      siteName: "Sovrano Kitchen",
       images: [
         {
           url: "https://raggiogourmetpizza.com/images/hero-pizza.png",
           width: 1200,
           height: 630,
-          alt: `${displayCategory} - Raggio Gourmet`,
+          alt: `${displayCategory} - Sovrano Kitchen`,
         },
       ],
     },
@@ -167,7 +167,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
             <div className="relative z-10">
               <span className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-gold block mb-2">
-                RAGGIO GOURMET SELECTION
+                SOVRANO KITCHEN SELECTION
               </span>
               <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
                 <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-cream tracking-tight">

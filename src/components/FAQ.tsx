@@ -1,4 +1,5 @@
 import React from 'react';
+import { STORE } from '@/config/ordering';
 
 interface FAQProps {
   dict?: {
@@ -16,7 +17,7 @@ interface FAQProps {
 const DEFAULT_FAQS = [
   {
     question: "Do you deliver pizza in Newark, DE?",
-    answer: "Yes, Raggio Gourmet Pizza offers fast and reliable delivery throughout Newark, Delaware. We deliver to residential neighborhoods, local businesses, and directly to the University of Delaware (UD) campus. You can easily order online or call us at (302) 369-0553."
+    answer: `Yes, Sovrano Kitchen offers fast and reliable delivery throughout Newark, Delaware. We deliver to residential neighborhoods, local businesses, and directly to the University of Delaware (UD) campus. You can easily order online or call us at ${STORE.phoneDisplay}.`
   },
   {
     question: "What are your most popular menu items?",
@@ -27,8 +28,8 @@ const DEFAULT_FAQS = [
     answer: "Yes, we provide catering for events of all sizes. We can accommodate large bulk orders for UD tailgates, corporate lunches, office meetings, and family gatherings with our XL pizzas, wing platters, and hot sandwiches."
   },
   {
-    question: "How do I order online from Raggio Gourmet Pizza?",
-    answer: "You can place an order directly through our website for instant pickup or delivery. Please note that our secure online checkout is processed through our sister-system, Philly Style Express, so you are in the right place when you click to order!"
+    question: "How do I order online from Sovrano Kitchen?",
+    answer: `You can place an order directly through our website for instant pickup or delivery, or call us at ${STORE.phoneDisplay}.`
   },
   {
     question: "What are your current pizza specials?",

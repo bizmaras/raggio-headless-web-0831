@@ -17,7 +17,7 @@ export default function DatadogInit() {
           applicationId,
           clientToken,
           site: process.env.NEXT_PUBLIC_DATADOG_SITE || 'datadoghq.com',
-          service: process.env.NEXT_PUBLIC_DATADOG_SERVICE || 'raggio-headless-web',
+          service: process.env.NEXT_PUBLIC_DATADOG_SERVICE || 'sovrano-kitchen',
           env: process.env.NEXT_PUBLIC_DATADOG_ENV || process.env.NODE_ENV || 'development',
           version: '1.0.0',
           sessionSampleRate: 100,

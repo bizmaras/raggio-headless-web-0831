@@ -22,8 +22,7 @@
 
 import { useCallback, useId, useRef, useState } from 'react';
 import Image from 'next/image';
-import OrderTrustBadge from './OrderTrustBadge';
-import { ORDER_LINKS } from '@/config/ordering';
+import { HAS_ORDER_URL, ORDER_LINKS } from '@/config/ordering';
 import { CHEESE_LADDER, GOURMET_LADDER, GOURMET_EXCEPTIONS, formatUSD } from '@/data/pizzaPricing';
 
 interface HeroSliderProps {
@@ -62,14 +61,14 @@ const PIZZAS: Pizza[] = [
         tag: 'Gourmet pizza',
         description: 'Ham, bacon, pepperoni and sausage over pizza sauce and Grande Mozzarella, stone-baked until the edges crackle.',
         notes: ['4 meats', 'Grande Mozzarella'],
-        alt: 'Meat Lover pizza with ham, bacon, pepperoni and sausage — Raggio Gourmet, Newark DE',
+        alt: 'Meat Lover pizza with ham, bacon, pepperoni and sausage — Sovrano Kitchen, Newark DE',
       },
       es: {
         name: 'Meat Lover',
         tag: 'Pizza gourmet',
         description: 'Jamón, tocino, pepperoni y salchicha sobre salsa de pizza y Grande Mozzarella, horneada en piedra.',
         notes: ['4 carnes', 'Grande Mozzarella'],
-        alt: 'Pizza Meat Lover con jamón, tocino, pepperoni y salchicha — Raggio Gourmet, Newark DE',
+        alt: 'Pizza Meat Lover con jamón, tocino, pepperoni y salchicha — Sovrano Kitchen, Newark DE',
       },
     },
   },
@@ -84,14 +83,14 @@ const PIZZAS: Pizza[] = [
         tag: 'House favorite',
         description: 'Grilled chicken in buffalo sauce with blue cheese dressing and Grande Mozzarella.',
         notes: ['Buffalo sauce', 'Blue cheese dressing'],
-        alt: 'Buffalo Chicken pizza with grilled chicken and blue cheese dressing — Raggio Gourmet, Newark DE',
+        alt: 'Buffalo Chicken pizza with grilled chicken and blue cheese dressing — Sovrano Kitchen, Newark DE',
       },
       es: {
         name: 'Buffalo Chicken',
         tag: 'Favorito de la casa',
         description: 'Pollo a la parrilla en salsa búfalo con aderezo de queso azul y Grande Mozzarella.',
         notes: ['Salsa búfalo', 'Queso azul'],
-        alt: 'Pizza Buffalo Chicken con pollo y aderezo de queso azul — Raggio Gourmet, Newark DE',
+        alt: 'Pizza Buffalo Chicken con pollo y aderezo de queso azul — Sovrano Kitchen, Newark DE',
       },
     },
   },
@@ -107,14 +106,14 @@ const PIZZAS: Pizza[] = [
         tag: 'The classic',
         description: 'Our cheese pie — pizza sauce and Grande Mozzarella — with pepperoni that cups and crisps in the oven.',
         notes: ['Crisp-edged pepperoni', 'Grande Mozzarella'],
-        alt: 'Pepperoni pizza with Grande Mozzarella — Raggio Gourmet, Newark DE',
+        alt: 'Pepperoni pizza with Grande Mozzarella — Sovrano Kitchen, Newark DE',
       },
       es: {
         name: 'Pepperoni',
         tag: 'El clásico',
         description: 'Nuestra pizza de queso — salsa de pizza y Grande Mozzarella — con pepperoni que se dora en el horno.',
         notes: ['Pepperoni crujiente', 'Grande Mozzarella'],
-        alt: 'Pizza de pepperoni con Grande Mozzarella — Raggio Gourmet, Newark DE',
+        alt: 'Pizza de pepperoni con Grande Mozzarella — Sovrano Kitchen, Newark DE',
       },
     },
   },
@@ -129,14 +128,14 @@ const PIZZAS: Pizza[] = [
         tag: 'No red sauce',
         description: 'Garlic white sauce, spinach, ricotta and tomatoes under Grande Mozzarella.',
         notes: ['Ricotta', 'Garlic white sauce'],
-        alt: 'Spinach White pizza with ricotta and tomatoes — Raggio Gourmet, Newark DE',
+        alt: 'Spinach White pizza with ricotta and tomatoes — Sovrano Kitchen, Newark DE',
       },
       es: {
         name: 'Spinach White',
         tag: 'Sin salsa roja',
         description: 'Salsa blanca de ajo, espinaca, ricotta y tomate bajo Grande Mozzarella.',
         notes: ['Ricotta', 'Salsa blanca de ajo'],
-        alt: 'Pizza blanca de espinaca con ricotta y tomate — Raggio Gourmet, Newark DE',
+        alt: 'Pizza blanca de espinaca con ricotta y tomate — Sovrano Kitchen, Newark DE',
       },
     },
   },
@@ -248,11 +247,11 @@ export default function HeroSlider({ lang = 'en' }: HeroSliderProps) {
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <a
                   href={ORDER_LINKS.pizza}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target={HAS_ORDER_URL ? '_blank' : undefined}
+                  rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
                   className="btn-gold px-6 py-3 text-sm sm:text-base"
                 >
-                  {ui.order} {c.name}
+                  {HAS_ORDER_URL ? `${ui.order} ${c.name}` : 'Call to order'}
                   <svg aria-hidden="true" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M7 17L17 7M17 7H8M17 7v9" />
                   </svg>
@@ -261,7 +260,6 @@ export default function HeroSlider({ lang = 'en' }: HeroSliderProps) {
                   {ui.catering}
                 </a>
               </div>
-              <OrderTrustBadge lang={loc} variant="inline" className="mt-4" />
             </div>
 
             <a

@@ -366,7 +366,7 @@ export const usd = (cents: number) =>
 /** Plain-text checklist the customer pastes into FoodTec notes / email to AP. */
 export function planToChecklist(plan: Plan, meta: { eventLabel: string; tierLabel: string; org?: string; po?: string; deliverTo?: string; when?: string }): string {
   const L: string[] = [];
-  L.push('RAGGIO GOURMET & PIZZA — CATERING PLAN');
+  L.push('SOVRANO KITCHEN — CATERING PLAN');
   L.push(`${plan.input.guests} guests · ${meta.eventLabel} · ${meta.tierLabel}`);
   if (meta.org) L.push(`Organization: ${meta.org}`);
   if (meta.po) L.push(`PO / cost center: ${meta.po}`);

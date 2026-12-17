@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import LanguageSwitcher from './LanguageSwitcher';
-import { ORDER_LINKS } from '@/config/ordering';
+import { HAS_ORDER_URL, ORDER_LINKS, STORE } from '@/config/ordering';
 
 interface HeaderProps {
   lang?: string;
@@ -72,10 +72,10 @@ export default function Header({ lang = 'en', dict }: HeaderProps) {
 
           {/* LEFT: LOGO & MOBILE HOME BUTTON */}
           <div className="flex items-center gap-4 sm:gap-6">
-            <a href={`/${lang}`} className="flex items-center shrink-0" aria-label="Raggio Gourmet Pizza Home">
+            <a href={`/${lang}`} className="flex items-center shrink-0" aria-label="Sovrano Kitchen Home">
               <Image
                 src="/images/raggio-logo.png"
-                alt="Raggio Gourmet & Pizza"
+                alt="Sovrano Kitchen"
                 width={160}
                 height={45}
                 quality={85}
@@ -125,7 +125,7 @@ export default function Header({ lang = 'en', dict }: HeaderProps) {
             <LanguageSwitcher currentLang={lang} />
 
             <a
-              href="tel:3023690553"
+              href={STORE.phoneHref}
               className="text-base font-bold text-cream hover:text-gold-bright transition-colors flex items-center gap-2 px-2.5 py-1.5 rounded-xl hover:bg-panel border border-transparent hover:border-panel-border"
             >
               <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-ember/15 text-ember border border-ember/30">
@@ -133,15 +133,15 @@ export default function Header({ lang = 'en', dict }: HeaderProps) {
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                 </svg>
               </span>
-              <span>(302) 369-0553</span>
+              <span>{STORE.phoneDisplay}</span>
             </a>
             <a
               href={ORDER_LINKS.root}
-              target="_blank"
-              rel="noopener noreferrer"
+              target={HAS_ORDER_URL ? '_blank' : undefined}
+              rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
               className="btn-gold px-6 py-2.5 text-base"
             >
-              {orderText}
+              {HAS_ORDER_URL ? orderText : 'Call to order'}
             </a>
           </div>
 
@@ -150,8 +150,8 @@ export default function Header({ lang = 'en', dict }: HeaderProps) {
             <LanguageSwitcher currentLang={lang} />
 
             <a
-              href="tel:3023690553"
-              aria-label="Call Raggio Gourmet Pizza"
+              href={STORE.phoneHref}
+              aria-label="Call Sovrano Kitchen"
               className="flex items-center justify-center p-2.5 rounded-xl bg-ember/15 border border-ember/50 text-ember shadow-[0_0_12px_rgba(229,77,46,0.2)] hover:bg-ember hover:text-white transition-all cursor-pointer active:scale-95"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -161,11 +161,11 @@ export default function Header({ lang = 'en', dict }: HeaderProps) {
 
             <a
               href={ORDER_LINKS.root}
-              target="_blank"
-              rel="noopener noreferrer"
+              target={HAS_ORDER_URL ? '_blank' : undefined}
+              rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
               className="btn-gold text-xs px-3.5 py-2"
             >
-              {orderText === 'Ordenar Ahora' ? 'Ordenar' : 'Order'}
+              {HAS_ORDER_URL ? (orderText === 'Ordenar Ahora' ? 'Ordenar' : 'Order') : 'Call to order'}
             </a>
 
             <button
@@ -211,13 +211,13 @@ export default function Header({ lang = 'en', dict }: HeaderProps) {
           ))}
           <div className="pt-4 border-t border-panel-border/50">
             <a
-              href="tel:3023690553"
+              href={STORE.phoneHref}
               className="flex items-center justify-center gap-2 py-3 rounded-lg bg-ink text-gold font-bold text-base border border-gold/30"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-gold">
                 <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
               </svg>
-              {lang === 'es' ? 'Llamar al (302) 369-0553' : 'Call (302) 369-0553'}
+              {lang === 'es' ? `Llamar al ${STORE.phoneDisplay}` : `Call ${STORE.phoneDisplay}`}
             </a>
           </div>
         </div>

@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import type { SizeVariant } from '@/data/sizePricing';
 import { optimizeContentfulImage } from '@/lib/contentful';
-import { ORDER_LINKS } from '@/config/ordering';
+import { HAS_ORDER_URL, ORDER_LINKS } from '@/config/ordering';
 
 interface ProductDetailViewProps {
   name: string;
@@ -64,8 +64,8 @@ export default function ProductDetailView({
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
-          title: `${name} | Raggio Gourmet & Pizza`,
-          text: `Check out ${name} from Raggio Gourmet & Pizza in Newark, DE!`,
+          title: `${name} | Sovrano Kitchen`,
+          text: `Check out ${name} from Sovrano Kitchen in Newark, DE!`,
           url: window.location.href,
         });
         return;
@@ -106,7 +106,7 @@ export default function ProductDetailView({
                 </svg>
               </div>
               <span className="text-gold font-extrabold tracking-[0.25em] uppercase text-sm sm:text-base">
-                Raggio Gourmet
+                Sovrano Kitchen
               </span>
               <span className="text-stone text-xs sm:text-sm mt-1.5 font-medium tracking-wider">
                 {freshlyPreparedText} • 100% Grande Mozzarella
@@ -232,11 +232,11 @@ export default function ProductDetailView({
           <div className="space-y-3 pt-4 border-t border-panel-border/60">
             <a
               href={orderUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              target={HAS_ORDER_URL ? '_blank' : undefined}
+              rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
               className="w-full btn-gold py-3.5 px-6 text-base sm:text-lg"
             >
-              <span>{orderOnlineText} {activeSize ? `(${activeSize.label})` : ''}</span>
+              <span>{HAS_ORDER_URL ? `${orderOnlineText}${activeSize ? ` (${activeSize.label})` : ''}` : 'Call to order'}</span>
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
               </svg>

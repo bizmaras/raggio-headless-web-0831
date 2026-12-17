@@ -11,7 +11,7 @@ interface Message {
 }
 
 const ORDER_URL = ORDER_LINKS.root;
-const SESSION_KEY = 'raggio_chat_history';
+const SESSION_KEY = 'sovrano_chat_history';
 
 const QUICK_REPLIES_EN = [
     { label: '🍕 Deals', message: "What are today's deals and specials?" },
@@ -226,7 +226,7 @@ export default function AIChatBot() {
                                 <Bot className="h-5 w-5 text-[#c9a15c]" />
                             </div>
                             <div>
-                                <p className="font-semibold text-base text-[#f8f6f0] leading-tight">Raggio AI</p>
+                                <p className="font-semibold text-base text-[#f8f6f0] leading-tight">Sovrano AI</p>
                                 <p className="text-xs text-[#9e9b93]">{isEs ? 'Asistente Gourmet' : 'Gourmet Assistant'}</p>
                             </div>
                         </div>
