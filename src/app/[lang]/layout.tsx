@@ -6,6 +6,7 @@ import DatadogInit from "@/components/DatadogInit";
 import RestaurantJsonLd from "@/components/RestaurantJsonLd";
 import { SITE_URL } from "@/lib/site";
 import { IS_LAUNCHED } from "@/config/ordering";
+import { ANNOUNCEMENT_STORAGE_KEY } from "@/config/announcement";
 import "../globals.css";
 import { Fraunces } from "next/font/google";
 
@@ -141,6 +142,12 @@ export default async function LangLayout({
       className={`${display.variable} scroll-smooth overflow-x-clip w-full max-w-full`}
     >
       <body className="bg-ink text-cream antialiased overflow-x-clip w-full max-w-full relative">
+        <script
+          // Runs before the announcement bar is painted; avoids flash + layout shift.
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem('${ANNOUNCEMENT_STORAGE_KEY}'))document.documentElement.setAttribute('data-offer-dismissed','1')}catch(e){}`,
+          }}
+        />
         {IS_LAUNCHED && <RestaurantJsonLd />}
         <DatadogInit />
         {children}

@@ -19,11 +19,7 @@
  */
 
 import { useCallback } from 'react';
-import { IS_LAUNCHED } from '@/config/ordering';
-import enDict from '../../messages/en.json';
-import esDict from '../../messages/es.json';
-
-const STORAGE_KEY = 'sovrano_offer_bar_dismissed_v1';
+import { ANNOUNCEMENT_STORAGE_KEY } from '@/config/announcement';
 
 const COPY = {
   en: {
@@ -41,7 +37,7 @@ export default function AnnouncementBar({ lang = 'en' }: { lang?: string }) {
 
   const dismiss = useCallback(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, '1');
+      localStorage.setItem(ANNOUNCEMENT_STORAGE_KEY, '1');
     } catch {
       /* private mode — fall through */
     }
@@ -49,18 +45,11 @@ export default function AnnouncementBar({ lang = 'en' }: { lang?: string }) {
   }, []);
 
   return (
-    <>
-      <script
-        // Runs before the bar is painted; avoids flash + layout shift.
-        dangerouslySetInnerHTML={{
-          __html: `try{if(localStorage.getItem('${STORAGE_KEY}'))document.documentElement.setAttribute('data-offer-dismissed','1')}catch(e){}`,
-        }}
-      />
-      <div
-        role="region"
-        aria-label={t.label}
-        className="offer-bar relative z-[60] w-full bg-parchment text-ink-deep border-b border-hairline"
-      >
+    <div
+      role="region"
+      aria-label={t.label}
+      className="offer-bar relative z-[60] w-full bg-parchment text-ink-deep border-b border-hairline"
+    >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-10 py-2 pl-3 pr-11 sm:px-12 flex items-center justify-center gap-3 text-[13px] sm:text-sm leading-snug">
           <p className="text-center font-medium">
             {t.label}
@@ -77,6 +66,5 @@ export default function AnnouncementBar({ lang = 'en' }: { lang?: string }) {
           </button>
         </div>
       </div>
-    </>
   );
 }
