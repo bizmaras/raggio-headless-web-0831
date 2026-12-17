@@ -139,6 +139,9 @@ export default function Footer({ dict, lang }: FooterProps) {
         <p>© {new Date().getFullYear()} Sovrano Kitchen. {allRightsText}</p>
         <p>{poweredByText}</p>
       </div>
+      <p className="max-w-7xl mx-auto mt-4 text-center text-xs text-stone/60">
+        Powered by United Gastronomy
+      </p>
     </footer>
   );
 }
