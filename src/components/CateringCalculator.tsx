@@ -71,6 +71,7 @@ const COPY = {
     micro: 'Small group plated individually',
     clamped: 'Dietary shares added up to more than 100% — scaled down proportionally.',
     concierge: `For ${SELF_SERVE_MAX_GUESTS}+ guests, call us before checkout so the kitchen can stage the order and delivery.`,
+    estimateNote: 'Estimate only - final order and prices on Toast',
   },
   es: {
     kicker: 'Planificador de Catering · Newark, DE',
@@ -114,6 +115,7 @@ const COPY = {
     micro: 'Grupo pequeño en platos individuales',
     clamped: 'Los porcentajes sumaban más de 100% — se ajustaron proporcionalmente.',
     concierge: `Para ${SELF_SERVE_MAX_GUESTS}+ invitados, llámenos antes de pagar para coordinar cocina y entrega.`,
+    estimateNote: 'Solo estimación - pedido final y precios en Toast',
   },
 } as const;
 
@@ -132,9 +134,10 @@ const TIERS: { id: BudgetTier; en: [string, string]; es: [string, string] }[] = 
 
 const QUICK = [15, 30, 60, 120, 250, 500];
 
-export default function CateringCalculator({ lang = 'en' }: { lang?: string; dict?: unknown }) {
+export default function CateringCalculator({ lang = 'en', dict }: { lang?: string; dict?: { catering_calc?: { estimate_note?: string } } }) {
   const L: Lang = lang === 'es' ? 'es' : 'en';
   const t = COPY[L];
+  const estimateNoteText = dict?.catering_calc?.estimate_note || t.estimateNote;
   const uid = useId();
 
   const [guests, setGuests] = useState(40);
@@ -394,6 +397,7 @@ export default function CateringCalculator({ lang = 'en' }: { lang?: string; dic
             </div>
             <div className="text-right text-xs tabular-nums text-gold">≈ {usd(plan.perGuest)} {t.perGuest}</div>
           </dl>
+          <p className="mt-2 text-right text-[11px] text-stone">{estimateNoteText}</p>
 
           {/* Context-aware advisories */}
           <div className="mt-6 space-y-2 text-xs leading-relaxed">

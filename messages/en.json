@@ -316,6 +316,7 @@
     "estimated_total": "Estimated Total",
     "order_button": "Call to Book Catering",
     "copy_button": "Copy Estimate (WhatsApp / Notes)",
-    "copied_toast": "Estimate Copied!"
+    "copied_toast": "Estimate Copied!",
+    "estimate_note": "Estimate only - final order and prices on Toast"
   }
 }

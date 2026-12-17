@@ -303,6 +303,7 @@
     "estimated_total": "Total Estimado",
     "order_button": "Llamar para Reservar Catering",
     "copy_button": "Copiar Estimado (WhatsApp / Notas)",
-    "copied_toast": "¡Estimado Copiado!"
+    "copied_toast": "¡Estimado Copiado!",
+    "estimate_note": "Solo estimación - pedido final y precios en Toast"
   }
 }
