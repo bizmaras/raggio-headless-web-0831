@@ -9,6 +9,25 @@ export const runtime = 'nodejs';
 // SYSTEM PROMPT
 // ─────────────────────────────────────────────────────────
 
+const PRIMARY_MODEL = 'gemini-3.5-flash-lite';
+const FALLBACK_MODEL = 'gemini-3.6-flash';
+const RETRY_DELAYS_MS = [1000, 2000];
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function getErrorStatus(error: unknown): number | undefined {
+    if (!error || typeof error !== 'object') return undefined;
+    const e = error as { status?: unknown; statusCode?: unknown; message?: unknown; cause?: { status?: unknown } };
+    if (typeof e.status === 'number') return e.status;
+    if (typeof e.statusCode === 'number') return e.statusCode;
+    if (e.cause && typeof e.cause.status === 'number') return e.cause.status;
+    if (typeof e.message === 'string') {
+        const match = e.message.match(/\b(429|503)\b/);
+        if (match) return Number(match[1]);
+    }
+    return undefined;
+}
+
 function buildSystemPrompt() {
     const isOpenNow = isOrderingOpen();
 
@@ -162,10 +181,7 @@ export async function POST(req: Request) {
         }
 
         const genAI = new GoogleGenerativeAI(apiKey);
-        const model = genAI.getGenerativeModel({
-            model: 'gemini-flash-latest',
-            systemInstruction: buildSystemPrompt(),
-        });
+        const systemInstruction = buildSystemPrompt();
 
         // 1. Mesaj geçmişini Gemini formatına dönüştür ve boyut sınırlarını doğrula
         const rawHistory = (messages as IncomingMessage[])
@@ -200,16 +216,38 @@ export async function POST(req: Request) {
         const historyForChat = trimmed.slice(0, -1);
         const lastMessage = trimmed[trimmed.length - 1].parts[0].text;
 
-        const chat = model.startChat({
-            history: historyForChat,
-            generationConfig: {
-                temperature: 0.7,
-                maxOutputTokens: 1024,
-            },
-        });
+        const callModelWithRetry = async (modelName: string): Promise<string> => {
+            const model = genAI.getGenerativeModel({ model: modelName, systemInstruction });
+            for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+                try {
+                    const chat = model.startChat({
+                        history: historyForChat,
+                        generationConfig: {
+                            temperature: 0.7,
+                            maxOutputTokens: 1024,
+                        },
+                    });
+                    const result = await chat.sendMessage(lastMessage);
+                    return result.response.text();
+                } catch (err: unknown) {
+                    const status = getErrorStatus(err);
+                    console.error(`Gemini API Error [${modelName} attempt ${attempt + 1}] status=${status ?? 'unknown'}:`, err);
+                    const isRetryable = status === 503 || status === 429;
+                    if (!isRetryable || attempt >= RETRY_DELAYS_MS.length) {
+                        throw err;
+                    }
+                    await sleep(RETRY_DELAYS_MS[attempt]);
+                }
+            }
+            throw new Error(`Exhausted retries for ${modelName}`);
+        };
 
-        const result = await chat.sendMessage(lastMessage);
-        const responseText = result.response.text();
+        let responseText: string;
+        try {
+            responseText = await callModelWithRetry(PRIMARY_MODEL);
+        } catch {
+            responseText = await callModelWithRetry(FALLBACK_MODEL);
+        }
 
         return NextResponse.json({ reply: responseText });
     } catch (error: unknown) {
