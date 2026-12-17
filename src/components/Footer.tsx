@@ -40,12 +40,14 @@ export default function Footer({ dict, lang }: FooterProps) {
 
         <div className="lg:col-span-5 space-y-6">
           <div className="flex items-center gap-3">
-            <div className="relative h-12 w-48">
+            <div className="h-[120px] w-[110px] shrink-0">
               <Image
-                src="/images/raggio-logo.png"
+                src="/images/sovrano-logo.svg"
                 alt="Sovrano Kitchen"
-                fill
-                className="object-contain object-left"
+                width={110}
+                height={120}
+                unoptimized
+                className="h-full w-full object-contain object-left"
               />
             </div>
           </div>

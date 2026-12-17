@@ -33,7 +33,7 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Restaurant",
   name: "Sovrano Kitchen",
-  image: "https://www.raggiogourmetpizza.com/images/raggio-logo.png",
+  image: "https://www.raggiogourmetpizza.com/images/sovrano-logo.png",
   "@id": "https://www.raggiogourmetpizza.com/#restaurant",
   url: "https://www.raggiogourmetpizza.com",
   telephone: `+1${STORE.phoneDigits}`,

@@ -66,21 +66,24 @@ export default function Header({ lang = 'en', dict }: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full h-20 bg-ink/95 backdrop-blur-md border-b border-panel-border isolate">
+    <header className="sticky top-0 z-50 w-full h-[76px] sm:h-20 lg:h-24 bg-ink/95 backdrop-blur-md border-b border-panel-border isolate">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
         <div className="flex items-center justify-between h-full">
 
           {/* LEFT: LOGO & MOBILE HOME BUTTON */}
           <div className="flex items-center gap-4 sm:gap-6">
-            <a href={`/${lang}`} className="flex items-center shrink-0" aria-label="Sovrano Kitchen Home">
+            <a
+              href={`/${lang}`}
+              className="flex items-center shrink-0 h-[60px] w-[55px] sm:h-16 sm:w-[59px] lg:h-[76px] lg:w-[70px]"
+              aria-label="Sovrano Kitchen Home"
+            >
               <Image
-                src="/images/raggio-logo.png"
+                src="/images/sovrano-logo.svg"
                 alt="Sovrano Kitchen"
-                width={160}
-                height={45}
-                quality={85}
-                sizes="(max-width: 640px) 48px, (max-width: 1024px) 120px, 160px"
-                className="h-10 sm:h-12 lg:h-14 w-auto object-contain drop-shadow-md"
+                width={70}
+                height={76}
+                unoptimized
+                className="h-full w-full object-contain"
               />
             </a>
 

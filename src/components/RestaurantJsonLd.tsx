@@ -7,7 +7,7 @@ export default function RestaurantJsonLd() {
     '@id': 'https://raggiogourmetpizza.com/#restaurant',
     name: 'Sovrano Kitchen',
     image: [
-      'https://raggiogourmetpizza.com/images/raggio-logo.png',
+      'https://raggiogourmetpizza.com/images/sovrano-logo.png',
       'https://raggiogourmetpizza.com/window.svg',
     ],
     url: 'https://raggiogourmetpizza.com',
