@@ -4,9 +4,9 @@ const cspHeader = `
   default-src 'self';
   script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.datadoghq.com;
   style-src 'self' 'unsafe-inline';
-  img-src 'self' data: blob: https://*.googleusercontent.com https://*.googleapis.com https://*.gstatic.com https://images.ctfassets.net https://raggiogourmetpizza.com;
+  img-src 'self' data: blob: https://*.googleusercontent.com https://*.googleapis.com https://*.gstatic.com https://images.ctfassets.net;
   font-src 'self' data: https://fonts.gstatic.com;
-  connect-src 'self' https://*.datadoghq.com https://*.browser-intake-datadoghq.com https://*.googleapis.com https://*.google.com https://raggiogourmetpizza.com;
+  connect-src 'self' https://*.datadoghq.com https://*.browser-intake-datadoghq.com https://*.googleapis.com https://*.google.com;
   frame-src 'self' https://www.google.com https://maps.google.com;
   frame-ancestors 'none';
   object-src 'none';
@@ -50,7 +50,7 @@ const securityHeaders = [
   },
   {
     key: 'Access-Control-Allow-Origin',
-    value: 'https://www.raggiogourmetpizza.com',
+    value: 'https://sovranokitchen.com',
   },
   {
     key: 'X-XSS-Protection',

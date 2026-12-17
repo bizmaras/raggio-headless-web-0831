@@ -94,16 +94,15 @@ function applyLocalOverrides(items: MenuItem[]): MenuItem[] {
 }
 
 export async function getMenuItems(): Promise<MenuItem[]> {
-  const isDev = process.env.NODE_ENV === "development";
   const forceContentful = process.env.FORCE_CONTENTFUL === "true";
 
-  // 1. In development, use local mock data to avoid consuming Contentful API quota & asset bandwidth
-  if (isDev && !forceContentful) {
-    const devItems = (mockData as unknown as MenuItem[]) || (await getMenuItemsFromCSV());
-    return applyLocalOverrides(devItems);
+  // 1. Default (dev & prod): serve directly from local mockData.json with zero Contentful network requests
+  if (!forceContentful) {
+    const localItems = (mockData as unknown as MenuItem[]) || (await getMenuItemsFromCSV());
+    return applyLocalOverrides(localItems);
   }
 
-  // 2. Production: Use aggressively cached Contentful integration
+  // 2. Opt-in only (FORCE_CONTENTFUL=true): fetch from Contentful
   const spaceId = process.env.CONTENTFUL_SPACE_ID;
   const token = process.env.CONTENTFUL_ACCESS_TOKEN;
 
@@ -118,7 +117,7 @@ export async function getMenuItems(): Promise<MenuItem[]> {
     }
   }
 
-  // 3. Graceful fallback to mock data or CSV if Contentful is unconfigured or quota-exhausted
+  // 3. Graceful fallback to mock data or CSV if Contentful is unconfigured or fails
   const fallbackItems = (mockData as unknown as MenuItem[]) || (await getMenuItemsFromCSV());
   return applyLocalOverrides(fallbackItems);
 }
