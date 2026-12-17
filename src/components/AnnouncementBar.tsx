@@ -19,24 +19,17 @@
  */
 
 import { useCallback } from 'react';
-import { HAS_ORDER_URL, ORDER_LINKS } from '@/config/ordering';
 
 const STORAGE_KEY = 'sovrano_offer_bar_dismissed_v1';
 
 const COPY = {
   en: {
-    label: 'New to online ordering?',
-    offer: '20% off your first web order',
-    how: 'when you sign up on our ordering page.',
-    cta: 'Start my order',
-    dismiss: 'Dismiss offer banner',
+    label: 'Sovrano Kitchen — opening soon in Newark, DE',
+    dismiss: 'Dismiss announcement',
   },
   es: {
-    label: '¿Primera vez ordenando en línea?',
-    offer: '20% de descuento en tu primer pedido web',
-    how: 'al registrarte en nuestra página de pedidos.',
-    cta: 'Empezar pedido',
-    dismiss: 'Cerrar aviso de oferta',
+    label: 'Sovrano Kitchen — apertura próximamente en Newark, DE',
+    dismiss: 'Cerrar aviso',
   },
 } as const;
 
@@ -66,25 +59,14 @@ export default function AnnouncementBar({ lang = 'en' }: { lang?: string }) {
         className="offer-bar relative z-[60] w-full bg-sand text-espresso border-b border-hairline"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-10 py-2 pl-3 pr-11 sm:px-12 flex items-center justify-center gap-3 text-[13px] sm:text-sm leading-snug">
-          <p className="text-center">
-            <span className="hidden sm:inline text-cocoa">{t.label} </span>
-            <strong className="font-semibold">{t.offer}</strong>{' '}
-            <span className="text-cocoa">{t.how}</span>{' '}
-            <a
-              href={ORDER_LINKS.pizza}
-              target={HAS_ORDER_URL ? '_blank' : undefined}
-              rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
-              onClick={dismiss}
-              className="font-semibold underline decoration-gold-deep/50 underline-offset-4 hover:decoration-gold-deep whitespace-nowrap"
-            >
-              {HAS_ORDER_URL ? t.cta : 'Call to order'} →
-            </a>
+          <p className="text-center font-medium">
+            {t.label}
           </p>
           <button
             type="button"
             onClick={dismiss}
             aria-label={t.dismiss}
-            className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 p-2 rounded-full text-cocoa hover:text-espresso hover:bg-parchment transition-colors cursor-pointer"
+            className="absolute right-1 sm:right-4 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-cocoa hover:text-espresso hover:bg-parchment transition-colors cursor-pointer"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.2}>
               <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />

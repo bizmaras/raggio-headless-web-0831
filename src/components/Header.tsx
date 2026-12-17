@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import LanguageSwitcher from './LanguageSwitcher';
 import { HAS_ORDER_URL, ORDER_LINKS, STORE } from '@/config/ordering';
+import { getStickyOffset, smoothScrollTo } from '@/lib/smoothScroll';
 
 interface HeaderProps {
   lang?: string;
@@ -25,7 +26,6 @@ export default function Header({ lang = 'en', dict }: HeaderProps) {
   const navLinks = [
     { name: dict?.nav?.menu || 'Menu', href: `/${lang}#menu` },
     { name: dict?.nav?.deals || 'Deals & Specials', href: `/${lang}#deals` },
-    { name: dict?.nav?.reviews || 'Reviews', href: `/${lang}#reviews` },
     { name: dict?.nav?.catering || 'Catering', href: `/${lang}#catering` },
     { name: dict?.nav?.hours_location || 'Hours & Location', href: `/${lang}#location` },
   ];
@@ -47,17 +47,9 @@ export default function Header({ lang = 'en', dict }: HeaderProps) {
         e.preventDefault();
         setIsMobileMenuOpen(false);
 
-        const headerEl = document.querySelector('header');
-        const railEl = document.querySelector('div.sticky');
-        const headerH = headerEl ? headerEl.getBoundingClientRect().height : 80;
-        const railH = railEl ? railEl.getBoundingClientRect().height : 0;
-        const totalOffset = headerH + railH + 20;
-
-        const targetTop = target.getBoundingClientRect().top + window.pageYOffset;
-        window.scrollTo({
-          top: Math.max(0, targetTop - totalOffset),
-          behavior: 'smooth',
-        });
+        const totalOffset = getStickyOffset();
+        const targetTop = target.getBoundingClientRect().top + window.scrollY;
+        smoothScrollTo(targetTop - totalOffset);
         window.history.pushState(null, '', href);
         return;
       }
@@ -91,7 +83,7 @@ export default function Header({ lang = 'en', dict }: HeaderProps) {
             <a
               href={`/${lang}`}
               aria-label="Back to Home"
-              className="flex lg:hidden items-center justify-center p-2.5 rounded-xl bg-[#14181d] border border-gold/60 text-gold shadow-[0_0_8px_rgba(212,175,55,0.12)] hover:bg-gold/20 transition-all cursor-pointer active:scale-95 shrink-0"
+              className="flex lg:hidden items-center justify-center min-h-[44px] min-w-[44px] p-2.5 rounded-xl bg-[#14181d] border border-gold/60 text-gold shadow-[0_0_8px_rgba(212,175,55,0.12)] hover:bg-gold/20 transition-all cursor-pointer active:scale-95 shrink-0"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -155,7 +147,7 @@ export default function Header({ lang = 'en', dict }: HeaderProps) {
             <a
               href={STORE.phoneHref}
               aria-label="Call Sovrano Kitchen"
-              className="flex items-center justify-center p-2.5 rounded-xl bg-ember/15 border border-ember/50 text-ember shadow-[0_0_12px_rgba(229,77,46,0.2)] hover:bg-ember hover:text-white transition-all cursor-pointer active:scale-95"
+              className="flex items-center justify-center min-h-[44px] min-w-[44px] p-2.5 rounded-xl bg-ember/15 border border-ember/50 text-ember shadow-[0_0_12px_rgba(229,77,46,0.2)] hover:bg-ember hover:text-white transition-all cursor-pointer active:scale-95"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -166,7 +158,7 @@ export default function Header({ lang = 'en', dict }: HeaderProps) {
               href={ORDER_LINKS.root}
               target={HAS_ORDER_URL ? '_blank' : undefined}
               rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
-              className="btn-gold text-xs px-3.5 py-2"
+              className="btn-gold text-xs px-3.5 min-h-[44px]"
             >
               {HAS_ORDER_URL ? (orderText === 'Ordenar Ahora' ? 'Ordenar' : 'Order') : 'Call to order'}
             </a>
@@ -174,7 +166,7 @@ export default function Header({ lang = 'en', dict }: HeaderProps) {
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="flex items-center justify-center p-2.5 rounded-xl bg-[#14181d] border border-panel-border text-cream hover:text-gold hover:border-gold/60 transition-colors cursor-pointer active:scale-95"
+              className="flex items-center justify-center min-h-[44px] min-w-[44px] p-2.5 rounded-xl bg-[#14181d] border border-panel-border text-cream hover:text-gold hover:border-gold/60 transition-colors cursor-pointer active:scale-95"
               aria-label="Toggle Menu"
               aria-expanded={isMobileMenuOpen}
               aria-controls="mobile-menu"
@@ -205,11 +197,6 @@ export default function Header({ lang = 'en', dict }: HeaderProps) {
               className="flex items-center justify-between px-4 py-3 rounded-lg text-lg font-bold text-cream hover:text-gold hover:bg-ink transition-colors cursor-pointer"
             >
               <span>{link.name}</span>
-              {link.href === '#reviews' && (
-                <span className="inline-flex items-center gap-1 text-xs font-extrabold bg-gold/15 border border-gold/40 text-gold px-2.5 py-1 rounded-full">
-                  ★ 4.2 (211+)
-                </span>
-              )}
             </a>
           ))}
           <div className="pt-4 border-t border-panel-border/50">

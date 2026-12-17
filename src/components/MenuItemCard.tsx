@@ -194,7 +194,7 @@ export default function MenuItemCard(props: MenuItemCardProps) {
       aria-label={HAS_ORDER_URL ? `${orderLabel} — ${name} (${t.onCheckout}: ${checkoutPath})` : `Call to order — ${name}`}
       className={
         compact
-          ? 'shrink-0 inline-flex items-center justify-center gap-1 h-10 min-w-10 px-3 rounded-lg bg-ember hover:bg-ember-hover text-white text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold'
+          ? 'shrink-0 inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-3 rounded-lg bg-ember hover:bg-ember-hover text-white text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold'
           : 'inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-ember hover:bg-ember-hover text-white text-sm font-bold tracking-wide transition-colors shadow-[0_6px_18px_-6px_rgba(184,69,43,.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold'
       }
     >
@@ -299,7 +299,7 @@ export default function MenuItemCard(props: MenuItemCardProps) {
         <button
           type="button"
           onClick={open}
-          className="absolute bottom-2.5 right-3 inline-flex items-center gap-1 h-8 px-2.5 rounded-lg bg-black/55 backdrop-blur-sm text-[11px] font-semibold text-white hover:bg-black/75 focus-visible:outline-2 focus-visible:outline-gold cursor-pointer"
+          className="absolute bottom-2.5 right-3 inline-flex items-center gap-1 min-h-[44px] px-3 rounded-lg bg-black/65 backdrop-blur-sm text-xs font-semibold text-white hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-gold cursor-pointer"
         >
           {t.details}
           <svg aria-hidden="true" className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4}>

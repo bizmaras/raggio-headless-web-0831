@@ -2,16 +2,18 @@
 
 import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
+import { TOAST_SIGNUP_URL } from '@/config/toast';
 
 const AIChatBot = dynamic(() => import('./AIChatBot'), { ssr: false });
+const WelcomePopup = dynamic(() => import('./WelcomePopup'), { ssr: false });
 const CHAT_ENABLED = process.env.NEXT_PUBLIC_CHAT_ENABLED === 'true';
-// WelcomePopup removed in Step 1 — replaced by <AnnouncementBar /> (no data capture, no confirmshaming).
+const SIGNUP_ENABLED = TOAST_SIGNUP_URL.length > 0;
 
 export default function DeferredWidgets() {
   const [shouldMount, setShouldMount] = useState(false);
 
   useEffect(() => {
-    if (!CHAT_ENABLED) return;
+    if (!CHAT_ENABLED && !SIGNUP_ENABLED) return;
     // Defer mounting heavy interactive widgets until the browser main thread is idle
     if (typeof window !== 'undefined') {
       if ('requestIdleCallback' in window) {
@@ -27,11 +29,12 @@ export default function DeferredWidgets() {
     }
   }, []);
 
-  if (!CHAT_ENABLED || !shouldMount) return null;
+  if ((!CHAT_ENABLED && !SIGNUP_ENABLED) || !shouldMount) return null;
 
   return (
     <>
-      <AIChatBot />
+      {CHAT_ENABLED && <AIChatBot />}
+      {SIGNUP_ENABLED && <WelcomePopup />}
     </>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { getStickyOffset, smoothScrollTo } from '@/lib/smoothScroll';
 
 export default function DealsSectionWrapper({ children }: { children: React.ReactNode }) {
   const [showDeals, setShowDeals] = useState(false);
@@ -18,7 +19,8 @@ export default function DealsSectionWrapper({ children }: { children: React.Reac
         setTimeout(() => {
           const el = document.getElementById('deals');
           if (el) {
-            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            const targetTop = el.getBoundingClientRect().top + window.scrollY - getStickyOffset();
+            smoothScrollTo(targetTop);
           }
         }, 60);
       }

@@ -22,7 +22,7 @@
 
 import { useCallback, useId, useRef, useState } from 'react';
 import Image from 'next/image';
-import { HAS_ORDER_URL, ORDER_LINKS } from '@/config/ordering';
+import { HAS_ORDER_URL, ORDER_LINKS, STORE } from '@/config/ordering';
 import { CHEESE_LADDER, GOURMET_LADDER, GOURMET_EXCEPTIONS, formatUSD } from '@/data/pizzaPricing';
 
 interface HeroSliderProps {
@@ -262,9 +262,24 @@ export default function HeroSlider({ lang = 'en' }: HeroSliderProps) {
               </div>
             </div>
 
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-stone">
+              <span>{STORE.address}</span>
+              <span aria-hidden="true" className="text-panel-border">·</span>
+              <span>{STORE.hoursDisplay[loc]}</span>
+              <span aria-hidden="true" className="text-panel-border">·</span>
+              <a
+                href="https://maps.google.com/?q=681+E+Chestnut+Hill+Rd,+Newark,+DE+19713"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-gold-bright underline underline-offset-4 decoration-gold/40 hover:text-cream"
+              >
+                {loc === 'es' ? 'Cómo llegar' : 'Get directions'}
+              </a>
+            </div>
+
             <a
               href="#menu"
-              className="inline-block mt-5 text-sm font-medium text-stone underline underline-offset-4 decoration-gold/40 hover:text-cream hover:decoration-gold"
+              className="inline-block mt-4 text-sm font-medium text-stone underline underline-offset-4 decoration-gold/40 hover:text-cream hover:decoration-gold"
             >
               {ui.menu} ↓
             </a>

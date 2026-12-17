@@ -123,7 +123,7 @@ export default async function HomePage({
         <section
           id="menu"
           className="max-w-7xl mx-auto px-6 py-12 scroll-mt-[150px] md:scroll-mt-[270px]"
-          style={{ scrollMarginTop: 'calc(var(--sticky-category-top, 250px) + 20px)' }}
+          style={{ scrollMarginTop: 'calc(var(--sticky-category-top, 160px) + 16px)' }}
         >
           <ScrollReveal>
             <div className="flex flex-col sm:flex-row items-center justify-between mb-12 gap-4">
@@ -159,10 +159,10 @@ export default async function HomePage({
                 key={category}
                 id={targetId}
                 className="mb-16"
-                style={{ scrollMarginTop: 'calc(var(--sticky-category-top, 136px) + 20px)' }}
+                style={{ scrollMarginTop: 'calc(var(--sticky-category-top, 160px) + 16px)' }}
               >
                 <h3
-                  style={{ top: 'var(--sticky-category-top, 136px)' }}
+                  style={{ top: 'var(--sticky-category-top, 160px)' }}
                   className="sticky z-30 bg-ink pt-4 pb-3 mb-6 border-b border-panel-border text-gold-bright flex items-center justify-between text-2xl md:text-3xl font-bold tracking-wide shadow-sm"
                 >
                   <Link href={`/${lang}/menu/${targetId}`} className="flex items-baseline gap-2.5 hover:text-gold transition-colors group/title">

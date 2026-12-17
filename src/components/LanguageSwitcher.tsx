@@ -29,7 +29,7 @@ export default function LanguageSwitcher({ currentLang }: LanguageSwitcherProps)
         type="button"
         onClick={() => handleSwitch('en')}
         aria-label="Switch to English"
-        className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+        className={`inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-2.5 rounded-lg transition-all cursor-pointer ${
           currentLang === 'en'
             ? 'bg-gold text-ink font-extrabold shadow-sm'
             : 'text-stone hover:text-cream hover:bg-panel'
@@ -41,7 +41,7 @@ export default function LanguageSwitcher({ currentLang }: LanguageSwitcherProps)
         type="button"
         onClick={() => handleSwitch('es')}
         aria-label="Cambiar a Español"
-        className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+        className={`inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-2.5 rounded-lg transition-all cursor-pointer ${
           currentLang === 'es'
             ? 'bg-gold text-ink font-extrabold shadow-sm'
             : 'text-stone hover:text-cream hover:bg-panel'

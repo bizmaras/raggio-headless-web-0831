@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { smoothScrollTo } from '@/lib/smoothScroll';
 
 export default function ScrollToTop() {
     const [isVisible, setIsVisible] = useState(false);
@@ -19,10 +20,7 @@ export default function ScrollToTop() {
     }, []);
 
     const scrollToTop = () => {
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth',
-        });
+        smoothScrollTo(0);
     };
 
     return (
@@ -30,8 +28,7 @@ export default function ScrollToTop() {
             onClick={scrollToTop}
             aria-label="Scroll to top"
             className={`
-                md:hidden 
-                fixed bottom-24 left-4 z-40 h-12 w-12 rounded-full 
+                fixed bottom-24 left-4 md:bottom-6 md:left-6 z-40 h-12 w-12 rounded-full 
                 bg-[#14181d] border border-gold text-gold
                 shadow-[0_0_15px_rgba(212,175,55,0.25)] 
                 transition-all duration-300 ease-in-out touch-manipulation

@@ -50,7 +50,7 @@ export default function StickyMobileBar({ dict }: StickyMobileBarProps) {
       <div className="flex items-center justify-between gap-3 max-w-lg mx-auto">
         <a
           href={STORE.phoneHref}
-          className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl btn-ember text-white font-bold text-sm active:scale-95 transition-all shadow-md"
+          className="flex-1 flex items-center justify-center gap-2 min-h-[44px] py-2.5 px-3 rounded-xl btn-ember text-white font-bold text-sm active:scale-95 transition-all shadow-md"
           aria-label={`Call Sovrano Kitchen at ${STORE.phoneDisplay}`}
         >
           <svg
@@ -74,7 +74,7 @@ export default function StickyMobileBar({ dict }: StickyMobileBarProps) {
           href={ORDER_LINKS.root}
           target={HAS_ORDER_URL ? '_blank' : undefined}
           rel={HAS_ORDER_URL ? 'noopener noreferrer' : undefined}
-          className="flex-1 btn-gold py-2.5 px-4 text-sm"
+          className="flex-1 btn-gold min-h-[44px] py-2.5 px-4 text-sm"
           aria-label={HAS_ORDER_URL ? 'Order Online' : 'Call to order'}
         >
           <span>{HAS_ORDER_URL ? orderOnlineText : 'Call to order'}</span>

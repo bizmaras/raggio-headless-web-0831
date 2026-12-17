@@ -24,6 +24,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ViewModeToggle from './menu/ViewModeToggle';
+import { getStickyOffset, prefersReducedMotion, smoothScrollTo } from '@/lib/smoothScroll';
 
 interface CategoryRailProps {
   categoriesDict?: Record<string, string>;
@@ -57,10 +58,9 @@ export const CATEGORIES = [
   { label: 'Side Orders', searchId: 'side-orders' },
   { label: 'Drinks', searchId: 'drinks' },
   { label: 'Catering', searchId: 'catering' },
-  { label: 'Reviews 4.2', searchId: 'reviews' },
 ];
 
-const HOME_ANCHORS = new Set(['deals', 'reviews', 'catering']);
+const HOME_ANCHORS = new Set(['deals', 'catering']);
 
 export default function CategoryRail({ categoriesDict, lang = 'en', activeSlug, showViewToggle = true }: CategoryRailProps) {
   const router = useRouter();
@@ -76,7 +76,7 @@ export default function CategoryRail({ categoriesDict, lang = 'en', activeSlug, 
     const pill = track?.querySelector<HTMLElement>(`[data-cat-pill="${active}"]`);
     if (!track || !pill) return;
     const l = pill.offsetLeft - track.clientWidth / 2 + pill.offsetWidth / 2;
-    track.scrollTo({ left: Math.max(0, l), behavior: 'smooth' });
+    track.scrollTo({ left: Math.max(0, l), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }, [active]);
 
   // Edge fades / arrow state
@@ -135,16 +135,19 @@ export default function CategoryRail({ categoriesDict, lang = 'en', activeSlug, 
       if (activeSlug) { router.push(hrefFor(id)); return; }
       const target = document.getElementById(id);
       if (!target) return;
-      const offset = (document.querySelector('header')?.offsetHeight ?? 80) + (containerRef.current?.offsetHeight ?? 56);
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset), behavior: reduce ? 'auto' : 'smooth' });
+      const offset = getStickyOffset();
+      smoothScrollTo(target.getBoundingClientRect().top + window.scrollY - offset);
       history.replaceState(null, '', `#${id}`);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [activeSlug, lang, router]
   );
 
-  const nudge = (dir: 1 | -1) => trackRef.current?.scrollBy({ left: dir * (trackRef.current.clientWidth * 0.7), behavior: 'smooth' });
+  const nudge = (dir: 1 | -1) =>
+    trackRef.current?.scrollBy({
+      left: dir * (trackRef.current.clientWidth * 0.7),
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
 
   const arrow = (dir: 1 | -1, hidden: boolean) => (
     <button
@@ -161,7 +164,7 @@ export default function CategoryRail({ categoriesDict, lang = 'en', activeSlug, 
   );
 
   return (
-    <div ref={containerRef} className="sticky top-20 z-40 bg-ink/95 backdrop-blur border-b border-panel-border isolate">
+    <div ref={containerRef} data-category-rail className="sticky top-[76px] sm:top-20 lg:top-24 z-40 bg-ink/95 backdrop-blur border-b border-panel-border isolate">
       <nav aria-label={lang === 'es' ? 'Categorías del menú' : 'Menu categories'} className="max-w-7xl mx-auto flex items-center gap-2 px-3 md:px-4 py-2.5">
         {arrow(-1, edges.start)}
         <div className="relative min-w-0 flex-1">
@@ -182,7 +185,7 @@ export default function CategoryRail({ categoriesDict, lang = 'en', activeSlug, 
                   href={hrefFor(c.searchId)}
                   onClick={(e) => onClick(e, c.searchId)}
                   aria-current={isActive ? 'true' : undefined}
-                  className={`snap-start shrink-0 inline-flex items-center h-9 px-3.5 rounded-full text-[13px] whitespace-nowrap border transition-colors duration-150 touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${
+                  className={`snap-start shrink-0 inline-flex items-center min-h-[44px] px-3.5 rounded-full text-[13px] whitespace-nowrap border transition-colors duration-150 touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${
                     isActive
                       ? 'bg-gold text-ink border-gold font-bold'
                       : 'bg-panel text-cream/85 border-panel-border font-medium hover:text-gold-bright hover:border-gold/50'
