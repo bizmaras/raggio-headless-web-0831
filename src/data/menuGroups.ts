@@ -121,3 +121,10 @@ export function resolveSubcategoryLabel(
 export function getSubcategorySlug(sub: MenuGroupSubcategory): string {
   return categoryToSlug(sub.category);
 }
+
+export function findGroupByCategory(category: string): MenuGroup | undefined {
+  const norm = categoryToSlug(category);
+  return MENU_GROUPS.find((group) =>
+    group.subcategories.some((sub) => categoryToSlug(sub.category) === norm)
+  );
+}

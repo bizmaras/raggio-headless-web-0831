@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -17,6 +17,21 @@ interface MenuGroupGridProps {
 export default function MenuGroupGrid({ lang, categoriesDict }: MenuGroupGridProps) {
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
   const isEs = lang === 'es';
+
+  useEffect(() => {
+    let raf = 0;
+    try {
+      const param = new URLSearchParams(window.location.search).get('group');
+      if (param && MENU_GROUPS.some((g) => g.id === param)) {
+        raf = window.requestAnimationFrame(() => setActiveGroupId(param));
+      }
+    } catch {
+      // ignore
+    }
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, []);
 
   const activeGroup = activeGroupId
     ? MENU_GROUPS.find((g) => g.id === activeGroupId) ?? null

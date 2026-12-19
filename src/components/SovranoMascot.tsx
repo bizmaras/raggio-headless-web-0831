@@ -628,7 +628,7 @@ export default function SovranoMascot({ lang = 'en' }: { lang?: string }) {
               alt="Sovrano Kitchen Mascot"
               draggable={false}
               onDragStart={(e) => e.preventDefault()}
-              className={`sovrano-mascot-sprite ${animClass} w-14 h-14 sm:w-16 sm:h-16 lg:w-28 lg:h-28 object-contain drop-shadow-lg`}
+              className={`sovrano-mascot-sprite ${animClass} w-20 h-20 sm:w-24 sm:h-24 lg:w-36 lg:h-36 object-contain drop-shadow-lg`}
             />
           </button>
         </div>

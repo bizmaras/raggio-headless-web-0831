@@ -5,6 +5,7 @@ import { getMenuItems } from "@/lib/menu";
 import { getLocalizedMenuItem } from "@/data/menuTranslations";
 import { getSizeVariants } from "@/data/sizePricing";
 import { categoryToSlug, slugToCategory, productToSlug, UPCOMING_MENU_CATEGORIES } from "@/lib/slug";
+import { findGroupByCategory, getSubcategorySlug, resolveSubcategoryLabel } from "@/data/menuGroups";
 import { SITE_URL } from "@/lib/site";
 import { IS_LAUNCHED } from "@/config/ordering";
 import { hasLocale, getDictionary, supportedLocales } from "../../dictionaries";
@@ -127,6 +128,10 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
   const displayCategory =
     (dict.categories as Record<string, string>)?.[matchedCategory] || matchedCategory;
+  const parentGroup = findGroupByCategory(matchedCategory);
+  const parentGroupTitle = parentGroup
+    ? (lang === "es" ? parentGroup.title.es : parentGroup.title.en)
+    : null;
 
   const breadcrumbHome = dict.menu.breadcrumb_home || (lang === "es" ? "Inicio" : "Home");
   const breadcrumbMenu = dict.menu.breadcrumb_menu || (lang === "es" ? "Menú" : "Menu");
@@ -161,19 +166,32 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
               <span className="text-gold font-semibold">{displayCategory}</span>
             </nav>
 
-            <Link
-              href={`/${lang}/menu`}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-stone hover:text-cream bg-panel border border-panel-border hover:border-gold px-3.5 py-1.5 rounded-full transition-all duration-200"
-            >
-              <svg className="w-3.5 h-3.5 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
-              {backToFullMenu}
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              {parentGroup && parentGroupTitle && (
+                <Link
+                  href={`/${lang}/menu?group=${parentGroup.id}`}
+                  className="inline-flex items-center gap-1.5 min-h-[44px] text-xs font-bold text-[#5B5E32] hover:text-[#E85D1A] bg-[#F1EEDB] border border-[#E6E2CC] hover:border-[#E85D1A] px-3.5 py-1.5 rounded-full transition-all duration-200"
+                >
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                  </svg>
+                  {parentGroupTitle}
+                </Link>
+              )}
+              <Link
+                href={`/${lang}/menu`}
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-xs font-bold text-stone hover:text-cream bg-panel border border-panel-border hover:border-gold px-3.5 py-1.5 rounded-full transition-all duration-200"
+              >
+                <svg className="w-3.5 h-3.5 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                {backToFullMenu}
+              </Link>
+            </div>
           </div>
 
           {/* Category Banner Header */}
-          <div className="mb-10 bg-panel/70 border border-panel-border rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+          <div className="mb-6 bg-panel/70 border border-panel-border rounded-2xl p-6 sm:p-8 relative overflow-hidden">
             <div className="absolute top-0 right-0 w-80 h-80 bg-gold/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
 
             <div className="relative z-10">
@@ -195,6 +213,38 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
               </p>
             </div>
           </div>
+
+          {/* Sibling Categories within Parent Group (1-click switching) */}
+          {parentGroup && parentGroup.subcategories.length > 1 && (
+            <nav
+              aria-label={parentGroupTitle || displayCategory}
+              className="mb-8 flex flex-wrap items-center gap-2"
+            >
+              {parentGroup.subcategories.map((sub) => {
+                const subSlug = getSubcategorySlug(sub);
+                const subLabel = resolveSubcategoryLabel(
+                  sub,
+                  lang,
+                  dict.categories as Record<string, string>
+                );
+                const isActive = subSlug === categorySlug;
+                return (
+                  <Link
+                    key={sub.category}
+                    href={`/${lang}/menu/${subSlug}`}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`inline-flex items-center min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-all ${
+                      isActive
+                        ? "bg-[#5B5E32] border-[#5B5E32] text-white shadow-sm"
+                        : "bg-[#FAF6F0] border-[#E6E2CC] text-[#211F1F] hover:border-[#E85D1A] hover:text-[#E85D1A]"
+                    }`}
+                  >
+                    {subLabel}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
 
           {/* Menu Items Grid or Empty Upcoming State */}
           {itemsInCategory.length > 0 ? (
