@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import type { SizeVariant } from '@/data/sizePricing';
 import { optimizeContentfulImage } from '@/lib/contentful';
+import { getOrderUrl, STORE } from '@/config/ordering';
 
 interface ProductDetailViewProps {
   name: string;
@@ -38,7 +39,6 @@ export default function ProductDetailView({
   ingredients = [],
   image,
   sizes,
-  orderUrl = 'https://phillystyleexpress.foodtecsolutions.com/',
   lang,
   dict,
 }: ProductDetailViewProps) {
@@ -63,8 +63,8 @@ export default function ProductDetailView({
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
-          title: `${name} | Raggio Gourmet & Pizza`,
-          text: `Check out ${name} from Raggio Gourmet & Pizza in Newark, DE!`,
+          title: `${name} | Sovrano Kitchen`,
+          text: `Check out ${name} from Sovrano Kitchen in Newark, DE!`,
           url: window.location.href,
         });
         return;
@@ -79,12 +79,15 @@ export default function ProductDetailView({
     }
   };
 
-  const optimizedImage = optimizeContentfulImage(image, {
-    width: 800,
-    quality: 80,
-    format: 'webp',
-    fit: 'scale',
-  });
+  const isLocalImage = Boolean(image && image.startsWith('/'));
+  const optimizedImage = isLocalImage
+    ? image
+    : optimizeContentfulImage(image, {
+        width: 800,
+        quality: 80,
+        format: 'webp',
+        fit: 'scale',
+      });
 
   return (
     <div className="bg-panel border border-panel-border rounded-2xl overflow-hidden shadow-2xl">
@@ -105,7 +108,7 @@ export default function ProductDetailView({
                 </svg>
               </div>
               <span className="text-gold font-extrabold tracking-[0.25em] uppercase text-sm sm:text-base">
-                Raggio Gourmet
+                Sovrano Kitchen
               </span>
               <span className="text-stone text-xs sm:text-sm mt-1.5 font-medium tracking-wider">
                 {freshlyPreparedText} • 100% Grande Mozzarella
@@ -117,9 +120,6 @@ export default function ProductDetailView({
           <div className="absolute top-4 left-4 z-20 flex flex-wrap gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider bg-ink/90 backdrop-blur-md text-gold border border-panel-border px-3 py-1 rounded-full shadow-md">
               {categoryName}
-            </span>
-            <span className="text-[11px] font-bold uppercase tracking-wider bg-ink/90 backdrop-blur-md text-cream/90 border border-panel-border px-3 py-1 rounded-full shadow-md">
-              ⭐ 4.2 Rated
             </span>
           </div>
 
@@ -185,19 +185,19 @@ export default function ProductDetailView({
                         type="button"
                         onClick={() => setSelectedSizeIndex(idx)}
                         aria-pressed={isSelected}
-                        className={`py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-150 flex flex-col items-center justify-center cursor-pointer ${
+                        className={`py-2.5 px-2 rounded-[var(--radius-button)] text-xs sm:text-sm font-semibold transition-all duration-150 flex flex-col items-center justify-center cursor-pointer ${
                           isSelected
-                            ? 'bg-gold text-ink shadow-[0_4px_12px_rgba(201,161,92,0.35)] scale-[1.02]'
-                            : 'bg-panel/90 text-stone hover:text-cream border border-panel-border hover:border-gold/50'
+                            ? 'bg-surface text-text border-2 border-brand'
+                            : 'bg-bg text-brand hover:text-text border border-border hover:border-brand'
                         }`}
                       >
                         <span className="leading-tight">{s.label}</span>
                         {s.inches && (
-                          <span className={`text-[10px] font-normal mt-0.5 leading-none ${isSelected ? 'text-ink/85 font-semibold' : 'text-stone/60'}`}>
+                          <span className={`text-xs font-normal mt-0.5 leading-none ${isSelected ? 'text-brand font-semibold' : 'text-brand/80'}`}>
                             {s.inches}
                           </span>
                         )}
-                        <span className={`text-[11px] mt-1 tabular-nums ${isSelected ? 'text-ink/90 font-extrabold' : 'text-stone-dim'}`}>
+                        <span className={`text-xs mt-1 tabular-nums ${isSelected ? 'text-text font-semibold' : 'text-text'}`}>
                           ${s.price.toFixed(2)}
                         </span>
                       </button>
@@ -229,17 +229,26 @@ export default function ProductDetailView({
 
           {/* Action CTAs */}
           <div className="space-y-3 pt-4 border-t border-panel-border/60">
-            <a
-              href={orderUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full btn-gold py-3.5 px-6 text-base sm:text-lg"
-            >
-              <span>{orderOnlineText} {activeSize ? `(${activeSize.label})` : ''}</span>
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-              </svg>
-            </a>
+            {(() => {
+              const orderUrl = getOrderUrl();
+              return (
+                <a
+                  href={orderUrl ?? STORE.phoneHref}
+                  target={orderUrl ? '_blank' : undefined}
+                  rel={orderUrl ? 'noopener noreferrer' : undefined}
+                  className="w-full btn-gold py-3.5 px-6 text-base sm:text-lg"
+                >
+                  <span>
+                    {orderUrl
+                      ? `${orderOnlineText}${activeSize ? ` (${activeSize.label})` : ''}`
+                      : (lang === 'es' ? 'Llamar para ordenar' : 'Call to order')}
+                  </span>
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                </a>
+              );
+            })()}
 
             <div className="flex items-center justify-between text-xs text-stone pt-1">
               <span className="flex items-center gap-1.5">
@@ -252,7 +261,7 @@ export default function ProductDetailView({
                 <svg className="w-4 h-4 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
-                {lang === 'es' ? 'Calidad Grande Mozzarella' : '100% Grande Mozzarella'}
+                {lang === 'es' ? 'Preparado fresco al momento' : 'Freshly Prepared to Order'}
               </span>
             </div>
           </div>

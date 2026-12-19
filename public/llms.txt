@@ -1,11 +1,10 @@
-# Raggio Gourmet & Pizza
+# Sovrano Kitchen
 
 > Premium artisanal pizza, handcrafted calzones, strombolis, wings, and catering services in Newark, Delaware.
 
 ## Core Resources
 
-- [Online Ordering Portal](https://phillystyleexpress.foodtecsolutions.com/): Official FoodTec online ordering portal for instant delivery and pickup orders.
-- [Official Website](https://raggiogourmetpizza.com/): Main web portal for Raggio Gourmet & Pizza.
+- [Official Website](https://raggiogourmetpizza.com/): Main web portal for Sovrano Kitchen.
 - [Sitemap](https://raggiogourmetpizza.com/sitemap.xml): Complete XML sitemap listing taranabilir site yapısı.
 - [Robots Directives](https://raggiogourmetpizza.com/robots.txt): Crawler rules and accessibility policy.
 
@@ -19,5 +18,7 @@
 ## Location & Contact
 
 - **Address**: Newark, Delaware
-- **Phone**: (302) 369-0553
-- **Order URL**: https://phillystyleexpress.foodtecsolutions.com/
+- **Phone**: (302) 775-7777
+- **Hours**: Open 24 Hours, 7 Days a Week
+- **Instagram**: https://www.instagram.com/sovranokitchen
+- **Facebook**: https://www.facebook.com/sovranokitchen

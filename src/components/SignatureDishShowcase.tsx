@@ -1,318 +1,227 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import { useId, useRef } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 
-interface SignatureDishShowcaseProps {
-  dict?: any;
-  lang?: string;
+type Lang = 'en' | 'es';
+
+interface ShowcaseDish {
+  id: string;
+  categorySlug: string;
+  slug: string;
+  image: string;
+  price: number;
+  name: { en: string; es: string };
+  category: { en: string; es: string };
+  description: { en: string; es: string };
 }
 
-export default function SignatureDishShowcase({ dict, lang = 'en' }: SignatureDishShowcaseProps) {
+const DISHES: ShowcaseDish[] = [
+  {
+    id: 'plain-cheese',
+    categorySlug: 'pizza',
+    slug: 'plain-cheese-pizza',
+    image: '/images/dishes/pizza-plain-cheese-pizza-luxury-8k.png',
+    price: 15.99,
+    name: { en: 'Plain Cheese Pizza', es: 'Pizza de Queso Clásica' },
+    category: { en: 'Pizza', es: 'Pizza' },
+    description: {
+      en: 'Classic hand-stretched crust with house pizza sauce and 100% Grande Mozzarella.',
+      es: 'Masa artesanal estirada a mano con salsa de la casa y 100% Grande Mozzarella.',
+    },
+  },
+  {
+    id: 'tacos',
+    categorySlug: 'latin-food',
+    slug: 'tacos',
+    image: '/images/dishes/latin-tacos-luxury-8k.png',
+    price: 13.99,
+    name: { en: 'Tacos', es: 'Tacos' },
+    category: { en: 'Latin Food', es: 'Comida Latina' },
+    description: {
+      en: 'Warm tortillas filled to order with savory seasoned meats, cilantro, and lime.',
+      es: 'Tortillas calientes rellenas al momento con carnes sazonadas, cilantro y limón.',
+    },
+  },
+  {
+    id: 'buffalo-chicken',
+    categorySlug: 'gourmet-pizza',
+    slug: 'buffalo-chicken-pizza',
+    image: '/images/dishes/pizza-buffalo-chicken-pizza-luxury-8k.png',
+    price: 20.99,
+    name: { en: 'Buffalo Chicken Pizza', es: 'Pizza de Pollo Búfalo' },
+    category: { en: 'Gourmet Pizza', es: 'Pizza Gourmet' },
+    description: {
+      en: 'Grilled chicken, spicy buffalo sauce, blue cheese dressing, and melted Grande Mozzarella.',
+      es: 'Pollo a la parrilla, salsa búfalo picante, aderezo de queso azul y Grande Mozzarella.',
+    },
+  },
+  {
+    id: 'pupusas',
+    categorySlug: 'latin-food',
+    slug: 'pupusas',
+    image: '/images/dishes/latin-pupusas-luxury-8k.png',
+    price: 14.99,
+    name: { en: 'Pupusas', es: 'Pupusas' },
+    category: { en: 'Latin Food', es: 'Comida Latina' },
+    description: {
+      en: 'Handmade thick corn tortillas griddled golden, served with curtido and salsa roja.',
+      es: 'Tortillas gruesas de maíz hechas a mano, servidas con curtido y salsa roja.',
+    },
+  },
+  {
+    id: 'sicilian-meat-lover',
+    categorySlug: 'sicilian-pizza',
+    slug: 'sicilian-meat-lover',
+    image: '/images/dishes/sicilian-sicilian-meat-lover-luxury-8k.png',
+    price: 23.99,
+    name: { en: 'Sicilian Meat Lover', es: 'Siciliana Amante de la Carne' },
+    category: { en: 'Sicilian Pizza', es: 'Pizza Siciliana' },
+    description: {
+      en: 'Thick pan-baked Sicilian square loaded with pepperoni, sausage, ham, and bacon.',
+      es: 'Masa cuadrada siciliana horneada en bandeja con pepperoni, salchicha, jamón y tocino.',
+    },
+  },
+  {
+    id: 'empanadas',
+    categorySlug: 'latin-food',
+    slug: 'empanadas',
+    image: '/images/dishes/latin-empanadas-luxury-8k.png',
+    price: 11.99,
+    name: { en: 'Empanadas', es: 'Empanadas' },
+    category: { en: 'Latin Food', es: 'Comida Latina' },
+    description: {
+      en: 'Crisp golden turnovers stuffed with savory seasoned fillings, fried fresh to order.',
+      es: 'Empanadas doradas y crujientes rellenas al momento, fritas frescas para ti.',
+    },
+  },
+  {
+    id: 'meat-lovers-stromboli',
+    categorySlug: 'strombolis-and-calzones',
+    slug: 'meat-lovers-stromboli',
+    image: '/images/dishes/stromboli-meat-lovers-stromboli-luxury-8k.png',
+    price: 15.99,
+    name: { en: 'Meat Lovers Stromboli', es: 'Stromboli Amante de la Carne' },
+    category: { en: 'Strombolis & Calzones', es: 'Strombolis y Calzones' },
+    description: {
+      en: 'Golden baked dough rolled with four savory meats, mozzarella, and marinara on the side.',
+      es: 'Masa horneada dorada rellena con cuatro carnes, mozzarella y salsa marinara aparte.',
+    },
+  },
+  {
+    id: 'burritos',
+    categorySlug: 'latin-food',
+    slug: 'burritos',
+    image: '/images/dishes/latin-burritos-luxury-8k.png',
+    price: 11.99,
+    name: { en: 'Burritos', es: 'Burritos' },
+    category: { en: 'Latin Food', es: 'Comida Latina' },
+    description: {
+      en: 'Generous flour tortilla wrapped warm with rice, beans, cheese, and your choice of filling.',
+      es: 'Tortilla grande de harina rellena con arroz, frijoles, queso y tu relleno favorito.',
+    },
+  },
+];
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export default function SignatureDishShowcase({ dict, lang = 'en' }: { dict?: any; lang?: string }) {
+  const L: Lang = lang === 'es' ? 'es' : 'en';
   const t = dict?.showcase || {};
-  const [currentDish, setCurrentDish] = useState<'pepperoni' | 'meatlover' | 'buffalo'>('pepperoni');
-  const [activeSpot, setActiveSpot] = useState<number>(1);
-  const tiltRef = useRef<HTMLDivElement>(null);
+  const headingId = useId();
+  const trackRef = useRef<HTMLDivElement>(null);
 
-  const images = {
-    pepperoni: '/images/pizza-pepperoni-clean.png',
-    meatlover: '/images/pizza-meatlover-clean.png',
-    buffalo: '/images/pizza-buffalo-clean.png'
+  const scrollTrack = (dir: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const step = Math.max(el.clientWidth * 0.78, 280);
+    el.scrollBy({ left: dir * step, behavior: reduced ? 'auto' : 'smooth' });
   };
-
-  const dish = t?.dishes?.[currentDish] || {
-    name: 'Raggio Artisan Pepperoni',
-    price: '$21.99',
-    topping_badge: 'Crispy Cupped Pepperoni',
-    topping_sub: 'Cup & Char',
-    crust_title: '48-Hour Cold-Fermented Dough',
-    crust_desc: 'Naturally fermented for 48 hours with Italian flour. Super light, airy cornicione crust that never feels heavy.',
-    sauce_title: 'San Marzano D.O.P. Plum Tomato Sauce',
-    sauce_desc: 'Sun-ripened tomatoes grown in the volcanic soil of Mount Vesuvius, crushed raw with extra virgin olive oil and oregano.',
-    cheese_title: 'Whole-Milk Fior di Latte Mozzarella',
-    cheese_desc: '100% whole milk creamy mozzarella that melts into rich golden blisters across every single slice.',
-    topping_title: 'Crispy Cupped (Cup & Char) Pepperoni',
-    topping_desc: 'Beef pepperoni that crisps into savory chalices under high stone-oven heat, releasing rich smoky aroma.'
-  };
-
-  const handleTilt = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!tiltRef.current) return;
-    const rect = tiltRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left - rect.width / 2;
-    const y = e.clientY - rect.top - rect.height / 2;
-    const rotateX = -(y / (rect.height / 2)) * 14;
-    const rotateY = (x / (rect.width / 2)) * 14;
-    tiltRef.current.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
-  };
-
-  const resetTilt = () => {
-    if (!tiltRef.current) return;
-    tiltRef.current.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-  };
-
-  const getActiveSpotData = () => {
-    switch (activeSpot) {
-      case 1:
-        return { icon: '🌿', title: dish.crust_title, desc: dish.crust_desc };
-      case 2:
-        return { icon: '🍅', title: dish.sauce_title, desc: dish.sauce_desc };
-      case 3:
-        return { icon: '🧀', title: dish.cheese_title, desc: dish.cheese_desc };
-      case 4:
-      default:
-        return { icon: '🥩', title: dish.topping_title, desc: dish.topping_desc };
-    }
-  };
-
-  const activeData = getActiveSpotData();
 
   return (
-    <section className="max-w-6xl mx-auto px-6 py-12 relative overflow-hidden">
-      {/* Ambient background glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 md:w-[560px] md:h-[560px] bg-gradient-to-tr from-gold/20 via-orange-500/15 to-amber-300/10 rounded-full blur-[90px] pointer-events-none -z-10" />
+    <section className="w-full bg-parchment border-y border-hairline py-14 sm:py-16" aria-labelledby={headingId}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-8">
+          <div className="ds-section-heading max-w-2xl">
+            <span className="ds-badge ds-badge-gold w-fit">
+              {t.slider_badge || (L === 'es' ? 'PIZZERÍA Y COCINA LATINA' : 'PIZZERIA & LATIN KITCHEN')}
+            </span>
+            <h2 id={headingId} className="type-h2 text-cocoa">
+              {t.slider_title || (L === 'es' ? 'Favoritos de la Cocina' : 'Kitchen Favorites')}
+            </h2>
+            <p className="type-body text-stone">
+              {t.slider_subtitle ||
+                (L === 'es'
+                  ? 'Desliza por nuestras pizzas a la piedra, sicilianas y clásicos latinos hechos en casa. Toca cualquier plato para ver detalles.'
+                  : 'Swipe or scroll through stone-baked pizzas, Sicilian pies, and house-made Latin classics. Tap any dish for full details.')}
+            </p>
+          </div>
 
-      {/* Section Header */}
-      <div className="text-center max-w-2xl mx-auto mb-6">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-gold/30 bg-gold/10 text-xs text-gold-bright font-semibold tracking-wider uppercase mb-3">
-          {t.badge || 'SIGNATURE ARTISANAL PIZZAS'}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => scrollTrack(-1)}
+              aria-label={t.prev || (L === 'es' ? 'Platos anteriores' : 'Previous dishes')}
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-panel border border-hairline text-cocoa hover:border-gold hover:text-ink-deep transition-colors cursor-pointer"
+            >
+              <svg aria-hidden="true" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollTrack(1)}
+              aria-label={t.next || (L === 'es' ? 'Siguientes platos' : 'Next dishes')}
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-panel border border-hairline text-cocoa hover:border-gold hover:text-ink-deep transition-colors cursor-pointer"
+            >
+              <svg aria-hidden="true" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
         </div>
-        <h2 className="text-3xl md:text-4xl font-extrabold text-gold-bright mb-2">
-          {t.title || 'Crafted with Passion, Stone-Baked to Perfection'}
-        </h2>
-        <p className="text-stone text-xs md:text-sm leading-relaxed">
-          {t.subtitle || 'Explore our signature pizzas in detail. Hover or tap the markers to discover our authentic Italian ingredients and craftsmanship.'}
-        </p>
-      </div>
 
-      {/* Dish Selector Tabs */}
-      <div className="flex justify-center gap-2 mb-6 flex-wrap">
-        <button
-          type="button"
-          onClick={() => { setCurrentDish('pepperoni'); setActiveSpot(1); }}
-          className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all shadow-md ${
-            currentDish === 'pepperoni'
-              ? 'bg-gold text-ink shadow-gold/20'
-              : 'bg-panel-2 border border-panel-border text-stone hover:text-cream hover:border-gold/40'
-          }`}
-        >
-          🍕 {t.dishes?.pepperoni?.name || 'Raggio Artisan Pepperoni'}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => { setCurrentDish('meatlover'); setActiveSpot(1); }}
-          className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all shadow-md ${
-            currentDish === 'meatlover'
-              ? 'bg-gold text-ink shadow-gold/20'
-              : 'bg-panel-2 border border-panel-border text-stone hover:text-cream hover:border-gold/40'
-          }`}
-        >
-          🥩 {t.dishes?.meatlover?.name || "Meat Lover's Feast"}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => { setCurrentDish('buffalo'); setActiveSpot(1); }}
-          className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all shadow-md ${
-            currentDish === 'buffalo'
-              ? 'bg-gold text-ink shadow-gold/20'
-              : 'bg-panel-2 border border-panel-border text-stone hover:text-cream hover:border-gold/40'
-          }`}
-        >
-          🍗 {t.dishes?.buffalo?.name || 'Buffalo Chicken & Ranch'}
-        </button>
-      </div>
-
-      {/* Main Showcase Area */}
-      <div className="flex flex-col items-center justify-center">
-        {/* 3D Tilt Container */}
         <div
-          ref={tiltRef}
-          onMouseMove={handleTilt}
-          onMouseLeave={resetTilt}
-          className="relative w-80 h-80 sm:w-[460px] sm:h-[460px] md:w-[520px] md:h-[520px] flex items-center justify-center select-none cursor-pointer transition-transform duration-150 ease-out"
-          style={{ perspective: 1000, transformStyle: 'preserve-3d' }}
+          ref={trackRef}
+          className="flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"
         >
-          {/* Ground shadow */}
-          <div className="absolute w-[82%] h-[32%] bottom-2 bg-black/90 rounded-full blur-2xl pointer-events-none -z-10 transform scale-90" />
-
-          {/* Pizza Image Cutout */}
-          <div className="relative w-full h-full">
-            <Image
-              src={images[currentDish]}
-              alt={dish.name}
-              fill
-              sizes="(max-width: 768px) 320px, 520px"
-              priority
-              className="object-contain pointer-events-none drop-shadow-[0_30px_45px_rgba(0,0,0,0.95)]"
-            />
-          </div>
-
-          {/* HOTSPOT 1: CRUST */}
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); setActiveSpot(1); }}
-            style={{ top: '12%', left: '6%' }}
-            className="absolute z-20 transition-transform duration-200 hover:scale-105 active:scale-95"
-            aria-label={dish.crust_title}
-          >
-            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full backdrop-blur-md shadow-2xl transition-colors ${
-              activeSpot === 1 ? 'bg-ink/95 border-2 border-gold text-gold-bright' : 'bg-ink/80 border border-gold/60 text-white hover:border-gold'
-            }`}>
-              <span className="w-2 h-2 rounded-full bg-gold-bright animate-ping" />
-              <span className="text-xs font-bold text-gold-bright">
-                🌿 {lang === 'es' ? '48h Masa Crujiente' : '48h Crust'}
-              </span>
-            </div>
-          </button>
-
-          {/* HOTSPOT 2: SAUCE */}
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); setActiveSpot(2); }}
-            style={{ top: '36%', right: '4%' }}
-            className="absolute z-20 transition-transform duration-200 hover:scale-105 active:scale-95"
-            aria-label={dish.sauce_title}
-          >
-            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full backdrop-blur-md shadow-2xl transition-colors ${
-              activeSpot === 2 ? 'bg-ink/95 border-2 border-gold text-gold-bright' : 'bg-ink/80 border border-gold/60 text-white hover:border-gold'
-            }`}>
-              <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
-              <span className="text-xs font-bold text-white">
-                🍅 {lang === 'es' ? 'Salsa San Marzano' : 'San Marzano Sauce'}
-              </span>
-            </div>
-          </button>
-
-          {/* HOTSPOT 3: CHEESE */}
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); setActiveSpot(3); }}
-            style={{ bottom: '24%', left: '4%' }}
-            className="absolute z-20 transition-transform duration-200 hover:scale-105 active:scale-95"
-            aria-label={dish.cheese_title}
-          >
-            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full backdrop-blur-md shadow-2xl transition-colors ${
-              activeSpot === 3 ? 'bg-ink/95 border-2 border-gold text-gold-bright' : 'bg-ink/80 border border-gold/60 text-white hover:border-gold'
-            }`}>
-              <span className="w-2 h-2 rounded-full bg-amber-300 animate-ping" />
-              <span className="text-xs font-bold text-white">
-                🧀 {lang === 'es' ? 'Mozzarella Fresca' : 'Fior di Latte'}
-              </span>
-            </div>
-          </button>
-
-          {/* HOTSPOT 4: TOPPING */}
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); setActiveSpot(4); }}
-            style={{ bottom: '12%', right: '8%' }}
-            className="absolute z-20 transition-transform duration-200 hover:scale-105 active:scale-95"
-            aria-label={dish.topping_title}
-          >
-            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full backdrop-blur-md shadow-2xl transition-colors ${
-              activeSpot === 4 ? 'bg-ink/95 border-2 border-gold text-gold-bright' : 'bg-ink/80 border border-gold/60 text-white hover:border-gold'
-            }`}>
-              <span className="w-2 h-2 rounded-full bg-orange-500 animate-ping" />
-              <span className="text-xs font-bold text-white">
-                🥩 {dish.topping_badge}
-              </span>
-            </div>
-          </button>
-        </div>
-
-        {/* INGREDIENT DETAIL CARD */}
-        <div className="w-full max-w-2xl mt-4 bg-panel border border-panel-border rounded-2xl p-5 shadow-2xl transition-all">
-          <div className="flex items-center justify-between border-b border-panel-border pb-3 mb-3">
-            <div className="flex items-center gap-2">
-              <span className="text-xl">{activeData.icon}</span>
-              <h3 className="text-base font-extrabold text-gold-bright">
-                {activeData.title}
-              </h3>
-            </div>
-            <span className="text-xs text-gold font-bold px-2 py-0.5 rounded bg-gold/15 uppercase">
-              {t.secret_badge || "Chef's Secret"}
-            </span>
-          </div>
-          <p className="text-xs md:text-sm text-cream/90 leading-relaxed mb-4">
-            {activeData.desc}
-          </p>
-
-          {/* 4 Bottom Pills */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-panel-border">
-            <button
-              type="button"
-              onClick={() => setActiveSpot(1)}
-              className={`p-2.5 rounded-xl text-left transition-all ${
-                activeSpot === 1 ? 'bg-gold/20 border border-gold' : 'bg-panel-2 border border-panel-border hover:border-gold/40'
-              }`}
+          {DISHES.map((dish) => (
+            <Link
+              key={dish.id}
+              href={`/${L}/menu/${dish.categorySlug}/${dish.slug}`}
+              className="ds-card snap-start shrink-0 basis-[82%] sm:basis-[46%] lg:basis-[31%] xl:basis-[24%] overflow-hidden flex flex-col group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cocoa"
             >
-              <span className={`text-xs font-bold block ${activeSpot === 1 ? 'text-gold-bright' : 'text-cream'}`}>
-                🌿 {t.crust_tab || '1. Crust'}
-              </span>
-              <span className="text-[10px] text-stone block">48h Ferment</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveSpot(2)}
-              className={`p-2.5 rounded-xl text-left transition-all ${
-                activeSpot === 2 ? 'bg-gold/20 border border-gold' : 'bg-panel-2 border border-panel-border hover:border-gold/40'
-              }`}
-            >
-              <span className={`text-xs font-bold block ${activeSpot === 2 ? 'text-gold-bright' : 'text-cream'}`}>
-                🍅 {t.sauce_tab || '2. Sauce'}
-              </span>
-              <span className="text-[10px] text-stone block">San Marzano</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveSpot(3)}
-              className={`p-2.5 rounded-xl text-left transition-all ${
-                activeSpot === 3 ? 'bg-gold/20 border border-gold' : 'bg-panel-2 border border-panel-border hover:border-gold/40'
-              }`}
-            >
-              <span className={`text-xs font-bold block ${activeSpot === 3 ? 'text-gold-bright' : 'text-cream'}`}>
-                🧀 {t.cheese_tab || '3. Cheese'}
-              </span>
-              <span className="text-[10px] text-stone block">Fior di Latte</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveSpot(4)}
-              className={`p-2.5 rounded-xl text-left transition-all ${
-                activeSpot === 4 ? 'bg-gold/20 border border-gold' : 'bg-panel-2 border border-panel-border hover:border-gold/40'
-              }`}
-            >
-              <span className={`text-xs font-bold block ${activeSpot === 4 ? 'text-gold-bright' : 'text-cream'}`}>
-                🥩 {t.topping_tab || '4. Topping'}
-              </span>
-              <span className="text-[10px] text-stone block">{dish.topping_sub}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Immediate Order Bar */}
-        <div className="w-full max-w-2xl mt-4 flex items-center justify-between p-4 rounded-2xl bg-ink-2 border border-panel-border shadow-xl">
-          <div>
-            <span className="text-xs text-stone block">
-              {t.size_label || 'Large 16" Stone-Baked'}
-            </span>
-            <span className="text-2xl font-black text-gold-bright">
-              {dish.price}
-            </span>
-          </div>
-          <a
-            href="https://phillystyleexpress.foodtecsolutions.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-6 py-3 rounded-xl bg-gold hover:bg-gold-bright text-ink text-xs font-extrabold shadow-lg transition-transform active:scale-95 flex items-center gap-2"
-          >
-            <span>🛒</span>
-            <span>{t.order_pizza || 'Order This Pizza'}</span>
-          </a>
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-parchment">
+                <Image
+                  src={dish.image}
+                  alt={`${dish.name[L]} — Sovrano Kitchen, Newark DE`}
+                  fill
+                  loading="lazy"
+                  sizes="(max-width: 640px) 82vw, (max-width: 1024px) 46vw, 25vw"
+                  className="object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              </div>
+              <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="ds-badge text-[11px]">{dish.category[L]}</span>
+                    <span className="type-h4 text-cocoa tabular-nums">${dish.price.toFixed(2)}</span>
+                  </div>
+                  <h3 className="type-h4 text-cocoa mt-2.5 group-hover:text-gold transition-colors">
+                    {dish.name[L]}
+                  </h3>
+                  <p className="type-small text-stone mt-1 line-clamp-2">
+                    {dish.description[L]}
+                  </p>
+                </div>
+                <span className="type-small font-bold text-gold inline-flex items-center gap-1">
+                  {t.view_details || (L === 'es' ? 'Ver plato' : 'View dish')}
+                  <span aria-hidden="true">→</span>
+                </span>
+              </div>
+            </Link>
+          ))}
         </div>
       </div>
     </section>

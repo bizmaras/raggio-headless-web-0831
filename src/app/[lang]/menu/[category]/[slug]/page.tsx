@@ -2,14 +2,18 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getMenuItems } from "@/lib/menu";
+import { getSmartPairings } from "@/lib/pairings";
 import { getLocalizedMenuItem } from "@/data/menuTranslations";
 import { getSizeVariants } from "@/data/sizePricing";
 import { categoryToSlug, slugToCategory, productToSlug } from "@/lib/slug";
+import { SITE_URL } from "@/lib/site";
+import { IS_LAUNCHED } from "@/config/ordering";
 import { hasLocale, getDictionary, supportedLocales } from "../../../dictionaries";
 import type { Locale } from "../../../dictionaries";
 import Header from "@/components/Header";
 import CategoryRail from "@/components/CategoryRail";
 import ProductDetailView from "@/components/ProductDetailView";
+import ScrollTopOnMount from "@/components/menu/ScrollTopOnMount";
 import MenuItemCard from "@/components/MenuItemCard";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
@@ -68,17 +72,18 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const itemDesc = localizedItem.Description || "Prepared fresh to order with premium Grande Mozzarella.";
   const price = parseFloat(matchedItem.Price) || 0;
 
-  const title = `${itemName} | Raggio Gourmet & Pizza Newark, DE`;
-  const description = `${itemDesc} Order ${itemName} ($${price.toFixed(2)}) fresh from Raggio Gourmet & Pizza in Newark, DE. Fast local delivery & takeout.`;
+  const title = `${itemName} | Sovrano Kitchen Newark, DE`;
+  const description = `${itemDesc} Order ${itemName} ($${price.toFixed(2)}) fresh from Sovrano Kitchen in Newark, DE. Fast local delivery & takeout.`;
 
   return {
     title,
     description,
+    ...(IS_LAUNCHED ? {} : { robots: { index: false, follow: false } }),
     keywords: [
       itemName,
       `${itemName} Newark DE`,
       `${matchedCategory} Newark`,
-      "Raggio Gourmet & Pizza Newark Delaware",
+      "Sovrano Kitchen Newark Delaware",
     ],
     alternates: {
       canonical: `/${lang}/menu/${categorySlug}/${itemSlug}`,
@@ -90,11 +95,11 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     openGraph: {
       title,
       description,
-      url: `https://raggiogourmetpizza.com/${lang}/menu/${categorySlug}/${itemSlug}`,
-      siteName: "Raggio Gourmet & Pizza",
+      url: `${SITE_URL}/${lang}/menu/${categorySlug}/${itemSlug}`,
+      siteName: "Sovrano Kitchen",
       images: [
         {
-          url: "https://raggiogourmetpizza.com/images/hero-pizza.png",
+          url: `${SITE_URL}/images/hero-pepperoni.jpg`,
           width: 1200,
           height: 630,
           alt: itemName,
@@ -141,19 +146,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const displayCategory =
     (dict.categories as Record<string, string>)?.[matchedCategory] || matchedCategory;
 
-  const sizes = getSizeVariants(rawItem.Category, rawItem["Product Name"], basePrice);
+  const sizes = getSizeVariants(rawItem.Category, rawItem["Product Name"], basePrice, rawItem.Slug);
 
-  // Suggested complementary items (e.g. Wings, Drinks, Appetizers)
-  const complementaryItems = menuItems
-    .filter(
-      (item) =>
-        item["Product Name"] !== rawItem["Product Name"] &&
-        (item.Category === "Chicken Wings" ||
-          item.Category === "Appetizers" ||
-          item.Category === "Drinks")
-    )
-    .slice(0, 3)
-    .map((item) => getLocalizedMenuItem(item, lang as Locale));
+  // Smart culinary pairing & upsell engine (category + flavor + price-anchor aware)
+  const complementaryItems = getSmartPairings(rawItem, menuItems, 3).map((item) =>
+    getLocalizedMenuItem(item, lang as Locale)
+  );
 
   const breadcrumbHome = dict.menu.breadcrumb_home || (lang === "es" ? "Inicio" : "Home");
   const breadcrumbMenu = dict.menu.breadcrumb_menu || (lang === "es" ? "Menú" : "Menu");
@@ -165,18 +163,19 @@ export default async function ProductPage({ params }: ProductPageProps) {
     "@type": "MenuItem",
     name: itemName,
     description: description,
-    image: "https://raggiogourmetpizza.com/images/hero-pizza.png",
+    image: `${SITE_URL}/images/hero-pepperoni.jpg`,
     offers: {
       "@type": "Offer",
       price: basePrice.toFixed(2),
       priceCurrency: "USD",
       availability: "https://schema.org/InStock",
-      url: `https://raggiogourmetpizza.com/${lang}/menu/${categorySlug}/${itemSlug}`,
+      url: `${SITE_URL}/${lang}/menu/${categorySlug}/${itemSlug}`,
     },
   };
 
   return (
     <>
+      <ScrollTopOnMount />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, '\\u003c') }}
@@ -199,7 +198,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 {breadcrumbHome}
               </Link>
               <span className="text-stone-dim">/</span>
-              <Link href={`/${lang}#menu`} className="hover:text-gold transition-colors">
+              <Link href={`/${lang}/menu`} className="hover:text-gold transition-colors">
                 {breadcrumbMenu}
               </Link>
               <span className="text-stone-dim">/</span>
@@ -228,6 +227,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             categorySlug={categorySlug}
             basePrice={basePrice}
             description={description}
+            image={rawItem.Image || rawItem.image}
             sizes={sizes}
             lang={lang as "en" | "es"}
             dict={dict}
@@ -250,7 +250,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {complementaryItems.map((item, idx) => {
                   const compPrice = parseFloat(item.Price) || 0;
-                  const compSizes = getSizeVariants(item.Category, item["Product Name"], compPrice);
+                  const compSizes = getSizeVariants(item.Category, item["Product Name"], compPrice, item.Slug);
                   return (
                     <MenuItemCard
                       key={idx}
@@ -258,7 +258,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
                       price={compPrice}
                       description={item.Description}
                       sizes={compSizes}
-                      image={(item as any).Image || (item as any).image}
+                      category={item.Category}
+                      slug={item.Slug}
+                      categorySlug={categoryToSlug(item.Category)}
+                      variant="editorial"
+                      image={item.Image || item.image}
                       lang={lang}
                       dict={dict}
                     />

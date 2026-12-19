@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Check, Info, Users, X } from 'lucide-react';
+import { STORE } from '@/config/ordering';
+import { getStickyOffset, smoothScrollTo } from '@/lib/smoothScroll';
 
 interface CateringItemCardProps {
   name: string;
@@ -12,177 +14,183 @@ interface CateringItemCardProps {
   servesFull?: string;
   halfLabel?: string;
   fullLabel?: string;
+  lang?: string;
 }
 
-const FOODTEC_URL = 'https://order.foodtecsolutions.com/ordering/phillystyleexpress/menu/Catering';
+const parsePrice = (v?: string | number): number =>
+  typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(/[^0-9.]/g, '')) || 0;
 
 export default function CateringItemCard({
   name,
   desc,
   half,
   full,
-  servesHalf = '8-10',
-  servesFull = '15-20',
+  servesHalf = '8–10',
+  servesFull = '15–20',
   halfLabel = 'HALF',
   fullLabel = 'FULL',
+  lang,
 }: CateringItemCardProps) {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const es = lang ? lang === 'es' : halfLabel === 'MEDIANO';
+  const t = es
+    ? {
+        serves: 'Sirve',
+        guests: 'personas',
+        details: 'Detalles',
+        quote: 'Pedir cotización',
+        call: `Llamar ${STORE.phoneDisplay}`,
+        close: 'Cerrar',
+        tray: 'Tamaño de bandeja',
+        via: 'Preparado fresco al momento en nuestra cocina de Newark, DE.',
+        fallback: 'Preparado al momento para eventos, oficinas y reuniones.',
+      }
+    : {
+        serves: 'Serves',
+        guests: 'guests',
+        details: 'Details',
+        quote: 'Request quote',
+        call: `Call ${STORE.phoneDisplay}`,
+        close: 'Close',
+        tray: 'Tray size',
+        via: 'Prepared fresh to order in our Newark, DE kitchen.',
+        fallback: 'Prepared fresh to order for events, offices, and gatherings.',
+      };
 
-  // Lock background body scroll while modal is open
+  const options = [
+    { id: 'half', label: halfLabel, price: parsePrice(half), serves: servesHalf },
+    { id: 'full', label: fullLabel, price: parsePrice(full), serves: servesFull },
+  ].filter((o) => o.price > 0 || o.id === 'half' || o.id === 'full');
+
+  const [sel, setSel] = useState(options.length > 1 ? 1 : 0);
+  const chosen = options[sel] ?? options[0];
+
+  const ref = useRef<HTMLDialogElement>(null);
+  const [mounted, setMounted] = useState(false);
+  const [openTick, setOpenTick] = useState(0);
+
   useEffect(() => {
-    if (!isModalOpen) return;
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = originalOverflow;
-    };
-  }, [isModalOpen]);
+    if (openTick && ref.current && !ref.current.open) ref.current.showModal();
+  }, [openTick, mounted]);
 
-  // Close on Escape key press
-  useEffect(() => {
-    if (!isModalOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsModalOpen(false);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isModalOpen]);
-
-  const parsePrice = (priceVal?: string | number): number => {
-    if (!priceVal) return 0;
-    if (typeof priceVal === 'number') return priceVal;
-    return parseFloat(String(priceVal).replace(/[^0-9.]/g, '')) || 0;
+  const scrollToQuote = () => {
+    if (ref.current?.open) ref.current.close();
+    const target = document.getElementById('catering-quote');
+    if (target) {
+      const offset = getStickyOffset();
+      const top = target.getBoundingClientRect().top + window.scrollY;
+      smoothScrollTo(top - offset);
+    }
   };
 
-  const numericHalf = parsePrice(half);
-  const numericFull = parsePrice(full);
+  const optionGrid = (size: 'card' | 'dialog') => (
+    <div role="radiogroup" aria-label={`${t.tray} — ${name}`} className="grid grid-cols-2 gap-2">
+      {options.map((o, i) => {
+        const on = i === sel;
+        return (
+          <button
+            key={o.id}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => setSel(i)}
+            className={`relative text-left rounded-[var(--radius-button)] border px-3 ${
+              size === 'card' ? 'py-2.5' : 'py-3'
+            } transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-brand ${
+              on
+                ? 'border-brand bg-surface text-text shadow-xs'
+                : 'border-border bg-bg text-text hover:border-brand/60'
+            }`}
+          >
+            <span className="flex items-center justify-between gap-1">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-brand">
+                {o.label}
+              </span>
+              {on && <Check className="w-3.5 h-3.5 text-brand shrink-0" aria-hidden="true" />}
+            </span>
+            <span className="mt-0.5 flex items-center gap-1 text-sm font-semibold text-text tabular-nums">
+              <Users className="w-3.5 h-3.5 text-brand shrink-0" aria-hidden="true" />
+              <span>{o.serves}</span>
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
 
   return (
     <>
-      <div className="bg-panel border border-panel-border hover:border-gold hover:shadow-[0_0_22px_rgba(201,161,92,0.35)] hover:-translate-y-0.5 rounded-xl p-5 transition-all duration-300 flex flex-col justify-between">
-        <div>
-          <div className="flex justify-between items-start mb-2">
-            <h4 className="text-lg font-bold text-cream">{name}</h4>
-          </div>
-          <p className="text-sm text-stone mb-4 line-clamp-2">
-            {desc || (halfLabel === 'MEDIANO' 
-              ? 'Preparado fresco al momento con ingredientes de primera calidad para sus eventos.' 
-              : 'Freshly prepared with premium ingredients for your events.')}
+      <article className="group h-full flex flex-col rounded-[var(--radius-card)] bg-bg border border-border hover:border-brand hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 p-5">
+        <div className="mb-3">
+          <h4 className="type-h4 text-text group-hover:text-brand transition-colors">
+            {name}
+          </h4>
+          <p className="mt-1.5 type-small text-text/80 line-clamp-2">
+            {desc || t.fallback}
           </p>
         </div>
 
-        <div className="mt-auto space-y-3 pt-2">
-          {/* Direct External Links to FoodTec Ordering */}
-          <div className="grid grid-cols-2 gap-2">
-            <a
-              href={FOODTEC_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="py-2.5 px-3 rounded-lg border bg-ink border-panel-border hover:border-gold hover:bg-gold/10 transition-all text-center cursor-pointer group"
-            >
-              <div className="text-[10px] font-bold text-stone group-hover:text-gold uppercase tracking-wider">
-                {halfLabel} ({servesHalf})
-              </div>
-              <div className="text-sm font-extrabold text-gold">
-                ${numericHalf.toFixed(2)}
-              </div>
-            </a>
+        <div className="mt-auto space-y-4 pt-2">
+          {optionGrid('card')}
 
-            <a
-              href={FOODTEC_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="py-2.5 px-3 rounded-lg border bg-ink border-panel-border hover:border-gold hover:bg-gold/10 transition-all text-center cursor-pointer group"
-            >
-              <div className="text-[10px] font-bold text-stone group-hover:text-gold uppercase tracking-wider">
-                {fullLabel} ({servesFull})
-              </div>
-              <div className="text-sm font-extrabold text-gold">
-                ${numericFull.toFixed(2)}
-              </div>
-            </a>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setIsModalOpen(true)}
-            className="w-full text-center text-xs font-semibold text-gold hover:text-gold-bright py-2.5 min-h-[44px] flex items-center justify-center transition-colors cursor-pointer"
-          >
-            {halfLabel === 'MEDIANO' ? 'Ver Detalles y Porciones' : 'View Details & Servings'}
-          </button>
-        </div>
-      </div>
-
-      {/* CATERING MODAL DIALOG */}
-      {isModalOpen && typeof document !== 'undefined' && createPortal(
-        <div
-          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setIsModalOpen(false);
-          }}
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="relative w-full max-w-lg bg-panel border border-panel-border rounded-2xl p-6 sm:p-8 shadow-2xl my-auto animate-in zoom-in-95 duration-200">
+          <div className="pt-3 border-t border-border flex items-center justify-between gap-2">
             <button
               type="button"
-              onClick={() => setIsModalOpen(false)}
-              aria-label={halfLabel === 'MEDIANO' ? 'Cerrar detalles de catering' : 'Close catering details'}
-              className="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-ink/90 text-stone hover:text-cream flex items-center justify-center border border-panel-border cursor-pointer transition-colors shadow-md"
+              onClick={() => {
+                setMounted(true);
+                setOpenTick((n) => n + 1);
+              }}
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-2.5 rounded-[var(--radius-button)] text-xs font-semibold text-brand hover:bg-surface transition-colors cursor-pointer"
             >
-              ✕
+              <Info className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{t.details}</span>
             </button>
 
-            <h3 className="text-xl sm:text-2xl font-extrabold text-cream mb-2">
-              {name}
-            </h3>
-
-            <p className="text-stone text-sm leading-relaxed mb-6">
-              {desc || (halfLabel === 'MEDIANO'
-                ? 'Nuestras bandejas de catering se preparan frescas para reuniones corporativas, celebraciones familiares y eventos.'
-                : 'Our catering trays are made fresh for corporate meetings, family gatherings, and university tailgates.')}
-            </p>
-
-            <div className="grid grid-cols-2 gap-4 mb-8">
-              <div className="p-4 rounded-xl bg-ink border border-panel-border text-center">
-                <span className="text-xs font-bold text-stone uppercase tracking-wider block mb-1">
-                  {halfLabel}
-                </span>
-                <span className="text-xl font-extrabold text-gold block mb-1">
-                  ${numericHalf.toFixed(2)}
-                </span>
-                <span className="text-xs text-cream/70 font-medium">
-                  {halfLabel === 'MEDIANO' ? `Sirve ${servesHalf} personas` : `Serves ${servesHalf} guests`}
-                </span>
-              </div>
-
-              <div className="p-4 rounded-xl bg-ink border border-panel-border text-center">
-                <span className="text-xs font-bold text-stone uppercase tracking-wider block mb-1">
-                  {fullLabel}
-                </span>
-                <span className="text-xl font-extrabold text-gold block mb-1">
-                  ${numericFull.toFixed(2)}
-                </span>
-                <span className="text-xs text-cream/70 font-medium">
-                  {fullLabel === 'COMPLETO' ? `Sirve ${servesFull} personas` : `Serves ${servesFull} guests`}
-                </span>
-              </div>
-            </div>
-
-            <a
-              href={FOODTEC_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full btn-gold py-3 px-6 text-sm sm:text-base"
+            <button
+              type="button"
+              onClick={scrollToQuote}
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-[var(--radius-button)] bg-accent hover:bg-accent-hover text-text text-xs font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer"
             >
-              {halfLabel === 'MEDIANO' ? 'Ordenar Catering en Línea' : 'Order Catering Online'}
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-              </svg>
-            </a>
+              <span>{t.quote}</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            </button>
           </div>
-        </div>,
-        document.body
+        </div>
+      </article>
+
+      {mounted && (
+        <dialog
+          ref={ref}
+          onClick={(e) => {
+            if (e.target === ref.current) ref.current?.close();
+          }}
+          className="m-auto w-[min(100vw-1.5rem,36rem)] p-0 rounded-[var(--radius-card)] bg-bg text-text border border-border shadow-xl backdrop:bg-text/40 backdrop:backdrop-blur-sm"
+        >
+          <div className="relative p-6 sm:p-8">
+            <button
+              type="button"
+              onClick={() => ref.current?.close()}
+              aria-label={t.close}
+              className="absolute top-4 right-4 w-10 h-10 grid place-items-center rounded-[var(--radius-button)] border border-border text-brand hover:text-text hover:bg-surface cursor-pointer"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <span className="text-xs font-semibold uppercase tracking-[0.12em] text-brand">
+              {chosen ? `${chosen.label} · ${t.serves} ${chosen.serves} ${t.guests}` : t.tray}
+            </span>
+            <h3 className="mt-1 pr-12 type-h2 text-text">{name}</h3>
+            <p className="mt-2 type-body text-text">{desc || t.fallback}</p>
+            <div className="mt-6">{optionGrid('dialog')}</div>
+            <p className="mt-4 type-small text-brand">{t.via}</p>
+            <div className="mt-6 flex flex-col sm:flex-row gap-3">
+              <button type="button" onClick={scrollToQuote} className="btn-primary flex-1 !px-5 whitespace-nowrap">
+                {t.quote}
+              </button>
+              <a href={STORE.phoneHref} className="btn-secondary flex-1 !px-5 text-center whitespace-nowrap">
+                {t.call}
+              </a>
+            </div>
+          </div>
+        </dialog>
       )}
     </>
   );

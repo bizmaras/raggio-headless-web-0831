@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, createJSONStorage } from 'zustand/middleware';
 
 export interface CartItem {
   name: string;
@@ -51,7 +51,33 @@ export const useCartStore = create<CartState>()(
       closeCart: () => set({ isCartOpen: false }),
     }),
     {
-      name: 'raggio-cart-storage', // localStorage'da bu isimle kaydedilecek
+      name: 'sovrano-cart-storage', // localStorage'da bu isimle kaydedilecek
+      storage: createJSONStorage(() => ({
+        getItem: (name) => {
+          try {
+            const val = localStorage.getItem(name);
+            if (!val) return null;
+            JSON.parse(val);
+            return val;
+          } catch {
+            return null;
+          }
+        },
+        setItem: (name, value) => {
+          try {
+            localStorage.setItem(name, value);
+          } catch {
+            /* ignore storage errors */
+          }
+        },
+        removeItem: (name) => {
+          try {
+            localStorage.removeItem(name);
+          } catch {
+            /* ignore storage errors */
+          }
+        },
+      })),
       partialize: (state) => ({ cart: state.cart }), // Sadece sepet içindekileri kaydet, çekmecenin açık/kapalı durumunu kaydetme
     }
   )

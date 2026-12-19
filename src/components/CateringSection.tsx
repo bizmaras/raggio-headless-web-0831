@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import CateringItemCard from './CateringItemCard';
 import * as cateringModule from '../data/cateringData';
 import { getLocalizedCateringItem } from '../data/cateringTranslations';
+import { STORE } from '@/config/ordering';
+import CateringInquiry from './CateringInquiry';
 
 interface CateringSectionProps {
   lang?: string;
@@ -22,14 +24,11 @@ interface CateringSectionProps {
 }
 
 export default function CateringSection({ dict, lang = 'en' }: CateringSectionProps) {
-  const rawItems: any[] = (
-    (cateringModule as any).CATERING_ITEMS ||
-    (cateringModule as any).cateringItems ||
-    (cateringModule as any).default ||
-    []
-  ).map((item: any) => getLocalizedCateringItem(item, lang));
+  const rawItems: cateringModule.CateringItem[] = (
+    cateringModule.CATERING_ITEMS || []
+  ).map((item) => getLocalizedCateringItem(item, lang));
 
-  const categoriesMap: Record<string, any[]> = {};
+  const categoriesMap: Record<string, cateringModule.CateringItem[]> = {};
   rawItems.forEach((item) => {
     const catName = item.category || 'Other Catering';
     if (!categoriesMap[catName]) {
@@ -40,48 +39,21 @@ export default function CateringSection({ dict, lang = 'en' }: CateringSectionPr
 
   const categories = Object.keys(categoriesMap);
 
-  const sectionTitle = dict?.catering?.title || 'Catering by Raggio';
+  const sectionTitle = dict?.catering?.title || 'Catering by Sovrano Kitchen';
   const locationBadge = dict?.catering?.location_badge || 'Newark, Delaware';
   const sectionSubtitle = dict?.catering?.subtitle || 'Feeding a crowd in Newark? All catering trays are available in Half or Full sizes.';
-  const itemsCountLabel = dict?.catering?.items_count || 'items';
   const halfLabel = dict?.catering?.half_size || 'HALF';
   const fullLabel = dict?.catering?.full_size || 'FULL';
 
   const isEs = lang === 'es';
 
-  const [activeSubcat, setActiveSubcat] = useState<{ name: string; count: number } | null>(null);
-
-  // Track active subcategory as user scrolls through catering items
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (categories.length === 0) return;
-
-    const firstCat = categories[0];
-    const firstDisplayName = dict?.categories?.[firstCat] || firstCat;
-    setActiveSubcat({ name: firstDisplayName, count: categoriesMap[firstCat]?.length || 0 });
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const catKey = entry.target.getAttribute('data-catering-cat');
-            if (catKey && categoriesMap[catKey]) {
-              const displayName = dict?.categories?.[catKey] || catKey;
-              setActiveSubcat({ name: displayName, count: categoriesMap[catKey].length });
-            }
-          }
-        });
-      },
-      { rootMargin: '-200px 0px -50% 0px', threshold: 0 }
-    );
-
-    categories.forEach((cat) => {
-      const el = document.getElementById(`cat-sec-${cat}`);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, [categories.length]);
+  const [selectedCategory, setSelectedCategory] = useState<string>(categories[0] || '');
+  const [expandedCat, setExpandedCat] = useState<string | null>(null);
+  const activeCat = selectedCategory && categoriesMap[selectedCategory] ? selectedCategory : (categories[0] || '');
+  const activeItems = activeCat ? (categoriesMap[activeCat] || []) : [];
+  const isExpanded = expandedCat === activeCat;
+  const visibleItems = isExpanded ? activeItems : activeItems.slice(0, 6);
+  const remainingCount = Math.max(0, activeItems.length - visibleItems.length);
 
   return (
     <section
@@ -89,160 +61,153 @@ export default function CateringSection({ dict, lang = 'en' }: CateringSectionPr
       className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-14 scroll-mt-[150px] md:scroll-mt-[270px]"
       style={{ scrollMarginTop: 'calc(var(--sticky-category-top, 250px) + 20px)' }}
     >
-      {/* Pure Native Sticky Main Catering Header with Dynamic Subcategory Pill */}
-      <div
-        style={{ top: 'var(--sticky-category-top, 136px)' }}
-        className="sticky z-30 bg-ink pt-3.5 pb-3 mb-6 border-b border-panel-border flex flex-wrap items-center justify-between gap-3 shadow-sm isolate"
-      >
-        <div className="flex items-center flex-wrap gap-2.5 min-w-0">
-          <div>
-            <div className="flex items-center gap-1.5 text-gold opacity-90 mb-0.5">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3">
-                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
-              <span className="text-[10px] font-bold tracking-widest uppercase">{locationBadge}</span>
-            </div>
-            <h2 className="text-xl md:text-2xl font-extrabold text-gold-bright tracking-wide shrink-0 leading-tight">
-              {sectionTitle}
-            </h2>
-          </div>
-
-          {/* Dynamic Morphing Subcategory Dock */}
-          {activeSubcat && (
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-panel border border-gold/40 text-xs sm:text-sm font-bold text-cream shadow-sm transition-all animate-in fade-in duration-200">
-              <span className="text-gold">›</span>
-              <span>{activeSubcat.name}</span>
-              <span className="text-[11px] text-gold font-normal">({activeSubcat.count})</span>
-            </div>
-          )}
+      {/* Clean Section Header (non-sticky, compact) */}
+      <div className="mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <span className="ds-badge ds-badge-gold mb-2 w-fit">{locationBadge}</span>
+          <h2 className="type-h2 text-ink-deep">
+            {sectionTitle}
+          </h2>
+          <p className="type-body text-stone mt-1 max-w-2xl">
+            {sectionSubtitle}
+          </p>
         </div>
 
         {/* Portion Guide & Quick Call Pill */}
-        <div className="flex items-center flex-wrap gap-2 sm:gap-3 shrink-0">
-          <div className="hidden sm:flex items-center gap-2.5 text-xs bg-panel border border-panel-border px-3.5 py-1.5 rounded-full text-stone shadow-sm">
-            <span className="font-semibold text-cream">
-              <span className="text-gold font-bold">{halfLabel}:</span> 8–10 {isEs ? 'personas' : 'guests'}
+        <div className="flex items-center flex-wrap gap-2.5 shrink-0">
+          <div className="flex items-center gap-2.5 text-xs bg-panel border border-hairline px-3.5 py-2 rounded-full text-cocoa shadow-sm">
+            <span className="font-semibold">
+              <strong className="text-gold">{halfLabel}:</strong> 8–10 {isEs ? 'personas' : 'guests'}
             </span>
-            <span className="text-panel-border">|</span>
-            <span className="font-semibold text-cream">
-              <span className="text-gold font-bold">{fullLabel}:</span> 15–20 {isEs ? 'personas' : 'guests'}
+            <span className="text-hairline">|</span>
+            <span className="font-semibold">
+              <strong className="text-gold">{fullLabel}:</strong> 15–20 {isEs ? 'personas' : 'guests'}
             </span>
           </div>
 
           <a
-            href="tel:3023690553"
-            className="btn-gold py-1.5 px-3.5 text-xs font-bold shrink-0"
-            aria-label="Call Raggio for Catering: (302) 369-0553"
+            href={STORE.phoneHref}
+            className="btn-primary py-2 px-4 text-sm"
+            aria-label={`Call Sovrano Kitchen for Catering: ${STORE.phoneDisplay}`}
           >
-            <span>📞</span>
-            <span>(302) 369-0553</span>
+            <svg aria-hidden="true" className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+            <span>{STORE.phoneDisplay}</span>
           </a>
         </div>
       </div>
 
-      {/* Top Info Notice Bar */}
-      <div className="bg-panel border border-panel-border rounded-2xl p-4 sm:p-5 mb-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-md">
-        <div className="flex items-start gap-3">
-          <span className="text-2xl shrink-0 mt-0.5">🥘</span>
-          <div>
-            <p className="text-xs sm:text-sm text-cream font-medium leading-relaxed">
-              {sectionSubtitle}
-            </p>
-            <p className="text-[11px] sm:text-xs text-stone mt-1">
-              {isEs
-                ? '¿Necesitas pizzas gourmet, bebidas o alitas del menú regular? Podemos agregarlas a cualquier pedido de catering.'
-                : 'Need gourmet pizzas, wings, or canned sodas from our regular menu added? Any main menu items can be bundled with your catering order.'}
-            </p>
-          </div>
-        </div>
+      {/* Quote inquiry right below catering header and above tray cards */}
+      <CateringInquiry lang={lang} />
 
-        <div className="flex sm:hidden items-center gap-2 text-xs bg-ink-2 border border-panel-border px-3 py-1.5 rounded-xl text-stone w-full justify-around mt-1">
-          <span><strong className="text-gold">{halfLabel}:</strong> 8–10</span>
-          <span className="text-panel-border">•</span>
-          <span><strong className="text-gold">{fullLabel}:</strong> 15–20</span>
-        </div>
+      {/* Interactive Subcategory Tabs */}
+      <div className="mb-6 flex items-center gap-2 overflow-x-auto no-scrollbar pb-2" role="tablist" aria-label={isEs ? 'Subcategorías de catering' : 'Catering subcategories'}>
+        {categories.map((cat) => {
+          const displayCat = dict?.categories?.[cat] || cat;
+          const active = activeCat === cat;
+          return (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => {
+                setSelectedCategory(cat);
+                setExpandedCat(null);
+              }}
+              className={`shrink-0 min-h-[44px] px-4 rounded-[var(--radius-button)] text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                active
+                  ? 'bg-bg text-brand border-2 border-brand shadow-sm'
+                  : 'bg-bg/60 text-text border border-border hover:border-brand hover:text-brand'
+              }`}
+            >
+              {displayCat}
+            </button>
+          );
+        })}
       </div>
 
-      {/* Category Sections & Tray Items */}
-      {categories.map((categoryName) => {
-        const items = categoriesMap[categoryName];
-        const displayCategoryName = dict?.categories?.[categoryName] || categoryName;
-
-        return (
-          <div
-            key={categoryName}
-            id={`cat-sec-${categoryName}`}
-            data-catering-cat={categoryName}
-            className="mb-16 scroll-mt-[210px]"
-          >
-            <h3 className="pt-2 pb-3 mb-6 border-b border-panel-border text-gold-bright flex items-center justify-between text-xl md:text-2xl font-bold tracking-wide">
-              <span>{displayCategoryName}</span>
-              <span className="text-xs sm:text-sm font-normal text-cream/80 md:text-gold-bright tracking-normal">
-                {items.length} {itemsCountLabel}
-              </span>
-            </h3>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {items.map((item, index) => {
-                const isLastItem = index === items.length - 1;
-                const isSingleOrphanOnDesktop = isLastItem && items.length % 3 === 1;
-
-                return (
-                  <div
-                    key={item.id || item.name || index}
-                    className={isSingleOrphanOnDesktop ? 'lg:col-span-3 max-w-md mx-auto w-full' : ''}
-                  >
-                    <CateringItemCard
-                      name={item.name}
-                      desc={item.description || item.desc}
-                      half={item.halfTrayPrice || item.half}
-                      full={item.fullTrayPrice || item.full}
-                      servesHalf={item.servesHalf}
-                      servesFull={item.servesFull}
-                      halfLabel={halfLabel}
-                      fullLabel={fullLabel}
-                    />
-                  </div>
-                );
-              })}
-            </div>
+      {/* Active Subcategory Tray Grid */}
+      {activeCat && (
+        <div
+          id={`cat-sec-${activeCat}`}
+          data-catering-cat={activeCat}
+          className="mb-10"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {visibleItems.map((item, index) => (
+              <CateringItemCard
+                key={item.id || item.name || index}
+                name={item.name}
+                desc={item.description}
+                half={item.halfTrayPrice}
+                full={item.fullTrayPrice}
+                servesHalf={item.servesHalf}
+                servesFull={item.servesFull}
+                halfLabel={halfLabel}
+                fullLabel={fullLabel}
+                lang={lang}
+              />
+            ))}
           </div>
-        );
-      })}
 
-      {/* Bottom Event Booking & Inquiry Card */}
-      <div className="bg-gradient-to-br from-panel to-ink-2 border border-panel-border rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden mt-8 text-center md:text-left">
+          {remainingCount > 0 && (
+            <div className="mt-6 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setExpandedCat(activeCat)}
+                className="btn-secondary"
+              >
+                {isEs
+                  ? `Ver más en ${dict?.categories?.[activeCat] || activeCat}`
+                  : `Show more in ${dict?.categories?.[activeCat] || activeCat}`}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Bottom Event Booking & Inquiry Card (light surface) */}
+      <div className="bg-bg border border-border rounded-[var(--radius-card)] p-6 sm:p-8 relative overflow-hidden mt-8 text-center md:text-left">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="max-w-xl">
-            <span className="text-xs font-bold text-gold uppercase tracking-wider block mb-1">
+            <span className="type-small font-semibold text-brand uppercase tracking-wider block mb-2">
               {isEs ? 'EVENTOS, OFICINAS Y FIESTAS' : 'FOR PARTIES, OFFICES & EVENTS'}
             </span>
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-gold-bright mb-2">
+            <h3 className="type-h2 text-text mb-2">
               {isEs ? '¿Planeas un Evento en Newark?' : 'Planning an Event in Newark, DE?'}
             </h3>
-            <p className="text-xs sm:text-sm text-stone leading-relaxed">
+            <p className="type-body text-text leading-relaxed">
               {isEs
                 ? 'Preparamos tepsis frescas para grupos de 10 a 200+ personas. Llámanos para armar un paquete personalizado con bandejas de pasta, subs, alitas o pizzas de nuestro menú regular.'
                 : 'We prepare fresh, piping-hot catering trays for gatherings of 10 to 200+ guests. Call our team to customize your package with pasta trays, subs, wings, and pizzas from our regular menu.'}
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto shrink-0">
+          <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto shrink-0">
             <a
-              href="tel:3023690553"
-              className="btn-gold w-full sm:w-auto py-3 px-6 text-sm font-bold shadow-lg"
+              href="#catering-quote"
+              onClick={(e) => {
+                const target = document.getElementById('catering-quote');
+                if (target) {
+                  e.preventDefault();
+                  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+              }}
+              className="btn-primary w-full sm:w-auto whitespace-nowrap"
             >
-              <span>📞</span>
-              <span>{isEs ? 'Llamar: (302) 369-0553' : 'Call: (302) 369-0553'}</span>
+              <span>{isEs ? 'Solicitar Cotización' : 'Request Quote'}</span>
+              <span aria-hidden="true">↑</span>
             </a>
             <a
-              href="https://phillystyleexpress.foodtecsolutions.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto py-3 px-6 rounded-full border border-panel-border bg-panel text-cream hover:border-gold/60 text-sm font-bold text-center transition-all"
+              href={STORE.phoneHref}
+              className="btn-secondary w-full sm:w-auto text-center whitespace-nowrap"
             >
-              {isEs ? 'Pedir Online' : 'Order Online'}
+              <svg aria-hidden="true" className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+              </svg>
+              <span>{isEs ? `Llamar: ${STORE.phoneDisplay}` : `Call: ${STORE.phoneDisplay}`}</span>
             </a>
           </div>
         </div>

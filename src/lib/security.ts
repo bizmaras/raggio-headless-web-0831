@@ -41,9 +41,25 @@ export function isValidOrigin(req: Request): boolean {
     return false;
   }
 
-  const originHost = hostFromUrl(req.headers.get('origin'));
-  if (originHost) {
-    return isAllowedHost(originHost);
+  // Check Origin header if present
+  const origin = req.headers.get('origin');
+  if (origin) {
+    try {
+      const url = new URL(origin);
+      const host = url.hostname.toLowerCase();
+
+      const isAllowed =
+        ALLOWED_HOSTS.has(host) ||
+        host.endsWith('.sovranokitchen.com') ||
+        host.endsWith('.raggiogourmetpizza.com') ||
+        host.endsWith('.vercel.app');
+
+      if (!isAllowed) {
+        return false;
+      }
+    } catch {
+      return false;
+    }
   }
 
   // Same-site browser navigations / same-origin GETs often omit Origin.

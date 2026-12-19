@@ -1,4 +1,16 @@
 /**
+ * Categories that can be toggled visible/hidden with a single flag.
+ * Set `hidden: false` when Mediterranean Food is ready to launch.
+ */
+export const UPCOMING_CATEGORIES_CONFIG = [
+  { name: 'Mediterranean Food', hidden: true },
+] as const;
+
+export const UPCOMING_MENU_CATEGORIES = UPCOMING_CATEGORIES_CONFIG
+  .filter((c) => !c.hidden)
+  .map((c) => c.name);
+
+/**
  * Helper to convert category names to URL-friendly slugs
  * e.g. "Strombolis + Calzones" -> "strombolis-and-calzones"
  * e.g. "Gourmet Pizza" -> "gourmet-pizza"

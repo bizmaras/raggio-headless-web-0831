@@ -1,13 +1,33 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { hasLocale, getDictionary, supportedLocales } from "./dictionaries";
+import Script from "next/script";
+import { hasLocale, supportedLocales } from "./dictionaries";
 import type { Locale } from "./dictionaries";
 import DatadogInit from "@/components/DatadogInit";
 import RestaurantJsonLd from "@/components/RestaurantJsonLd";
+import SovranoMascot from "@/components/SovranoMascot";
+import { SITE_URL } from "@/lib/site";
+import { IS_LAUNCHED } from "@/config/ordering";
+import { ANNOUNCEMENT_STORAGE_KEY } from "@/config/announcement";
 import "../globals.css";
+import { Oswald, Montserrat } from "next/font/google";
+
+const headingFont = Oswald({
+  subsets: ["latin", "latin-ext"],
+  weight: "600",
+  display: "swap",
+  variable: "--font-heading",
+});
+
+const bodyFont = Montserrat({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+  variable: "--font-body",
+});
 
 export const viewport: Viewport = {
-  themeColor: "#101216",
+  themeColor: "#F9F7EA",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -26,40 +46,53 @@ export async function generateMetadata({
   const isEs = lang === "es";
 
   const title = isEs
-    ? "Raggio Gourmet & Pizza | Pizza Autentica en Newark, DE"
-    : "Raggio Gourmet & Pizza | Authentic Pizza & Catering in Newark, DE";
+    ? "Sovrano Kitchen | Pizza Auténtica, Comida Latina y Catering en Newark, DE"
+    : "Sovrano Kitchen | Authentic Pizza, Latin Food & Catering in Newark, DE";
 
   const description = isEs
-    ? "Ordena pizzas gourmet frescas, strombolis, calzones, alitas y catering en línea. Entrega rápida en Newark, DE. 681 E Chestnut Hill Rd."
-    : "Order fresh artisan stone-baked pizzas, calzones, Philly cheesesteaks, and catering in Newark, DE. Fast local delivery & pickup.";
+    ? "Ordena pizzas gourmet frescas, comida latina (pupusas, tacos), strombolis, calzones, cheesesteaks, alitas y catering en Newark, DE. 681 E Chestnut Hill Rd."
+    : "Order fresh artisan stone-baked pizzas, authentic Latin food (pupusas, tacos), calzones, Philly cheesesteaks, and catering in Newark, DE. Fast local delivery & pickup.";
 
   return {
-    metadataBase: new URL("https://raggiogourmetpizza.com"),
+    metadataBase: new URL(SITE_URL),
     title,
     description,
     keywords: [
       "Pizza Newark DE",
       "Gourmet Pizza Newark Delaware",
       "Pizza delivery Newark DE",
+      "Latin Food Newark DE",
+      "Pupusas Newark DE",
+      "Tacos Newark DE",
+      "Philly Cheesesteaks Newark DE",
       "Calzones Newark",
       "Strombolis Newark",
       "Best pizza near University of Delaware",
       "Catering Newark DE",
       "Italian restaurant Newark DE",
-      "Raggio Pizza",
+      "Sovrano Kitchen",
     ],
-    authors: [{ name: "Raggio Gourmet & Pizza" }],
-    creator: "Raggio Gourmet & Pizza",
-    publisher: "Raggio Gourmet & Pizza",
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-image-preview": "large",
-      },
-    },
+    authors: [{ name: "Sovrano Kitchen" }],
+    creator: "Sovrano Kitchen",
+    publisher: "Sovrano Kitchen",
+    robots: IS_LAUNCHED
+      ? {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            "max-image-preview": "large",
+          },
+        }
+      : {
+          index: false,
+          follow: false,
+          googleBot: {
+            index: false,
+            follow: false,
+          },
+        },
     alternates: {
       canonical: `/${lang}`,
       languages: { en: "/en", es: "/es" },
@@ -67,16 +100,16 @@ export async function generateMetadata({
     openGraph: {
       title,
       description,
-      url: `https://raggiogourmetpizza.com/${lang}`,
-      siteName: "Raggio Gourmet & Pizza",
+      url: `${SITE_URL}/${lang}`,
+      siteName: "Sovrano Kitchen",
       locale: isEs ? "es_US" : "en_US",
       type: "website",
       images: [
         {
-          url: "https://raggiogourmetpizza.com/window.svg",
+          url: `${SITE_URL}/images/hero-pepperoni.jpg`,
           width: 1200,
           height: 630,
-          alt: "Raggio Gourmet & Pizza Newark DE",
+          alt: "Sovrano Kitchen Newark DE",
         },
       ],
     },
@@ -84,12 +117,12 @@ export async function generateMetadata({
       card: "summary_large_image",
       title,
       description,
-      images: ["https://raggiogourmetpizza.com/window.svg"],
+      images: [`${SITE_URL}/images/hero-pepperoni.jpg`],
     },
     icons: {
       icon: [
         { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-        { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+        { url: "/icons/favicon-32x32.png", sizes: "32x32", type: "image/png" },
       ],
       apple: [
         { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
@@ -98,7 +131,7 @@ export async function generateMetadata({
     appleWebApp: {
       capable: true,
       statusBarStyle: "black-translucent",
-      title: "Raggio Pizza",
+      title: "Sovrano Kitchen",
     },
     manifest: "/manifest.webmanifest",
   };
@@ -115,11 +148,24 @@ export default async function LangLayout({
   if (!hasLocale(lang)) notFound();
 
   return (
-    <html lang={lang} className="scroll-smooth overflow-x-clip w-full max-w-full">
-      <body className="bg-ink text-cream antialiased overflow-x-clip w-full max-w-full relative">
-        <RestaurantJsonLd />
+    <html
+      lang={lang}
+      suppressHydrationWarning /* AnnouncementBar sets data-offer-dismissed pre-paint */
+      className={`${headingFont.variable} ${bodyFont.variable} scroll-smooth overflow-x-clip w-full max-w-full`}
+    >
+      <body className="bg-bg text-text font-sans antialiased overflow-x-clip w-full max-w-full relative">
+        <Script
+          id="announcement-init"
+          strategy="beforeInteractive"
+          // Runs before the announcement bar is painted; avoids flash + layout shift.
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem('${ANNOUNCEMENT_STORAGE_KEY}'))document.documentElement.setAttribute('data-offer-dismissed','1')}catch(e){}`,
+          }}
+        />
+        {IS_LAUNCHED && <RestaurantJsonLd />}
         <DatadogInit />
         {children}
+        <SovranoMascot lang={lang} />
       </body>
     </html>
   );

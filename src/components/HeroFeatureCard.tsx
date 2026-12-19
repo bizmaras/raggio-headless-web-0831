@@ -34,11 +34,11 @@ export default function HeroFeatureCard({
   image,
   seoAlt,
   pins,
-  glowColor = 'rgba(212, 154, 85, 0.22)',
+  glowColor = 'rgba(253, 184, 19, 0.16)',
   priority = false,
 }: HeroFeatureCardProps) {
   return (
-    <div className="w-full relative min-h-[460px] sm:min-h-[500px] lg:min-h-[540px] rounded-2xl sm:rounded-3xl lg:rounded-[32px] bg-gradient-to-b from-[#14171d]/85 via-[#101217]/90 to-[#0c0e12]/95 backdrop-blur-xl border border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.85)] p-5 sm:p-8 lg:p-12 flex items-center overflow-visible">
+    <div className="w-full relative min-h-[460px] sm:min-h-[500px] lg:min-h-[540px] rounded-[var(--radius-card)] bg-surface border border-border p-6 sm:p-8 lg:p-12 flex items-center overflow-visible">
       
       <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center overflow-visible">
         
@@ -46,18 +46,18 @@ export default function HeroFeatureCard({
         <div className="lg:col-span-6 xl:col-span-7 flex flex-col justify-center text-left z-20">
           
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/12 text-[11px] sm:text-xs font-bold uppercase tracking-widest text-[#e6c884] mb-3 sm:mb-4 shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-[#d8b467] shadow-[0_0_8px_rgba(216,180,103,0.9)]" />
+          <div className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-highlight text-text text-xs font-semibold uppercase tracking-widest mb-4">
+            <span className="w-2 h-2 rounded-full bg-text" />
             <span>{tag}</span>
           </div>
 
           {/* Headline */}
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-[46px] xl:text-[52px] font-extrabold text-white tracking-tight leading-[1.08] mb-3 sm:mb-4 drop-shadow-md">
+          <h2 className="type-h1 text-text mb-4">
             {title}
           </h2>
 
           {/* Appetizing Description */}
-          <p className="text-white/70 text-xs sm:text-sm lg:text-[15px] leading-relaxed max-w-lg mb-6 sm:mb-8 line-clamp-3">
+          <p className="type-body text-text max-w-lg mb-8 line-clamp-3">
             {description}
           </p>
 
@@ -104,9 +104,9 @@ export default function HeroFeatureCard({
               <div
                 key={pIdx}
                 style={{ top: `${pin.top}%`, left: `${pin.left}%` }}
-                className="absolute z-30 hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#121417]/85 backdrop-blur-md border border-white/20 text-[11px] font-semibold text-white/95 shadow-[0_4px_16px_rgba(0,0,0,0.6)] pointer-events-auto select-none"
+                className="absolute z-30 hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg/95 backdrop-blur-md border border-border text-xs font-semibold text-text pointer-events-auto select-none"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#e3c383] shadow-[0_0_6px_#e3c383]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-highlight" />
                 <span>{pin.label}</span>
               </div>
             ))}

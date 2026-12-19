@@ -2,15 +2,15 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Raggio Gourmet & Pizza',
-    short_name: 'Raggio Pizza',
+    name: 'Sovrano Kitchen',
+    short_name: 'Sovrano Kitchen',
     description: 'Authentic stone-baked pizza, strombolis, calzones, cheesesteaks and gourmet catering in Newark, DE.',
     start_url: '/',
     scope: '/',
     id: '/',
     display: 'standalone',
-    background_color: '#101216',
-    theme_color: '#101216',
+    background_color: '#F9F7EA',
+    theme_color: '#F9F7EA',
     orientation: 'portrait-primary',
     icons: [
       {

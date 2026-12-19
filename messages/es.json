@@ -1,18 +1,34 @@
 {
+  "announcement": {
+    "banner": "Philly Style Express Pizza ahora es Sovrano Kitchen — la misma gran comida, abierto las 24 horas en Newark, DE",
+    "soft_opening": "Apertura suave muy pronto. Newark, DE."
+  },
   "nav": {
     "menu": "Menú",
     "deals": "Ofertas Especiales",
     "reviews": "Opiniones",
     "catering": "Catering",
     "hours_location": "Horarios y Ubicación",
-    "order": "Ordenar Ahora"
+    "order": "Ordenar Ahora",
+    "coming_soon": "Muy pronto"
   },
   "hero": {
     "tagline": "Auténtica Pizza Gourmet",
     "subtitle": "Elaborada con pasión, horneada a la perfección",
-    "cta": "Ver Menú",
+    "cta": "Ver menú",
     "cta_order": "Ordenar en Línea",
-    "badge": "100% Mozzarella Fresca • Masa Fermentada 48h • Newark, DE",
+    "coming_soon": "Muy pronto",
+    "eyebrow": "Sovrano Kitchen · Newark, DE",
+    "headline": "Pizza al Horno y Cocina Latina",
+    "subheadline": "Pizzas crujientes en horno de piso con 100% Grande mozzarella, desayunos frescos, Philly cheesesteaks calientes, platos latinos y catering para eventos — con favoritos mediterráneos muy pronto.",
+    "directions": "Cómo llegar",
+    "carousel_label": "Platos destacados",
+    "pause": "Pausar presentación",
+    "play": "Reproducir presentación",
+    "prev_slide": "Diapositiva anterior",
+    "next_slide": "Siguiente diapositiva",
+    "slide_label": "Diapositiva",
+    "badge": "100% Mozzarella Fresca • Newark, DE",
     "slides": [
       {
         "tag": "PIZZA ESPECIAL",
@@ -26,14 +42,13 @@
         "title": "Pizza Buffalo Chicken Picante",
         "description": "Pollo tierno bañado en salsa buffalo picante con un toque de aderezo ranch cremoso. Una favorita local en Newark.",
         "ctaText": "Probar Buffalo Chicken",
-        "seoAlt": "Pizza Buffalo Chicken Picante - Raggio Gourmet Newark",
+        "seoAlt": "Pizza Buffalo Chicken Picante - Sovrano Kitchen Newark",
         "highlight": "Salsa Buffalo Picante y Ranch Cremoso"
       }
     ]
   },
   "categories": {
     "Deals & Specials": "Ofertas y Especiales",
-    "⭐ Reviews (4.2)": "⭐ Opiniones (4.2)",
     "Pizza": "Pizza",
     "Gourmet Pizza": "Pizza Gourmet",
     "Sicilian Pizza": "Pizza Siciliana",
@@ -47,6 +62,7 @@
     "Seafood": "Mariscos",
     "Quesadillas": "Quesadillas",
     "Latin Food": "Comida Latina",
+    "Mediterranean Food": "Comida Mediterránea",
     "Subs & Grinders": "Subs y Sandwiches",
     "Strombolis & Calzones": "Strombolis y Calzones",
     "Strombolis + Calzones": "Strombolis y Calzones",
@@ -134,7 +150,7 @@
     "delivery": "Promedio de Entrega"
   },
   "catering": {
-    "title": "Catering por Raggio",
+    "title": "Catering por Sovrano Kitchen",
     "location_badge": "Newark, Delaware",
     "subtitle": "¿Planeando un evento en Newark? Todas las bandejas de catering están disponibles en tamaño Mediano o Completo.",
     "items_count": "artículos",
@@ -148,7 +164,7 @@
     "questions": [
       {
         "question": "¿Hacen entregas de pizza a domicilio en Newark, DE?",
-        "answer": "Sí, Raggio Gourmet Pizza ofrece entrega a domicilio rápida y confiable en todo Newark, Delaware. Entregamos a residencias, negocios locales y directamente al campus de la University of Delaware (UD). Puedes ordenar fácilmente en línea o llamarnos al (302) 369-0553."
+        "answer": "Sí, Sovrano Kitchen ofrece entrega a domicilio rápida y confiable en todo Newark, Delaware. Entregamos a residencias, negocios locales y directamente al campus de la University of Delaware (UD). Puedes ordenar fácilmente en línea o llamarnos al (302) 775-7777."
       },
       {
         "question": "¿Cuáles son los platos más populares de su menú?",
@@ -159,8 +175,8 @@
         "answer": "Sí, brindamos catering para eventos de cualquier tamaño. Atendemos pedidos grandes para eventos de la UD, almuerzos corporativos, reuniones de oficina y eventos familiares con pizzas XL, bandejas de alitas y sandwiches calientes."
       },
       {
-        "question": "¿Cómo puedo ordenar en línea en Raggio Gourmet Pizza?",
-        "answer": "Puedes hacer tu pedido directamente a través de nuestro sitio web para retiro inmediato o entrega a domicilio. Nuestro sistema seguro de pago en línea opera a través de nuestro sistema hermano, Philly Style Express."
+        "question": "¿Cómo puedo ordenar en línea en Sovrano Kitchen?",
+        "answer": "Puedes hacer tu pedido directamente a través de nuestro sitio web para retiro inmediato o entrega a domicilio, o llamarnos al (302) 775-7777."
       },
       {
         "question": "¿Cuáles son las ofertas especiales de pizza actuales?",
@@ -169,28 +185,23 @@
     ]
   },
   "footer": {
-    "description": "Sirviendo a Newark, Delaware con pizzas artesanales horneadas a la piedra, auténticos Philly cheesesteaks, pastas frescas y servicio completo de catering para eventos.",
+    "description": "Sirviendo a Newark, Delaware con pizzas artesanales horneadas a la piedra, auténticos Philly cheesesteaks, comida latina fresca (pupusas, tacos), pastas y servicio completo de catering para eventos.",
     "address": "681 E Chestnut Hill Rd, Newark, DE 19713",
-    "phone": "(302) 369-0553",
+    "phone": "(302) 775-7777",
     "store_hours": "Horario de Atención",
-    "hours_week": "Domingo – Jueves: 9:00 AM – 9:00 PM",
-    "hours_weekend": "Viernes – Sábado: 9:00 AM – 10:00 PM",
+    "hours_text": "Lun–Dom: 11:00 AM – 10:00 PM",
     "get_directions": "Cómo llegar con Google Maps",
     "all_rights": "Todos los derechos reservados.",
-    "powered_by": "Pedidos en línea impulsados por FoodTec Solutions"
+    "powered_by": "Preparado al momento para llevar y entrega local"
   },
   "sticky_bar": {
-    "call": "(302) 369-0553",
+    "call": "(302) 775-7777",
     "order_online": "Ordenar en Línea"
   },
   "reviews": {
-    "badge": "OPINIONES VERIFICADAS DE GOOGLE",
-    "title": "Amado por la Comunidad de Newark",
-    "subtitle": "Opiniones reales de nuestros vecinos, familias y clientes en Delaware.",
+    "title": "Comparte tu Experiencia",
     "view_on_google": "Ver en Google Maps",
-    "write_review": "Escribir una Opinión",
-    "based_on": "Basado en más de 211 opiniones verificadas en Google",
-    "verified_customer": "Cliente Verificado"
+    "write_review": "Cuéntanos tu experiencia en Google"
   },
   "common": {
     "add_to_cart": "Agregar al Carrito",
@@ -205,6 +216,12 @@
     "badge": "PIZZAS ARTESANALES EXCLUSIVAS",
     "title": "Elaboradas con Pasión, Horneadas a la Perfección",
     "subtitle": "Descubre nuestras pizzas exclusivas en detalle. Pasa el cursor o toca los marcadores para conocer nuestros auténticos ingredientes italianos y artesanía.",
+    "slider_badge": "PIZZERÍA Y COCINA LATINA",
+    "slider_title": "Favoritos de la Cocina",
+    "slider_subtitle": "Desliza por nuestras pizzas a la piedra, sicilianas y clásicos latinos hechos en casa. Toca cualquier plato para ver detalles.",
+    "prev": "Platos anteriores",
+    "next": "Siguientes platos",
+    "view_details": "Ver plato",
     "size_label": "Grande 16\" Al Horno de Piedra",
     "order_pizza": "Pedir Esta Pizza",
     "secret_badge": "Secreto del Chef",
@@ -214,8 +231,8 @@
     "topping_tab": "4. Ingrediente",
     "dishes": {
       "pepperoni": {
-        "name": "Raggio Pepperoni Artesanal",
-        "price": "$21.99",
+        "name": "Sovrano Pepperoni Artesanal",
+        "price": "$15.99 + ingrediente",
         "topping_badge": "Pepperoni Crujiente",
         "topping_sub": "Cup & Char",
         "crust_title": "Masa Fermentada en Frío por 48 Horas",
@@ -229,12 +246,12 @@
       },
       "meatlover": {
         "name": "Banquete Exclusivo Meat Lover's",
-        "price": "$24.99",
+        "price": "$20.99",
         "topping_badge": "4 Carnes Gourmet",
         "topping_sub": "Salchicha, Tocino, Albóndigas",
         "crust_title": "Masa Fermentada en Frío por 48 Horas",
         "crust_desc": "Corteza horneada en piedra diseñada para sostener generosas carnes con un mordisco crujiente.",
-        "sauce_title": "Rica Salsa de Pizza Firma Raggio",
+        "sauce_title": "Rica Salsa de Pizza Firma Sovrano",
         "sauce_desc": "Acidez equilibrada y hierbas aromáticas diseñadas para complementar las carnes sin abrumarlas.",
         "cheese_title": "Doble Capa de Mozzarella y Provolone",
         "cheese_desc": "Una doble capa de mozzarella de leche entera que une las carnes con una textura elástica y sedosa.",
@@ -243,7 +260,7 @@
       },
       "buffalo": {
         "name": "Pollo Buffalo Picante con Ranch",
-        "price": "$23.99",
+        "price": "$20.99",
         "topping_badge": "Pollo Buffalo y Ranch",
         "topping_sub": "Pollo a la Parrilla y Remolino Ranch",
         "crust_title": "Masa Fermentada en Frío por 48 Horas",
@@ -303,6 +320,7 @@
     "estimated_total": "Total Estimado",
     "order_button": "Llamar para Reservar Catering",
     "copy_button": "Copiar Estimado (WhatsApp / Notas)",
-    "copied_toast": "¡Estimado Copiado!"
+    "copied_toast": "¡Estimado Copiado!",
+    "estimate_note": "Solo estimación - pedido final y precios en Toast"
   }
 }

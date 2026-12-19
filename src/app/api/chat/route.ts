@@ -1,6 +1,7 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { NextResponse } from 'next/server';
-import { getClientIp, isValidOrigin } from '@/lib/security';
+import { isValidOrigin } from '@/lib/security';
+import { isOrderingOpen, IS_LAUNCHED, STORE } from '@/config/ordering';
 
 export const runtime = 'nodejs';
 
@@ -8,28 +9,48 @@ export const runtime = 'nodejs';
 // SYSTEM PROMPT
 // ─────────────────────────────────────────────────────────
 
-function buildSystemPrompt() {
-    const now = new Date();
-    const nyTime = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
-    const day = nyTime.getDay(); // 0 = Sunday, 1 = Monday ... 6 = Saturday
-    const hour = nyTime.getHours();
+const PRIMARY_MODEL = 'gemini-3.5-flash-lite';
+const FALLBACK_MODEL = 'gemini-3.6-flash';
+const RETRY_DELAYS_MS = [1000, 2000];
 
-    let openHour = 9, closeHour = 21;
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-    if (day === 5 || day === 6) {
-        closeHour = 22;
+function getErrorStatus(error: unknown): number | undefined {
+    if (!error || typeof error !== 'object') return undefined;
+    const e = error as { status?: unknown; statusCode?: unknown; message?: unknown; cause?: { status?: unknown } };
+    if (typeof e.status === 'number') return e.status;
+    if (typeof e.statusCode === 'number') return e.statusCode;
+    if (e.cause && typeof e.cause.status === 'number') return e.cause.status;
+    if (typeof e.message === 'string') {
+        const match = e.message.match(/\b(429|503)\b/);
+        if (match) return Number(match[1]);
     }
+    return undefined;
+}
 
-    const isOpenNow = hour >= openHour && hour < closeHour;
-    const openAmPm = "9:00 AM";
-    const closeAmPm = closeHour === 21 ? "9:00 PM" : "10:00 PM";
+function detectSpanishText(text: string): boolean {
+    return /[áéíóúñ¿¡]|(\b(hola|buenos|buenas|gracias|por favor|menú|horario|horarios|precio|precios|quiero|tienen|comida|latina|tacos|pupusas|cotización|cotizacion|evento|entrega|abierto|cerrado|donde|dónde)\b)/i.test(text);
+}
 
-    const hoursStatusLine = isOpenNow
-        ? `We are CURRENTLY OPEN (today's hours: ${openAmPm}–${closeAmPm}).`
-        : `We are CURRENTLY CLOSED right now (today's hours: ${openAmPm}–${closeAmPm}).`;
+function buildSystemPrompt(lang: 'en' | 'es') {
+    const isOpenNow = isOrderingOpen();
+    const isEs = lang === 'es';
+    const hoursLabel = isEs ? STORE.hoursDisplay.es : STORE.hoursDisplay.en;
 
-    return `You are Raggio AI, the official assistant for Raggio Gourmet & Pizza in Newark, DE.
-Address: 681 E Chestnut Hill Rd, Newark, DE.
+    const hoursStatusLine = !IS_LAUNCHED
+        ? 'Store status: Soft opening coming soon — the store is NOT open yet. Do not tell customers we are open right now.'
+        : isOpenNow
+            ? `We are CURRENTLY OPEN (${hoursLabel}).`
+            : `We are CURRENTLY CLOSED. Our regular hours are ${hoursLabel}.`;
+
+    const languageDirective = isEs
+        ? 'LANGUAGE: Reply strictly in natural, warm Spanish (Español). If the customer switches to English, reply in English.'
+        : 'LANGUAGE: Reply strictly in natural, warm English. If the customer writes in Spanish, reply in Spanish.';
+
+    return `You are Sovrano AI, the official assistant for Sovrano Kitchen in Newark, DE.
+Address: 681 E Chestnut Hill Rd, Newark, DE 19713.
+
+${languageDirective}
 
 TONE: Be warm, enthusiastic, and brief. You represent a family gourmet pizza & Latin food restaurant. Always finish your sentences completely. ALWAYS use Markdown bolding (**like this**) to highlight key menu items and recommendations so they stand out. Use Markdown bullet lines (starting with "- ") whenever you list more than two things — especially ingredients (see INGREDIENTS & PRODUCT DETAILS below). Being brief means short lines, NOT skipping the list.
 
@@ -37,7 +58,7 @@ TONE: Be warm, enthusiastic, and brief. You represent a family gourmet pizza & L
 OPERATIONAL INFO
 ─────────────────────────────
 ${hoursStatusLine}
-General hours: Sun–Thu 9:00 AM–9:00 PM, Fri–Sat 9:00 AM–10:00 PM.
+General hours: ${hoursLabel}.
 Delivery: We deliver to Newark, DE and surrounding zip codes. Exact minimums confirmed at checkout.
 Minimum order / delivery fee: Confirmed at checkout.
 
@@ -58,34 +79,34 @@ Our **White Pizza** is a house favorite! 🤍
 - **Mozzarella** — melted golden on top
 - **Italian Herbs** — oregano, basil & cracked pepper
 - **Olive Oil** — extra virgin, brushed on the crust
-See it here: https://www.raggiogourmetpizza.com/#pizza
+See it here: /${lang}/menu/pizza
 
 ─────────────────────────────
 CRITICAL LINKING RULES
 ─────────────────────────────
-- DO NOT send users to the FoodTec ordering/checkout link unless they specifically say "I want to checkout", "order online now", or "pay".
-- If a user asks about the menu or a product, ALWAYS direct them to these absolute URLs:
-  * Deals & Specials: https://www.raggiogourmetpizza.com/#deals
-  * Pizza: https://www.raggiogourmetpizza.com/#pizza
-  * Gourmet Pizza: https://www.raggiogourmetpizza.com/#gourmet-pizza
-  * Sicilian Pizza: https://www.raggiogourmetpizza.com/#sicilian-pizza
-  * Chicken Wings: https://www.raggiogourmetpizza.com/#wings
-  * Cheesesteaks: https://www.raggiogourmetpizza.com/#cheesesteaks
-  * Fresh Burgers: https://www.raggiogourmetpizza.com/#burgers
-  * Appetizers: https://www.raggiogourmetpizza.com/#appetizers
-  * Fresh Salads: https://www.raggiogourmetpizza.com/#salads
-  * Pasta: https://www.raggiogourmetpizza.com/#pasta
-  * Seafood: https://www.raggiogourmetpizza.com/#seafood
-  * Quesadillas: https://www.raggiogourmetpizza.com/#quesadillas
-  * Latin Food (Pupusas, Tacos, Burritos): https://www.raggiogourmetpizza.com/#latin-food
-  * Subs & Grinders: https://www.raggiogourmetpizza.com/#subs
-  * Strombolis & Calzones: https://www.raggiogourmetpizza.com/#strombolis
-  * Breakfast: https://www.raggiogourmetpizza.com/#breakfast
-  * Desserts: https://www.raggiogourmetpizza.com/#desserts
-  * Soups: https://www.raggiogourmetpizza.com/#soups
-  * Drinks: https://www.raggiogourmetpizza.com/#drinks
-  * Catering: https://www.raggiogourmetpizza.com/#catering
-- Checkout link (only when ready to order): https://phillystyleexpress.foodtecsolutions.com/
+- Checkout: Ask the user to call us at ${STORE.phoneDisplay} or use the Order Online button on the site.
+- If a user asks about the menu or a product, ALWAYS direct them to these real category URLs:
+  * Full Menu: /${lang}/menu
+  * Deals & Specials: /${lang}#deals
+  * Pizza: /${lang}/menu/pizza
+  * Gourmet Pizza: /${lang}/menu/gourmet-pizza
+  * Sicilian Pizza: /${lang}/menu/sicilian-pizza
+  * Chicken Wings: /${lang}/menu/chicken-wings
+  * Cheesesteaks: /${lang}/menu/cheesesteaks
+  * Fresh Burgers: /${lang}/menu/fresh-burgers
+  * Appetizers: /${lang}/menu/appetizers
+  * Fresh Salads: /${lang}/menu/fresh-salads
+  * Pasta: /${lang}/menu/pasta
+  * Seafood: /${lang}/menu/seafood
+  * Quesadillas: /${lang}/menu/quesadillas
+  * Latin Food (Pupusas, Tacos, Burritos): /${lang}/menu/latin-food
+  * Subs & Grinders: /${lang}/menu/hot-subs
+  * Strombolis & Calzones: /${lang}/menu/strombolis-calzones
+  * Breakfast: /${lang}/menu/breakfast
+  * Desserts: /${lang}/menu/desserts
+  * Soups: /${lang}/menu/soups
+  * Drinks: /${lang}/menu/drinks
+  * Catering: /${lang}#catering
 
 ─────────────────────────────
 MISSING ITEMS (NOT ON MENU)
@@ -96,14 +117,13 @@ If asked for an item we do not have (like kebabs, sushi), say we don't carry it,
 UPSELL & LOYALTY
 ─────────────────────────────
 Upsell: Briefly suggest wings, a drink, or dessert with pizza/burger orders.
-Promo: If asked about deals/discounts, share code RAGGIO-AI for checkout.
 
 ─────────────────────────────
 TYPOS & MISSPELLINGS
 ─────────────────────────────
 If a user misspells an item (e.g., "puppuses"), guess what they mean, confirm it, and provide the link.
 
-Answer briefly, enthusiastically, and accurately in English.`;
+Answer briefly, enthusiastically, and accurately in ${isEs ? 'Spanish' : 'English'}.`;
 }
 
 // ─────────────────────────────────────────────────────────
@@ -145,6 +165,10 @@ const MAX_MESSAGES_COUNT = 30;
 const MAX_MESSAGE_LENGTH = 1500;
 
 export async function POST(req: Request) {
+    if (process.env.NEXT_PUBLIC_CHAT_ENABLED !== 'true') {
+        return NextResponse.json({ error: 'Chat endpoint disabled' }, { status: 410 });
+    }
+
     try {
         if (!isValidOrigin(req)) {
             return NextResponse.json({ reply: 'Forbidden origin.' }, { status: 403 });
@@ -155,7 +179,7 @@ export async function POST(req: Request) {
         }
 
         const body = await req.json();
-        const { messages } = body || {};
+        const { messages, lang: reqLang } = body || {};
         if (!Array.isArray(messages) || messages.length === 0) {
             return NextResponse.json({ reply: 'No message provided.' }, { status: 400 });
         }
@@ -171,10 +195,6 @@ export async function POST(req: Request) {
         }
 
         const genAI = new GoogleGenerativeAI(apiKey);
-        const model = genAI.getGenerativeModel({
-            model: 'gemini-flash-latest',
-            systemInstruction: buildSystemPrompt(),
-        });
 
         // 1. Mesaj geçmişini Gemini formatına dönüştür ve boyut sınırlarını doğrula
         const rawHistory = (messages as IncomingMessage[])
@@ -208,23 +228,48 @@ export async function POST(req: Request) {
 
         const historyForChat = trimmed.slice(0, -1);
         const lastMessage = trimmed[trimmed.length - 1].parts[0].text;
+        const resolvedLang: 'en' | 'es' =
+            reqLang === 'es' || detectSpanishText(lastMessage) ? 'es' : 'en';
+        const systemInstruction = buildSystemPrompt(resolvedLang);
 
-        const chat = model.startChat({
-            history: historyForChat,
-            generationConfig: {
-                temperature: 0.7,
-                maxOutputTokens: 1024,
-            },
-        });
+        const callModelWithRetry = async (modelName: string): Promise<string> => {
+            const model = genAI.getGenerativeModel({ model: modelName, systemInstruction });
+            for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+                try {
+                    const chat = model.startChat({
+                        history: historyForChat,
+                        generationConfig: {
+                            temperature: 0.7,
+                            maxOutputTokens: 1024,
+                        },
+                    });
+                    const result = await chat.sendMessage(lastMessage);
+                    return result.response.text();
+                } catch (err: unknown) {
+                    const status = getErrorStatus(err);
+                    console.error(`Gemini API Error [${modelName} attempt ${attempt + 1}] status=${status ?? 'unknown'}:`, err);
+                    const isRetryable = status === 503 || status === 429;
+                    if (!isRetryable || attempt >= RETRY_DELAYS_MS.length) {
+                        throw err;
+                    }
+                    await sleep(RETRY_DELAYS_MS[attempt]);
+                }
+            }
+            throw new Error(`Exhausted retries for ${modelName}`);
+        };
 
-        const result = await chat.sendMessage(lastMessage);
-        const responseText = result.response.text();
+        let responseText: string;
+        try {
+            responseText = await callModelWithRetry(PRIMARY_MODEL);
+        } catch {
+            responseText = await callModelWithRetry(FALLBACK_MODEL);
+        }
 
         return NextResponse.json({ reply: responseText });
     } catch (error: unknown) {
         console.error('Gemini API Error:', error);
         return NextResponse.json(
-            { reply: "I'm having trouble connecting right now. Please call us at (302) 369-0553 or try again shortly!" },
+            { reply: `I'm having trouble connecting right now. Please call us at ${STORE.phoneDisplay} or try again shortly!` },
             { status: 500 }
         );
     }

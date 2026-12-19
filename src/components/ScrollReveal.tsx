@@ -44,13 +44,13 @@ export default function ScrollReveal({
 
             if (delay > 0) {
               setTimeout(() => {
-                el.style.transition = 'opacity 500ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1)';
+                el.style.transition = 'opacity 350ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1)';
                 el.style.opacity = '1';
                 el.style.transform = 'none';
               }, delay);
             } else {
               requestAnimationFrame(() => {
-                el.style.transition = 'opacity 500ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1)';
+                el.style.transition = 'opacity 350ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1)';
                 el.style.opacity = '1';
                 el.style.transform = 'none';
               });
@@ -59,8 +59,8 @@ export default function ScrollReveal({
         });
       },
       {
-        threshold: 0.1,
-        rootMargin: '0px 0px -40px 0px',
+        threshold: 0.01,
+        rootMargin: '0px 0px 80px 0px',
       }
     );
 

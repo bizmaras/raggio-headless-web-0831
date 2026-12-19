@@ -1,23 +1,47 @@
+import { STORE, SOCIAL, IS_LAUNCHED } from '@/config/ordering';
+import { TOAST_ORDER_URL } from '@/config/toast';
+import { SITE_URL } from '@/lib/site';
+
 export default function RestaurantJsonLd() {
+  if (!IS_LAUNCHED) return null;
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Restaurant',
-    '@id': 'https://raggiogourmetpizza.com/#restaurant',
-    name: 'Raggio Gourmet & Pizza',
+    '@id': `${SITE_URL}/#restaurant`,
+    name: 'Sovrano Kitchen',
+    alternateName: 'Philly Style Express Pizza',
+    logo: `${SITE_URL}/images/sovrano-logo.png`,
     image: [
-      'https://raggiogourmetpizza.com/images/raggio-logo.png',
-      'https://raggiogourmetpizza.com/window.svg',
+      `${SITE_URL}/images/sovrano-logo.png`,
+      `${SITE_URL}/images/hero-pepperoni.jpg`,
     ],
-    url: 'https://raggiogourmetpizza.com',
-    telephone: '+1-302-369-0553',
+    url: SITE_URL,
+    telephone: STORE.phoneJsonLd,
+    email: 'info@sovranokitchen.com',
+    contactPoint: [
+      {
+        '@type': 'ContactPoint',
+        telephone: STORE.phoneJsonLd,
+        email: 'info@sovranokitchen.com',
+        contactType: 'customer service',
+        availableLanguage: ['English', 'Spanish'],
+      },
+      {
+        '@type': 'ContactPoint',
+        telephone: '+1-302-369-0553',
+        contactType: 'catering',
+        availableLanguage: ['English', 'Spanish'],
+      },
+    ],
     priceRange: '$$',
-    menu: 'https://raggiogourmetpizza.com/en#menu',
+    menu: `${SITE_URL}/en#menu`,
+    hasMenu: `${SITE_URL}/en#menu`,
+    areaServed: 'Newark, DE',
     servesCuisine: [
       'Pizza',
       'Italian',
-      'Gourmet Pizza',
-      'Calzones',
-      'Strombolis',
+      'Breakfast',
+      'Latin American',
       'Philly Cheesesteaks',
       'Chicken Wings',
       'Catering',
@@ -33,40 +57,39 @@ export default function RestaurantJsonLd() {
     },
     geo: {
       '@type': 'GeoCoordinates',
-      latitude: 39.6644,
-      longitude: -75.7297,
+      latitude: 39.6385108,
+      longitude: -75.7289352,
     },
     openingHoursSpecification: [
       {
         '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
-        opens: '09:00',
-        closes: '21:00',
-      },
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Friday', 'Saturday'],
-        opens: '09:00',
-        closes: '22:00',
+        dayOfWeek: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        opens: STORE.hours[0].open,
+        closes: STORE.hours[0].close,
       },
     ],
     hasMap: 'https://maps.google.com/?q=681+E+Chestnut+Hill+Rd,+Newark,+DE+19713',
-    potentialAction: {
-      '@type': 'OrderAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: 'https://raggiogourmetpizza.com/en#menu',
-        inLanguage: ['en', 'es'],
-        actionPlatform: [
-          'http://schema.org/DesktopWebPlatform',
-          'http://schema.org/MobileWebPlatform',
-        ],
-      },
-      deliveryMethod: [
-        'http://purl.org/goodrelations/v1#DeliveryModePickUp',
-        'http://purl.org/goodrelations/v1#DeliveryModeOwnFleet',
-      ],
-    },
+    sameAs: Object.values(SOCIAL),
+    ...(TOAST_ORDER_URL
+      ? {
+          potentialAction: {
+            '@type': 'OrderAction',
+            target: {
+              '@type': 'EntryPoint',
+              urlTemplate: TOAST_ORDER_URL,
+              inLanguage: ['en', 'es'],
+              actionPlatform: [
+                'http://schema.org/DesktopWebPlatform',
+                'http://schema.org/MobileWebPlatform',
+              ],
+            },
+            deliveryMethod: [
+              'http://purl.org/goodrelations/v1#DeliveryModePickUp',
+              'http://purl.org/goodrelations/v1#DeliveryModeOwnFleet',
+            ],
+          },
+        }
+      : {}),
   };
 
   return (
