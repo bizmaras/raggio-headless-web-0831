@@ -14,6 +14,7 @@ import CategoryRail from "@/components/CategoryRail";
 import MenuItemCard from "@/components/MenuItemCard";
 import MenuCollection from "@/components/menu/MenuCollection";
 import ViewModeToggle from "@/components/menu/ViewModeToggle";
+import ScrollTopOnMount from "@/components/menu/ScrollTopOnMount";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
 import StickyMobileBar from "@/components/StickyMobileBar";
@@ -134,6 +135,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
   return (
     <>
+      <ScrollTopOnMount />
       <Header dict={dict} lang={lang as Locale} />
 
       {/* Persistent Category Navigation Rail with Active Category Selected */}
@@ -143,7 +145,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         activeSlug={categorySlug}
       />
 
-      <main className="min-h-screen bg-ink pt-8 md:pt-10 pb-20 overflow-x-clip w-full max-w-full">
+      <main className="min-h-screen bg-ink pt-8 md:pt-10 pb-28 md:pb-20 overflow-x-clip w-full max-w-full">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           {/* Breadcrumbs & Navigation Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 py-3 border-b border-panel-border/60 mb-8">
@@ -160,7 +162,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             </nav>
 
             <Link
-              href={`/${lang}#${categorySlug}`}
+              href={`/${lang}/menu`}
               className="inline-flex items-center gap-1.5 text-xs font-bold text-stone hover:text-cream bg-panel border border-panel-border hover:border-gold px-3.5 py-1.5 rounded-full transition-all duration-200"
             >
               <svg className="w-3.5 h-3.5 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -242,6 +244,13 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
               </div>
             </div>
           )}
+
+          {/* Allergy Note */}
+          <p className="mt-10 text-center text-xs sm:text-sm font-medium text-[#5B5E32]">
+            {lang === "es"
+              ? "Para alergias alimentarias, por favor llámenos."
+              : "Please call us about food allergies."}
+          </p>
 
           {/* Quick Return to All Categories */}
           <div className="mt-16 pt-8 border-t border-panel-border/60 flex flex-col sm:flex-row items-center justify-between gap-4">

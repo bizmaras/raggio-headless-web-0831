@@ -79,12 +79,15 @@ export default function ProductDetailView({
     }
   };
 
-  const optimizedImage = optimizeContentfulImage(image, {
-    width: 800,
-    quality: 80,
-    format: 'webp',
-    fit: 'scale',
-  });
+  const isLocalImage = Boolean(image && image.startsWith('/'));
+  const optimizedImage = isLocalImage
+    ? image
+    : optimizeContentfulImage(image, {
+        width: 800,
+        quality: 80,
+        format: 'webp',
+        fit: 'scale',
+      });
 
   return (
     <div className="bg-panel border border-panel-border rounded-2xl overflow-hidden shadow-2xl">
@@ -258,7 +261,7 @@ export default function ProductDetailView({
                 <svg className="w-4 h-4 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
-                {lang === 'es' ? 'Calidad Grande Mozzarella' : '100% Grande Mozzarella'}
+                {lang === 'es' ? 'Preparado fresco al momento' : 'Freshly Prepared to Order'}
               </span>
             </div>
           </div>

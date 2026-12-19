@@ -234,36 +234,52 @@ export default function MenuItemCard(props: MenuItemCardProps) {
 
   // ====================== SPEED ORDER (list) ======================
   const listRow = (
-    <div role="listitem" className="group flex items-center gap-4 py-4 lg:border-b lg:border-panel-border">
-      <button
-        type="button"
-        onClick={open}
-        aria-label={`${t.details}: ${name}`}
-        className="relative shrink-0 w-20 h-20 rounded-xl overflow-hidden border border-panel-border focus-visible:outline-2 focus-visible:outline-gold cursor-pointer"
-      >
-        {imageSrc ? (
-          <Image src={imageSrc} alt="" fill sizes="80px" className="object-cover" unoptimized={!isLocal} />
-        ) : (
-          <DishPlate name={name} category={category} lang={lang} size="sm" />
-        )}
-      </button>
+    <div role="listitem" className="group flex flex-wrap sm:flex-nowrap items-start sm:items-center gap-3 sm:gap-4 py-4 border-b border-panel-border/60 lg:border-panel-border">
+      {productUrl ? (
+        <Link
+          href={productUrl}
+          aria-label={`${t.details}: ${name}`}
+          className="relative shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border border-panel-border focus-visible:outline-2 focus-visible:outline-gold"
+        >
+          {imageSrc ? (
+            <Image src={imageSrc} alt="" fill sizes="80px" className="object-cover" unoptimized={!isLocal} />
+          ) : (
+            <DishPlate name={name} category={category} lang={lang} size="sm" />
+          )}
+        </Link>
+      ) : (
+        <button
+          type="button"
+          onClick={open}
+          aria-label={`${t.details}: ${name}`}
+          className="relative shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border border-panel-border focus-visible:outline-2 focus-visible:outline-gold cursor-pointer"
+        >
+          {imageSrc ? (
+            <Image src={imageSrc} alt="" fill sizes="80px" className="object-cover" unoptimized={!isLocal} />
+          ) : (
+            <DishPlate name={name} category={category} lang={lang} size="sm" />
+          )}
+        </button>
+      )}
 
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="min-w-0 truncate text-lg font-bold text-text">
+          <h3 className="min-w-0 truncate text-base sm:text-lg font-bold text-text">
             {title()}
           </h3>
-          <span className="shrink-0 font-display text-lg font-bold text-text tabular-nums">{money(unitPrice)}</span>
+          <span className="shrink-0 font-display text-base sm:text-lg font-bold text-text tabular-nums">{money(unitPrice)}</span>
         </div>
-        <p className="line-clamp-2 text-sm text-text/85 mt-0.5">{description}</p>
+        <p className="line-clamp-2 text-xs sm:text-sm text-text/85 mt-0.5">{description}</p>
         {sizes && (
-          <div className="mt-1.5 max-w-[320px]">
+          <div className="mt-2 max-w-[340px]">
             <SizeSelector sizes={sizes} value={sizeIdx} onChange={setSizeIdx} lang={lang} density="compact" label={t.sizeFor(name)} />
           </div>
         )}
       </div>
 
-      {orderButton(true)}
+      <div className="w-full sm:w-auto sm:shrink-0 flex justify-end sm:block">
+        {orderButton(true)}
+      </div>
     </div>
   );
 
@@ -274,44 +290,56 @@ export default function MenuItemCard(props: MenuItemCardProps) {
       className="group rounded-[24px] overflow-hidden bg-bg border border-border/75 shadow-[0_2px_12px_rgba(33,31,31,0.04)] hover:-translate-y-1.5 hover:border-brand/45 hover:shadow-[0_24px_52px_-16px_rgba(33,31,31,0.16)] transition-all duration-300 flex flex-col"
     >
       <div className="relative aspect-[16/11] w-full overflow-hidden bg-surface">
-        <button
-          type="button"
-          onClick={open}
-          aria-label={`${t.details}: ${name}`}
-          className="block w-full h-full cursor-pointer focus-visible:outline-2 focus-visible:outline-brand"
-        >
-          {imageSrc ? (
-            <Image
-              src={imageSrc}
-              alt={alt}
-              fill
-              sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
-              priority={!!props.priority}
-              className="object-cover transition-transform duration-700 ease-out md:group-hover:scale-[1.06]"
-              style={meta?.focal ? { objectPosition: meta.focal } : undefined}
-              unoptimized={!isLocal}
-            />
-          ) : (
-            <DishPlate name={name} category={category} lang={lang} />
-          )}
-        </button>
+        {productUrl ? (
+          <Link
+            href={productUrl}
+            aria-label={`${t.details}: ${name}`}
+            className="block w-full h-full focus-visible:outline-2 focus-visible:outline-brand"
+          >
+            {imageSrc ? (
+              <Image
+                src={imageSrc}
+                alt={alt}
+                fill
+                sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
+                priority={!!props.priority}
+                className="object-cover transition-transform duration-700 ease-out md:group-hover:scale-[1.06]"
+                style={meta?.focal ? { objectPosition: meta.focal } : undefined}
+                unoptimized={!isLocal}
+              />
+            ) : (
+              <DishPlate name={name} category={category} lang={lang} />
+            )}
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={open}
+            aria-label={`${t.details}: ${name}`}
+            className="block w-full h-full cursor-pointer focus-visible:outline-2 focus-visible:outline-brand"
+          >
+            {imageSrc ? (
+              <Image
+                src={imageSrc}
+                alt={alt}
+                fill
+                sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
+                priority={!!props.priority}
+                className="object-cover transition-transform duration-700 ease-out md:group-hover:scale-[1.06]"
+                style={meta?.focal ? { objectPosition: meta.focal } : undefined}
+                unoptimized={!isLocal}
+              />
+            ) : (
+              <DishPlate name={name} category={category} lang={lang} />
+            )}
+          </button>
+        )}
 
         {active?.inches && (
           <span className="pointer-events-none absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-highlight text-text text-[11px] font-bold uppercase tracking-wider shadow-sm">
             {active.inches} {active.label}
           </span>
         )}
-
-        <button
-          type="button"
-          onClick={open}
-          className="absolute bottom-3.5 left-3.5 inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full bg-bg/95 backdrop-blur-md border border-border/80 text-sm font-semibold text-text hover:bg-bg focus-visible:outline-2 focus-visible:outline-brand cursor-pointer shadow-sm transition"
-        >
-          <span>{lang === 'es' ? 'Vista rápida' : 'Quick View'}</span>
-          <svg aria-hidden="true" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M7 17 17 7M9 7h8v8" />
-          </svg>
-        </button>
       </div>
 
       <div className="p-6 sm:p-7 flex flex-col flex-1">

@@ -3,13 +3,10 @@
 /**
  * Menu view mode — 'editorial' (large imagery, craft story) or 'list' (dense, repeat-order).
  *
- * - One external store (localStorage + ?view= URL param), read with useSyncExternalStore,
- *   so every card/toggle on the page stays in sync without a React context provider and
- *   with NO hydration mismatch (server snapshot is always 'editorial').
- * - ?view=list wins over localStorage → print it on the counter QR code / SMS blasts
- *   ("reorder in 2 taps") and regulars land straight in Speed Order.
+ * - Hydration-safe: starts as 'editorial' to match SSR, then syncs on mount from
+ *   ?view= URL param, localStorage, or mobile (<768px) default ('list').
  */
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 export type MenuViewMode = 'editorial' | 'list';
 
@@ -22,27 +19,31 @@ function read(): MenuViewMode {
     const q = new URLSearchParams(window.location.search).get('view');
     if (q === 'list' || q === 'editorial') return q;
     const v = window.localStorage.getItem(KEY);
-    return v === 'list' ? 'list' : 'editorial';
+    if (v === 'list' || v === 'editorial') return v;
+    return window.innerWidth < 768 ? 'list' : 'editorial';
   } catch {
     return 'editorial';
   }
 }
 
-function subscribe(cb: () => void) {
-  window.addEventListener('storage', cb);
-  window.addEventListener(EVT, cb);
-  window.addEventListener('popstate', cb);
-  return () => {
-    window.removeEventListener('storage', cb);
-    window.removeEventListener(EVT, cb);
-    window.removeEventListener('popstate', cb);
-  };
-}
-
 export function useMenuViewMode(): [MenuViewMode, (m: MenuViewMode) => void] {
-  const mode = useSyncExternalStore(subscribe, read, () => 'editorial' as MenuViewMode);
+  const [mode, setModeState] = useState<MenuViewMode>('editorial');
+
+  useEffect(() => {
+    const sync = () => setModeState(read());
+    sync();
+    window.addEventListener('storage', sync);
+    window.addEventListener(EVT, sync);
+    window.addEventListener('popstate', sync);
+    return () => {
+      window.removeEventListener('storage', sync);
+      window.removeEventListener(EVT, sync);
+      window.removeEventListener('popstate', sync);
+    };
+  }, []);
 
   const setMode = useCallback((m: MenuViewMode) => {
+    setModeState(m);
     try {
       window.localStorage.setItem(KEY, m);
       const url = new URL(window.location.href);

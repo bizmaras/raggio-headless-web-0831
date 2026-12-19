@@ -77,6 +77,7 @@ declare global {
 }
 
 export default function SovranoMascot({ lang = 'en' }: { lang?: string }) {
+  const isEs = lang === 'es';
   const [mounted, setMounted] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -84,7 +85,9 @@ export default function SovranoMascot({ lang = 'en' }: { lang?: string }) {
   const [anim, setAnim] = useState<AnimMode>('spin');
   const [animKey, setAnimKey] = useState(0);
   const [bubbleMsg, setBubbleMsg] = useState<string | null>(
-    "👋 Hi! Tap me to chat — write in English or Español and I'll reply in your language!"
+    isEs
+      ? "👋 ¡Hola! Tócame para chatear — escribe en Español o English y te respondo en tu idioma."
+      : "👋 Hi! Tap me to chat — write in English or Español and I'll reply in your language!"
   );
   const [particle, setParticle] = useState<{ emoji: string; key: number } | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
@@ -124,6 +127,14 @@ export default function SovranoMascot({ lang = 'en' }: { lang?: string }) {
   useEffect(() => {
     chatOpenRef.current = chatOpen;
   }, [chatOpen]);
+
+  useEffect(() => {
+    if (!bubbleMsg) return;
+    const timer = setTimeout(() => {
+      setBubbleMsg(null);
+    }, 8000);
+    return () => clearTimeout(timer);
+  }, [bubbleMsg]);
 
   const getAudioCtx = useCallback((): AudioContext | null => {
     if (!soundEnabledRef.current || typeof window === 'undefined') return null;
@@ -451,7 +462,7 @@ export default function SovranoMascot({ lang = 'en' }: { lang?: string }) {
     triggerState('welcome', {
       anim: 'spin',
       particle: '🔥',
-      msg: "I'm back! Tap to chat or drag me anywhere.",
+      msg: isEs ? '¡Volví! Toca para chatear o arrástrame.' : "I'm back! Tap to chat or drag me anywhere.",
     });
   };
 
@@ -475,11 +486,11 @@ export default function SovranoMascot({ lang = 'en' }: { lang?: string }) {
       <button
         type="button"
         onClick={handleRestoreMascot}
-        aria-label="Open Sovrano Assistant"
-        className="fixed bottom-[88px] lg:bottom-5 right-4 lg:right-5 z-40 inline-flex items-center gap-1.5 rounded-full bg-bg border-2 border-brand px-3.5 py-2 text-xs font-bold text-text shadow-lg hover:bg-surface transition cursor-pointer"
+        aria-label={isEs ? 'Abrir Asistente Sovrano' : 'Open Sovrano Assistant'}
+        className="fixed bottom-[94px] lg:bottom-7 right-[72px] lg:right-[80px] z-40 inline-flex items-center gap-1.5 rounded-full bg-bg border-2 border-brand px-3.5 py-2 text-xs font-bold text-text shadow-lg hover:bg-surface transition cursor-pointer"
       >
         <span aria-hidden="true">🔥</span>
-        <span>Open Assistant</span>
+        <span>{isEs ? 'Abrir Asistente' : 'Open Assistant'}</span>
       </button>
     );
   }
@@ -537,12 +548,12 @@ export default function SovranoMascot({ lang = 'en' }: { lang?: string }) {
       <div
         ref={dockRef}
         style={dockStyle}
-        className={`fixed bottom-[88px] lg:bottom-6 right-4 lg:right-5 z-40 flex flex-col ${
+        className={`fixed bottom-[88px] lg:bottom-4 right-3 lg:right-4 z-40 flex flex-col ${
           alignLeft ? 'items-start' : 'items-end'
-        } gap-2 select-none transition-transform duration-300`}
+        } gap-1.5 select-none transition-transform duration-300`}
       >
         {bubbleMsg && !chatOpen && (
-          <div className="relative max-w-[16rem] rounded-2xl bg-bg border-2 border-brand px-4 py-3 pr-9 mb-2 shadow-xl text-sm text-text">
+          <div className="relative max-w-[13.5rem] sm:max-w-[15rem] rounded-2xl bg-bg border-2 border-brand px-3 py-2 pr-8 mb-1 shadow-xl text-xs sm:text-sm text-text">
             <button
               type="button"
               onClick={(e) => {
@@ -550,9 +561,9 @@ export default function SovranoMascot({ lang = 'en' }: { lang?: string }) {
                 setBubbleMsg(null);
                 lastInteractRef.current = Date.now();
               }}
-              title="Dismiss"
-              aria-label="Dismiss"
-              className="absolute top-2 right-2 w-6 h-6 rounded-full hover:bg-border text-brand font-bold text-xs flex items-center justify-center cursor-pointer"
+              title={isEs ? 'Cerrar' : 'Dismiss'}
+              aria-label={isEs ? 'Cerrar' : 'Dismiss'}
+              className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full hover:bg-border text-brand font-bold text-xs flex items-center justify-center cursor-pointer"
             >
               ✕
             </button>
@@ -561,12 +572,12 @@ export default function SovranoMascot({ lang = 'en' }: { lang?: string }) {
         )}
 
         {/* Controls docked cleanly above mascot so they NEVER overlap the mascot's head */}
-        <div className="flex items-center gap-1.5 mb-1">
+        <div className="flex items-center gap-1.5 mb-0.5">
           <button
             type="button"
             onClick={handleToggleSound}
-            title={soundEnabled ? 'Mute sound' : 'Unmute sound'}
-            aria-label={soundEnabled ? 'Mute mascot sound' : 'Unmute mascot sound'}
+            title={soundEnabled ? (isEs ? 'Silenciar' : 'Mute sound') : (isEs ? 'Activar sonido' : 'Unmute sound')}
+            aria-label={soundEnabled ? (isEs ? 'Silenciar mascota' : 'Mute mascot sound') : (isEs ? 'Activar sonido de mascota' : 'Unmute mascot sound')}
             className="w-7 h-7 rounded-full bg-bg border border-brand text-text hover:bg-surface text-xs flex items-center justify-center shadow-sm cursor-pointer transition"
           >
             {soundEnabled ? '🔊' : '🔇'}
@@ -575,8 +586,8 @@ export default function SovranoMascot({ lang = 'en' }: { lang?: string }) {
           <button
             type="button"
             onClick={handleHideMascot}
-            title="Hide Assistant"
-            aria-label="Hide Assistant"
+            title={isEs ? 'Ocultar Asistente' : 'Hide Assistant'}
+            aria-label={isEs ? 'Ocultar Asistente' : 'Hide Assistant'}
             className="w-7 h-7 rounded-full bg-bg border border-brand text-text hover:bg-accent text-xs font-bold flex items-center justify-center shadow-sm cursor-pointer transition"
           >
             ✕
@@ -595,13 +606,13 @@ export default function SovranoMascot({ lang = 'en' }: { lang?: string }) {
           )}
 
           <span className="pointer-events-none absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-surface border border-border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand shadow-sm opacity-0 group-hover:opacity-100 transition">
-            Tap / Drag
+            {isEs ? 'Toca / Arrastra' : 'Tap / Drag'}
           </span>
 
           <button
             ref={btnRef}
             type="button"
-            aria-label="Sovrano AI Assistant (Tap to chat or drag to move)"
+            aria-label={isEs ? 'Asistente Sovrano (Toca para chatear o arrastra)' : 'Sovrano AI Assistant (Tap to chat or drag to move)'}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerLeave={handlePointerLeave}
@@ -617,7 +628,7 @@ export default function SovranoMascot({ lang = 'en' }: { lang?: string }) {
               alt="Sovrano Kitchen Mascot"
               draggable={false}
               onDragStart={(e) => e.preventDefault()}
-              className={`sovrano-mascot-sprite ${animClass} w-16 h-16 sm:w-20 sm:h-20 lg:w-40 lg:h-40 object-contain drop-shadow-lg`}
+              className={`sovrano-mascot-sprite ${animClass} w-14 h-14 sm:w-16 sm:h-16 lg:w-28 lg:h-28 object-contain drop-shadow-lg`}
             />
           </button>
         </div>

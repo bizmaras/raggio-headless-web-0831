@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import Script from "next/script";
 import { hasLocale, supportedLocales } from "./dictionaries";
 import type { Locale } from "./dictionaries";
 import DatadogInit from "@/components/DatadogInit";
@@ -153,7 +154,9 @@ export default async function LangLayout({
       className={`${headingFont.variable} ${bodyFont.variable} scroll-smooth overflow-x-clip w-full max-w-full`}
     >
       <body className="bg-bg text-text font-sans antialiased overflow-x-clip w-full max-w-full relative">
-        <script
+        <Script
+          id="announcement-init"
+          strategy="beforeInteractive"
           // Runs before the announcement bar is painted; avoids flash + layout shift.
           dangerouslySetInnerHTML={{
             __html: `try{if(localStorage.getItem('${ANNOUNCEMENT_STORAGE_KEY}'))document.documentElement.setAttribute('data-offer-dismissed','1')}catch(e){}`,

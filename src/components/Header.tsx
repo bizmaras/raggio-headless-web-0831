@@ -84,13 +84,13 @@ export default function Header({ lang = 'en', dict }: HeaderProps) {
           </div>
 
           {/* DESKTOP NAV */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
+          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1.5">
             {navLinks.map((link) => (
               <a
                 key={link.name}
                 href={link.href}
                 onClick={(e) => handleNavClick(e, link.href)}
-                className="px-3.5 py-2 text-[0.9375rem] font-semibold uppercase tracking-[0.08em] text-brand hover:text-text border-b-2 border-transparent hover:border-brand transition-colors cursor-pointer whitespace-nowrap"
+                className="px-2.5 xl:px-3 py-2 text-[0.8125rem] xl:text-[0.875rem] font-semibold uppercase tracking-[0.04em] xl:tracking-[0.06em] text-brand hover:text-text border-b-2 border-transparent hover:border-brand transition-colors cursor-pointer whitespace-nowrap"
               >
                 {link.name}
               </a>
@@ -98,12 +98,12 @@ export default function Header({ lang = 'en', dict }: HeaderProps) {
           </nav>
 
           {/* DESKTOP ACTIONS */}
-          <div className="hidden lg:flex items-center gap-4 shrink-0">
+          <div className="hidden lg:flex items-center gap-2.5 xl:gap-3.5 shrink-0">
             <LanguageSwitcher currentLang={lang} />
 
             <a
               href={STORE.phoneHref}
-              className="text-base font-semibold text-brand hover:text-text transition-colors flex items-center gap-2 px-2.5 py-1.5 rounded-[var(--radius-button)] hover:bg-surface border border-transparent hover:border-border whitespace-nowrap shrink-0"
+              className="text-sm xl:text-base font-semibold text-brand hover:text-text transition-colors flex items-center gap-1.5 xl:gap-2 px-2 py-1.5 rounded-[var(--radius-button)] hover:bg-surface border border-transparent hover:border-border whitespace-nowrap shrink-0"
             >
               <span className="flex items-center justify-center w-7 h-7 rounded-[var(--radius-button)] bg-surface text-brand border border-border shrink-0">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -116,7 +116,7 @@ export default function Header({ lang = 'en', dict }: HeaderProps) {
               href={orderUrl ?? STORE.phoneHref}
               target={orderUrl ? '_blank' : undefined}
               rel={orderUrl ? 'noopener noreferrer' : undefined}
-              className="btn-gold px-5 py-2.5 text-sm whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
+              className="btn-gold px-3.5 xl:px-4 py-2 text-xs xl:text-sm whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
             >
               <span>{orderText}</span>
               <span aria-hidden="true">↗</span>

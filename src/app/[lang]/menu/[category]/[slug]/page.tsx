@@ -13,6 +13,7 @@ import type { Locale } from "../../../dictionaries";
 import Header from "@/components/Header";
 import CategoryRail from "@/components/CategoryRail";
 import ProductDetailView from "@/components/ProductDetailView";
+import ScrollTopOnMount from "@/components/menu/ScrollTopOnMount";
 import MenuItemCard from "@/components/MenuItemCard";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
@@ -174,6 +175,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   return (
     <>
+      <ScrollTopOnMount />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, '\\u003c') }}
@@ -225,6 +227,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             categorySlug={categorySlug}
             basePrice={basePrice}
             description={description}
+            image={rawItem.Image || rawItem.image}
             sizes={sizes}
             lang={lang as "en" | "es"}
             dict={dict}

@@ -53,30 +53,32 @@ export default function MenuSearch({ items, lang }: MenuSearchProps) {
   const quickTags = isEs ? QUICK_TAGS_ES : QUICK_TAGS_EN;
 
   return (
-    <div className="mb-8">
-      <div className="relative max-w-2xl">
-        <Search
+    <div className="mb-8 rounded-2xl bg-[#F1EEDB] border-2 border-[#5B5E32]/30 p-4 sm:p-5 shadow-sm">
+      <div className="relative w-full">
+        <span
           aria-hidden="true"
-          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-brand"
-        />
+          className="pointer-events-none absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#E85D1A] text-white flex items-center justify-center shadow-sm"
+        >
+          <Search className="w-5 h-5" />
+        </span>
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={
             isEs
-              ? 'Buscar platos, ingredientes o categorías (ej. pupusas, pepperoni, wings)...'
-              : 'Search dishes, ingredients, or categories (e.g. pupusas, pepperoni, wings)...'
+              ? 'Buscar platos, ingredientes o categorías...'
+              : 'Search dishes, ingredients, or categories...'
           }
           aria-label={isEs ? 'Buscar en el menú' : 'Search the menu'}
-          className="w-full h-12 sm:h-14 pl-12 pr-12 rounded-[var(--radius-card)] bg-bg border-2 border-border focus:border-brand text-text placeholder:text-brand/75 text-sm sm:text-base font-medium shadow-sm focus:outline-none transition-colors"
+          className="w-full h-14 sm:h-16 pl-14 sm:pl-16 pr-12 rounded-xl bg-white border-2 border-[#5B5E32]/50 focus:border-[#E85D1A] text-[#211F1F] placeholder:text-[#5B5E32]/80 text-sm sm:text-base font-semibold shadow-md focus:outline-none transition-colors"
         />
         {trimmed.length > 0 && (
           <button
             type="button"
             onClick={() => setQuery('')}
             aria-label={isEs ? 'Limpiar búsqueda' : 'Clear search'}
-            className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full hover:bg-surface text-brand flex items-center justify-center cursor-pointer transition-colors"
+            className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full hover:bg-[#F1EEDB] text-[#5B5E32] flex items-center justify-center cursor-pointer transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -84,8 +86,8 @@ export default function MenuSearch({ items, lang }: MenuSearchProps) {
       </div>
 
       {/* Quick search suggestions */}
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold text-brand uppercase tracking-wider mr-1">
+      <div className="mt-3.5 flex flex-wrap items-center gap-2">
+        <span className="text-xs font-bold text-[#5B5E32] uppercase tracking-wider mr-1">
           {isEs ? 'Populares:' : 'Popular:'}
         </span>
         {quickTags.map((tag) => {
@@ -95,10 +97,10 @@ export default function MenuSearch({ items, lang }: MenuSearchProps) {
               key={tag}
               type="button"
               onClick={() => setQuery(active ? '' : tag)}
-              className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+              className={`min-h-[36px] px-3.5 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
                 active
-                  ? 'bg-accent border-accent text-text'
-                  : 'bg-bg border-border text-text hover:border-brand'
+                  ? 'bg-[#E85D1A] border-[#E85D1A] text-white'
+                  : 'bg-white border-[#E6E2CC] text-[#211F1F] hover:border-[#5B5E32]'
               }`}
             >
               {tag}

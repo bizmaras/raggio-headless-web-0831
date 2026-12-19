@@ -1,13 +1,13 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
 import { getMenuItems } from '@/lib/menu';
-import { categoryToSlug, UPCOMING_MENU_CATEGORIES } from '@/lib/slug';
+import { categoryToSlug } from '@/lib/slug';
 import { hasLocale, getDictionary, supportedLocales } from '../dictionaries';
 import type { Locale } from '../dictionaries';
 import { SITE_URL } from '@/lib/site';
 import { IS_LAUNCHED } from '@/config/ordering';
+import { MENU_GROUPS } from '@/data/menuGroups';
 import AnnouncementBar from '@/components/AnnouncementBar';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -15,6 +15,7 @@ import ScrollToTop from '@/components/ScrollToTop';
 import StickyMobileBar from '@/components/StickyMobileBar';
 import MenuSearch from '@/components/menu/MenuSearch';
 import type { SearchableMenuItem } from '@/components/menu/MenuSearch';
+import MenuGroupGrid from '@/components/menu/MenuGroupGrid';
 
 export async function generateStaticParams() {
   return supportedLocales.map((lang) => ({ lang }));
@@ -75,9 +76,6 @@ export default async function MenuHubPage({
   const dict = await getDictionary(lang as Locale);
   const menuItems = await getMenuItems();
 
-  const seen = new Set<string>();
-  const categoryThumbnails = new Map<string, string>();
-  const categories: Array<{ name: string; image: string; isIcon?: boolean }> = [];
   const searchableItems: SearchableMenuItem[] = [];
 
   for (const item of menuItems) {
@@ -86,10 +84,6 @@ export default async function MenuHubPage({
       (item as { Image?: string; image?: string }).Image ||
       (item as { Image?: string; image?: string }).image ||
       '/images/pizza-pepperoni-wood.jpg';
-
-    if (!categoryThumbnails.has(item.Category)) {
-      categoryThumbnails.set(item.Category, itemImage);
-    }
 
     const catSlug = categoryToSlug(item.Category);
     const catDisplay =
@@ -107,32 +101,13 @@ export default async function MenuHubPage({
         image: itemImage,
       });
     }
-
-    if (seen.has(item.Category)) continue;
-    seen.add(item.Category);
-    categories.push({ name: item.Category, image: itemImage });
-  }
-
-  for (const cat of categories) {
-    const thumb = categoryThumbnails.get(cat.name);
-    if (thumb) cat.image = thumb;
-  }
-
-  for (const cat of UPCOMING_MENU_CATEGORIES) {
-    if (seen.has(cat)) continue;
-    seen.add(cat);
-    categories.push({
-      name: cat,
-      image: '/brand/logo-icon-primary.svg',
-      isIcon: true,
-    });
   }
 
   return (
     <>
       <AnnouncementBar lang={lang} />
       <Header lang={lang} dict={dict} />
-      <main className="min-h-screen surface-cream py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
+      <main className="min-h-screen surface-cream py-10 pb-24 md:py-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 type-small text-stone">
             <Link href={`/${lang}`} className="hover:text-gold transition-colors">
@@ -147,15 +122,15 @@ export default async function MenuHubPage({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-8 border-b border-hairline">
             <div className="ds-section-heading max-w-2xl">
               <span className="ds-badge ds-badge-gold w-fit">
-                {isEs ? `${categories.length} Categorías` : `${categories.length} Categories`}
+                {isEs ? `${MENU_GROUPS.length} Grupos` : `${MENU_GROUPS.length} Groups`}
               </span>
               <h1 className="type-h1 text-ink-deep">
                 {isEs ? 'Menú Completo' : 'Full Menu'}
               </h1>
               <p className="type-body text-stone">
                 {isEs
-                  ? 'Elige una categoría para ver todos los platos, tamaños y detalles.'
-                  : 'Choose a category to browse every dish, size option, and detail.'}
+                  ? 'Elige un grupo para explorar las categorías, platos, tamaños y detalles.'
+                  : 'Choose a group to browse categories, dishes, size options, and details.'}
               </p>
             </div>
 
@@ -173,49 +148,10 @@ export default async function MenuHubPage({
 
           <MenuSearch items={searchableItems} lang={lang} />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            {categories.map((cat) => {
-              const slug = categoryToSlug(cat.name);
-              const displayName =
-                (dict.categories as Record<string, string>)?.[cat.name] || cat.name;
-
-              return (
-                <Link
-                  key={cat.name}
-                  href={`/${lang}/menu/${slug}`}
-                  className="ds-card min-h-[104px] p-4 flex items-center gap-4 hover:-translate-y-0.5 hover:border-brand transition-all group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                >
-                  <div className="relative w-20 h-20 rounded-xl overflow-hidden shrink-0 border border-border bg-bg">
-                    <Image
-                      src={cat.image}
-                      alt={displayName}
-                      fill
-                      sizes="80px"
-                      unoptimized={cat.isIcon}
-                      className={
-                        cat.isIcon
-                          ? 'object-contain p-2.5'
-                          : 'object-cover group-hover:scale-105 transition-transform duration-300'
-                      }
-                    />
-                  </div>
-                  <h2 className="flex-1 min-w-0 font-bold text-lg sm:text-xl text-text group-hover:text-brand transition-colors leading-snug">
-                    {displayName}
-                  </h2>
-                  <svg
-                    aria-hidden="true"
-                    className="w-5 h-5 text-brand shrink-0 group-hover:translate-x-0.5 transition-transform"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2.4}
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                  </svg>
-                </Link>
-              );
-            })}
-          </div>
+          <MenuGroupGrid
+            lang={lang}
+            categoriesDict={dict.categories as Record<string, string>}
+          />
         </div>
       </main>
       <Footer dict={dict} lang={lang} />

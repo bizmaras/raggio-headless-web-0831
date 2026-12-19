@@ -21,7 +21,7 @@
   },
   {
     "Product Name": "Pizza by the Slice",
-    "Description": "1 slice of pizza",
+    "Description": "1 plain cheese slice · Extra topping +$1.00",
     "Price": "2.5",
     "Category": "Pizza",
     "Slug": "pizza-by-the-slice",
@@ -31,7 +31,7 @@
   },
   {
     "Product Name": "2 Slices + Can Drink",
-    "Description": "2 slices of pizza with a can of soda",
+    "Description": "2 plain cheese slices with a can of soda · Extra topping +$1.00",
     "Price": "6.0",
     "Category": "Pizza",
     "Slug": "2-slices-can-drink",

@@ -1,8 +1,14 @@
 /**
- * Categories that should appear in the menu navigation and have a valid
- * category page even before their first menu items are added.
+ * Categories that can be toggled visible/hidden with a single flag.
+ * Set `hidden: false` when Mediterranean Food is ready to launch.
  */
-export const UPCOMING_MENU_CATEGORIES = ['Mediterranean Food'] as const;
+export const UPCOMING_CATEGORIES_CONFIG = [
+  { name: 'Mediterranean Food', hidden: true },
+] as const;
+
+export const UPCOMING_MENU_CATEGORIES = UPCOMING_CATEGORIES_CONFIG
+  .filter((c) => !c.hidden)
+  .map((c) => c.name);
 
 /**
  * Helper to convert category names to URL-friendly slugs

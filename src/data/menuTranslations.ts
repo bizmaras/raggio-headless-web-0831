@@ -17,11 +17,11 @@ export const MENU_TRANSLATIONS_ES: Record<string, MenuTranslation> = {
   },
   "Pizza by the Slice": {
     "name": "Porción de Pizza",
-    "desc": "1 porción generosa de pizza recién horneada a la piedra."
+    "desc": "1 porción de pizza de queso · Ingrediente extra +$1.00"
   },
   "2 Slices + Can Drink": {
     "name": "Combo 2 Porciones + Refresco",
-    "desc": "2 porciones de pizza con una lata de refresco bien fría a tu elección."
+    "desc": "2 porciones de pizza de queso con una lata de refresco · Ingrediente extra +$1.00"
   },
   "Our Signature Thin Crust": {
     "name": "Pizza Exclusiva Masa Fina (The Works)",
